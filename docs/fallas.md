@@ -49,4 +49,14 @@ para revisar después.
 
 ## Fallas registradas
 
-No hay fallas registradas al iniciar la ejecución.
+### F-001 · WP-11 · Intento 1 · 2026-11-24 01:40
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_df4c83979ffeanYXGpB2eEWKB6
+- **Síntoma:** el primer `tests/core_test.php` marcó `FAIL PDO EMULATE_PREPARES=false` (exit 1).
+- **Comando:** `docker compose exec -T web php tests/core_test.php`
+- **Error:** `pdo_mysql` devuelve `0` (int) en `getAttribute(PDO::ATTR_EMULATE_PREPARES)`, no `false` (bool).
+- **Archivos:** `tests/core_test.php` (implementación ya correcta en `inc/db.php`).
+- **Acción:** se ajustó el test con cast `(bool)` y se agregó verificación de prepared statements nativos (HY093). No se tocó `db.php`.
+- **Estado:** CORREGIDO. 44/44 checks OK.
+
