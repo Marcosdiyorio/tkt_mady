@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tkt Mady · Kit visual (referencia)</title>
+<!-- Tema antes del CSS para evitar flash -->
+<script>
+(function () {
+  var t;
+  try { t = localStorage.getItem('theme'); } catch (e) { t = null; }
+  if (t !== 'dark' && t !== 'light') {
+    t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+  /* Ajustes SOLO de esta página de referencia (no son CSS de aplicación). */
+  .kit-section { margin: 0 0 18px; }
+  .kit-section > h2 {
+    font-size: 12px; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--muted); margin: 0 0 10px;
+  }
+  .kit-note { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+  .kit-intro { margin: 0 0 18px; max-width: 760px; }
+  .kit-intro p { color: var(--muted); margin: 0; }
+  .kit-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 8px; }
+  .kit-swatch {
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+    font-size: 11px; display: flex; align-items: center; gap: 8px;
+    overflow-wrap: anywhere; min-width: 0;
+  }
+  .kit-chip { width: 18px; height: 18px; border-radius: 5px; border: 1px solid var(--line); flex-shrink: 0; }
+  .kit-button-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .kit-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .kit-states { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .kit-states .right-panel { min-height: 300px; }
+  .kit-states .filled-state { gap: 10px; }
+  .kit-states .review-grid { gap: 8px; }
+  /* En el kit el formulario no se fija abajo: es una demo, no una pantalla real. */
+  #kit-form-actions.form-actions {
+    position: static; box-shadow: none; border: 0; padding: 14px 0 0; margin: 0;
+  }
+  @media (max-width: 768px) { .kit-states { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><div class="dot">M</div> tkt Mady <span class="muted" style="font-weight:400">· Kit visual</span></div>
+  <div class="header-right">
+    <div class="user">
+      <div class="avatar">M</div>
+      <span class="muted"><b>Admin</b> · admin</span>
+    </div>
+    <button class="icon-btn" id="themeToggle" type="button" title="Cambiar tema" aria-label="Cambiar tema">☾</button>
+    <button class="btn" type="button">Salir</button>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Navegación principal">
+  <a class="active" href="#componentes">Componentes</a>
+  <a href="#formularios">Formularios</a>
+  <a href="#estados">Estados</a>
+  <a class="disabled" href="#" title="Solo admin">Solo admin</a>
+</nav>
+
+<main>
+
+  <div class="kit-intro">
+    <h1 style="font-size:20px;margin-bottom:6px">Kit visual · tkt Mady</h1>
+    <p>Referencia de componentes con datos de ejemplo. Esta página no se despliega:
+       sirve para que cada pantalla reutilice las mismas clases de
+       <code>assets/css/style.css</code>. Probá el toggle de tema y reducí el ancho
+       para ver el comportamiento responsive.</p>
+  </div>
+
+  <!-- ============================= TOKENS ============================= -->
+  <section class="kit-section" id="tokens">
+    <h2>Tokens</h2>
+    <div class="card">
+      <div class="kit-swatches">
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--bg)"></span>--bg</div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--card)"></span>--card</div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--ink)"></span>--ink</div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--muted)"></span>--muted</div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--line)"></span>--line</div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--brand)"></span>--brand</div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--brand-2)"></span>--brand-2</div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--ok-bg)"></span>--ok-bg / --ok-fg</div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--warn-bg)"></span>--warn-bg / --warn-fg</div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--high-bg)"></span>--high-bg / --high-fg</div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--info-bg)"></span>--info-bg / --info-fg</div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--pending-bg)"></span>--pending-bg / --pending-fg</div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--ia-bg)"></span>--ia-bg / --ia-fg</div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--soft)"></span>--soft</div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--hover)"></span>--hover</div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--series-1)"></span>--series-1 … 5 / other</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= BOTONES ============================= -->
+  <section class="kit-section" id="componentes">
+    <h2>Botones, pills y banners</h2>
+    <div class="card">
+      <div class="kit-button-row">
+        <button class="btn" type="button">Por defecto</button>
+        <button class="btn primary" type="button">Primario</button>
+        <button class="btn ghost" type="button">Ghost</button>
+        <button class="btn ia" type="button">✨ Procesar con IA</button>
+        <button class="btn" type="button" disabled>Deshabilitado</button>
+        <a class="btn" href="#componentes">Enlace botón</a>
+      </div>
+      <button class="btn ia block" type="button" style="margin-top:12px">Bloque · ancho completo</button>
+
+      <div class="kit-pills" style="margin-top:18px">
+        <span class="pill ok">Resuelto</span>
+        <span class="pill alta">Alta</span>
+        <span class="pill media">Media</span>
+        <span class="pill normal">Normal</span>
+        <span class="pill pendiente">Pendiente</span>
+        <span class="pill en-curso">En curso</span>
+        <span class="pill ia">✨ IA</span>
+      </div>
+
+      <div class="kit-button-row" style="margin-top:18px">
+        <button class="btn" id="btnToast" type="button">Mostrar toast</button>
+        <button class="btn" id="btnModal" type="button">Abrir modal</button>
+        <button class="btn" id="btnModalPicker" type="button">Modal del picker</button>
+      </div>
+    </div>
+
+    <div class="pending-banner" style="margin-top:14px">
+      <div class="pb-icon">⚠</div>
+      <div class="pb-text">
+        <b>3 tickets pendientes de resolución</b>
+        <span class="muted">T0750 · T0751 · T0752 — requieren atención</span>
+      </div>
+      <button class="btn" type="button">Ver pendientes →</button>
+    </div>
+
+    <div class="warning-banner">
+      <span class="icon">⚠</span>
+      <span>Página de referencia: los datos son de ejemplo y no se persisten.</span>
+    </div>
+  </section>
+
+  <!-- ============================= FILTROS ============================= -->
+  <section class="kit-section">
+    <h2>Filtros y campos</h2>
+    <div class="filters">
+      <div class="field year">
+        <label>Año</label>
+        <select><option>Todos</option><option selected>2023</option><option>2022</option></select>
+      </div>
+      <div class="field"><label>Desde</label><input type="date" value="2023-01-01"></div>
+      <div class="field"><label>Hasta</label><input type="date" value="2023-09-30"></div>
+      <div class="field">
+        <label>Cliente</label>
+        <select><option>Todos</option><option>Empresa 01</option><option>Empresa 03</option><option>Empresa 02</option></select>
+      </div>
+      <div class="field">
+        <label>Prioridad</label>
+        <select><option>Todas</option><option>Alta</option><option>Media</option><option>Normal</option></select>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button">Limpiar</button>
+        <button class="btn primary" type="button">⤓ Exportar XLS</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= KPIs ============================= -->
+  <section class="kit-section">
+    <h2>KPIs</h2>
+    <div class="grid kpis">
+      <div class="card kpi pending">
+        <div class="label">Pendientes</div>
+        <div class="value">3</div>
+        <div class="sub">2 en curso · 1 sin iniciar</div>
+      </div>
+      <div class="card kpi">
+        <div class="label">Total (2023)</div>
+        <div class="value">124</div>
+        <div class="sub">vs. 131 en 2022 (-5%)</div>
+      </div>
+      <div class="card kpi">
+        <div class="label">Resueltos</div>
+        <div class="value" style="color:var(--ok-fg)">121</div>
+        <div class="sub">97,6% del total</div>
+      </div>
+      <div class="card kpi">
+        <div class="label">Tiempo medio</div>
+        <div class="value">2,4 <small>días</small></div>
+        <div class="sub">mediana 2 días</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= GRÁFICOS ============================= -->
+  <section class="kit-section">
+    <h2>Gráficos CSS</h2>
+    <div class="grid row2">
+      <div class="card">
+        <h3>Evolución mensual <span class="muted" style="font-weight:400">· 2023</span></h3>
+        <div class="chart">
+          <div class="col"><b>4</b><div class="bar" style="height:16%"></div><span>Ene</span></div>
+          <div class="col"><b>8</b><div class="bar" style="height:32%"></div><span>Feb</span></div>
+          <div class="col"><b>22</b><div class="bar" style="height:88%"></div><span>Mar</span></div>
+          <div class="col"><b>10</b><div class="bar" style="height:40%"></div><span>Abr</span></div>
+          <div class="col"><b>8</b><div class="bar" style="height:32%"></div><span>May</span></div>
+          <div class="col"><b>6</b><div class="bar" style="height:24%"></div><span>Jun</span></div>
+          <div class="col"><b>8</b><div class="bar" style="height:32%"></div><span>Jul</span></div>
+          <div class="col"><b>25</b><div class="bar" style="height:100%"></div><span>Ago</span></div>
+          <div class="col"><b>12</b><div class="bar" style="height:48%"></div><span>Sep</span></div>
+          <div class="col"><b>0</b><div class="bar" style="height:4%"></div><span>Oct</span></div>
+          <div class="col"><b>0</b><div class="bar" style="height:4%"></div><span>Nov</span></div>
+          <div class="col"><b>0</b><div class="bar" style="height:4%"></div><span>Dic</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Histórico por año</h3>
+        <div class="year-row"><b>2022</b><div class="track"><div class="fill" style="width:100%"></div></div><span class="delta">131</span></div>
+        <div class="year-row"><b>2023</b><div class="track"><div class="fill" style="width:94.6%"></div></div><span class="delta down">124 ▼</span></div>
+        <div class="year-row"><b>2024</b><div class="track"><div class="fill" style="width:22%"></div></div><span class="delta up">29 ▲</span></div>
+        <p class="muted" style="font-size:11px;margin:12px 0 0">Promedio mensual: 10,9 tickets · pico: mar-2023 (22)</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h3>Barras apiladas por categoría <span class="muted" style="font-weight:400">· top 5 + Otros</span></h3>
+      <div class="chart" style="height:140px">
+        <div class="col"><b>8</b><div class="bar stack" style="height:32%"><i class="series-1" style="height:50%"></i><i class="series-2" style="height:25%"></i><i class="series-other" style="height:25%"></i></div><span>Ene</span></div>
+        <div class="col"><b>14</b><div class="bar stack" style="height:56%"><i class="series-1" style="height:40%"></i><i class="series-3" style="height:30%"></i><i class="series-4" style="height:20%"></i><i class="series-other" style="height:10%"></i></div><span>Feb</span></div>
+        <div class="col"><b>22</b><div class="bar stack" style="height:88%"><i class="series-1" style="height:45%"></i><i class="series-2" style="height:20%"></i><i class="series-5" style="height:20%"></i><i class="series-other" style="height:15%"></i></div><span>Mar</span></div>
+        <div class="col"><b>25</b><div class="bar stack" style="height:100%"><i class="series-1" style="height:35%"></i><i class="series-2" style="height:25%"></i><i class="series-3" style="height:20%"></i><i class="series-4" style="height:12%"></i><i class="series-other" style="height:8%"></i></div><span>Ago</span></div>
+      </div>
+      <div class="kit-pills" style="margin-top:12px">
+        <span class="muted" style="font-size:11px">Series:</span>
+        <span class="pill"><i class="series-1" style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px"></i>Logística</span>
+        <span class="pill"><i class="series-2" style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px"></i>Soporte</span>
+        <span class="pill"><i class="series-3" style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px"></i>Reportes</span>
+        <span class="pill"><i class="series-4" style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px"></i>Cotización</span>
+        <span class="pill"><i class="series-5" style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px"></i>ABM</span>
+        <span class="pill"><i class="series-other" style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px"></i>Otros</span>
+      </div>
+    </div>
+
+    <div class="grid row3">
+      <div class="card">
+        <h3>Por prioridad</h3>
+        <div class="donut-wrap">
+          <div class="donut" role="img" aria-label="Normal 72%, Media 12%, Alta 16%"
+               style="background:conic-gradient(var(--brand) 0 72%, var(--warn) 72% 84%, var(--high) 84% 100%)">
+            <div class="donut-center"><div><b>124</b><small>total</small></div></div>
+          </div>
+          <div class="legend">
+            <div><i style="background:var(--brand)"></i>Normal · 89 (72%)</div>
+            <div><i style="background:var(--warn)"></i>Media · 15 (12%)</div>
+            <div><i style="background:var(--high)"></i>Alta · 20 (16%)</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Por categoría</h3>
+        <div class="hbars">
+          <div class="hbar"><span>Logística</span><div class="track"><div class="fill" style="width:100%"></div></div><span>45</span></div>
+          <div class="hbar"><span>Soporte</span><div class="track"><div class="fill" style="width:53%"></div></div><span>24</span></div>
+          <div class="hbar"><span>Reportes</span><div class="track"><div class="fill" style="width:44%"></div></div><span>20</span></div>
+          <div class="hbar"><span>Gest. Terceros</span><div class="track"><div class="fill" style="width:36%"></div></div><span>16</span></div>
+          <div class="hbar"><span>Cotización</span><div class="track"><div class="fill" style="width:27%"></div></div><span>12</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Top clientes</h3>
+        <div class="hbars">
+          <div class="hbar"><span>Empresa 01</span><div class="track"><div class="fill" style="width:100%"></div></div><span>48</span></div>
+          <div class="hbar"><span>Empresa 03</span><div class="track"><div class="fill" style="width:50%"></div></div><span>24</span></div>
+          <div class="hbar"><span>Hosp. Italiano</span><div class="track"><div class="fill" style="width:40%"></div></div><span>19</span></div>
+          <div class="hbar"><span>Empresa 02</span><div class="track"><div class="fill" style="width:27%"></div></div><span>13</span></div>
+          <div class="hbar"><span>Empresa 07</span><div class="track"><div class="fill" style="width:20%"></div></div><span>10</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= TABLA ============================= -->
+  <section class="kit-section">
+    <h2>Tabla (se convierte en tarjetas con data-label)</h2>
+    <div class="card">
+      <div class="card-head">
+        <h3>Tickets</h3>
+        <div class="seg" role="group" aria-label="Filtro de tickets">
+          <button class="active" type="button">Pendientes <span class="badge">3</span></button>
+          <button type="button">Todos</button>
+          <button type="button">Recientes</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Fecha</th><th>Cliente</th><th>Categoría</th><th>Prioridad</th><th>Estado</th><th>Título</th></tr></thead>
+          <tbody>
+            <tr class="is-pending">
+              <td data-label="ID"><b>T0752</b></td><td data-label="Fecha">20/11/2026</td>
+              <td data-label="Cliente">Empresa 02</td><td data-label="Categoría">Logística</td>
+              <td data-label="Prioridad"><span class="pill normal">Normal</span></td>
+              <td data-label="Estado"><span class="pill pendiente">Pendiente</span></td>
+              <td data-label="Título">Entregar insumo de impresión — Empresa 02</td>
+            </tr>
+            <tr class="is-pending">
+              <td data-label="ID"><b>T0751</b></td><td data-label="Fecha">19/11/2026</td>
+              <td data-label="Cliente">Empresa 01</td><td data-label="Categoría">Soporte</td>
+              <td data-label="Prioridad"><span class="pill alta">Alta</span></td>
+              <td data-label="Estado"><span class="pill en-curso">En curso</span></td>
+              <td data-label="Título">Resolver incidencia: impresora no responde</td>
+            </tr>
+            <tr>
+              <td data-label="ID"><b>T0750</b></td><td data-label="Fecha">18/11/2026</td>
+              <td data-label="Cliente">Empresa 03</td><td data-label="Categoría">Logística</td>
+              <td data-label="Prioridad"><span class="pill normal">Normal</span></td>
+              <td data-label="Estado"><span class="pill ok">Resuelto</span></td>
+              <td data-label="Título">Entregar impresora — Empresa 03</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= FORMULARIOS ============================= -->
+  <section class="kit-section" id="formularios">
+    <h2>Formularios</h2>
+    <div class="toolbar">
+      <div class="breadcrumb">Carga · <b>Nuevo ticket</b></div>
+      <div class="toolbar-actions">
+        <button class="btn" type="button">Importar CSV</button>
+        <button class="btn ghost" type="button">Plantilla</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h3>Identificación y clasificación</h3>
+      <form class="form-grid" onsubmit="return false">
+        <div class="field">
+          <label>Fecha <span class="req">*</span></label>
+          <input type="date" value="2026-11-23" required>
+        </div>
+        <div class="field">
+          <label>Hora <span class="req">*</span></label>
+          <input type="time" value="10:30" required>
+        </div>
+        <div class="field">
+          <label>Cliente <span class="req">*</span></label>
+          <select required><option value="">— Elegir —</option><option selected>Empresa 01</option><option>Empresa 03</option></select>
+        </div>
+        <div class="field">
+          <label>Categoría <span class="req">*</span></label>
+          <select required><option value="">— Elegir —</option><option selected>Logística</option><option>Soporte</option></select>
+        </div>
+        <div class="field">
+          <label>Subtipo</label>
+          <select><option value="">— Opcional —</option><option selected>Envío / Retiro / Mensajería</option></select>
+          <span class="help">Se filtra según la categoría elegida.</span>
+        </div>
+        <div class="field">
+          <label>Prioridad <span class="req">*</span></label>
+          <select required><option selected>Normal</option><option>Media</option><option>Alta</option></select>
+        </div>
+        <div class="field">
+          <label>Estado <span class="req">*</span></label>
+          <select required><option selected>Pendiente</option><option>En curso</option><option>Resuelto</option></select>
+        </div>
+        <div class="field">
+          <label>Fecha de resolución</label>
+          <input type="date">
+          <span class="help">Se completa al pasar a un estado final.</span>
+        </div>
+        <div class="field full">
+          <label>Título <span class="req">*</span></label>
+          <input required maxlength="120" value="Entregar tóner — Empresa 01">
+          <span class="help">Máximo 120 caracteres · visible en el dashboard.</span>
+        </div>
+        <div class="field full">
+          <label>Detalle</label>
+          <textarea rows="3" placeholder="Lo que pidió o reportó el cliente…">Se coordina la entrega de un tóner para la impresora del cliente.</textarea>
+        </div>
+      </form>
+    </div>
+
+    <div class="form-section">
+      <h3>Revisión asistida <span class="hint">campos de solo lectura cuando vienen de IA</span></h3>
+      <div class="review-grid">
+        <div class="review-field full">
+          <div class="rlabel">Título <span class="ia-badge">✨ IA</span></div>
+          <input class="rvalue" value="Entregar tóner — Empresa 01" readonly>
+        </div>
+        <div class="review-field">
+          <div class="rlabel">Categoría <span class="ia-badge">✨ IA</span></div>
+          <input class="rvalue" value="Logística" readonly>
+        </div>
+        <div class="review-field">
+          <div class="rlabel">Confianza <span class="ia-badge">✨ IA</span></div>
+          <span class="confidence" style="align-self:flex-start"><span class="dot-c"></span>Alta</span>
+        </div>
+      </div>
+      <div class="razon" style="margin-top:12px">El texto menciona “tóner” e “impresora”, por eso se clasificó en Logística.</div>
+      <details class="source" style="margin-top:12px">
+        <summary>Ver texto original</summary>
+        <div class="src-text">Llamó un contacto de Empresa 01, necesita que le llevemos un tóner para la 464 mañana a la mañana.</div>
+      </details>
+    </div>
+
+    <div class="form-actions" id="kit-form-actions">
+      <button class="btn ghost" type="button">Cancelar</button>
+      <button class="btn" type="button">Guardar y nuevo</button>
+      <button class="btn primary" type="button">Guardar ticket</button>
+    </div>
+  </section>
+
+  <!-- ============================= ESTADOS ============================= -->
+  <section class="kit-section" id="estados">
+    <h2>Estados, pasos, picker y sidebar</h2>
+
+    <div class="steps">
+      <div class="st active"><span class="num">1</span> Contame qué pasó</div>
+      <div class="sep"></div>
+      <div class="st done"><span class="num">2</span> Revisá lo que armó la IA</div>
+      <div class="sep"></div>
+      <div class="st"><span class="num">3</span> Guardá</div>
+    </div>
+
+    <div class="kit-states">
+      <div class="card right-panel">
+        <div class="empty-state">
+          <div class="illustration">✨</div>
+          <h3>Tu ticket aparece acá</h3>
+          <p>Elegí el cliente, escribí el texto y tocá <b>Procesar con IA</b>.</p>
+        </div>
+      </div>
+
+      <div class="card right-panel">
+        <div class="loading-state">
+          <div class="spinner" role="status" aria-label="Cargando"></div>
+          <h3>La IA está leyendo el texto…</h3>
+          <p>Clasificando categoría, prioridad y redactando el título.</p>
+          <div class="loading-timer">1.2s</div>
+        </div>
+      </div>
+
+      <div class="card right-panel">
+        <div class="error-state">
+          <div class="icon">!</div>
+          <h3>Límite de requests alcanzado</h3>
+          <p>Esperá unos segundos e intentá de nuevo. <code>429 Too Many Requests</code></p>
+          <button class="btn" type="button">Reintentar</button>
+        </div>
+      </div>
+
+      <div class="card right-panel">
+        <div class="filled-state">
+          <div class="filled-head">
+            <div>
+              <h2>Entregar tóner — Empresa 01</h2>
+              <div class="sub">Revisá y editá cualquier cosa antes de guardar.</div>
+            </div>
+            <span class="confidence"><span class="dot-c"></span>IA · confianza alta</span>
+          </div>
+          <div class="razon">El texto menciona “tóner” e “impresora” → Logística.</div>
+          <div class="review-grid">
+            <div class="review-field">
+              <div class="rlabel">Categoría</div>
+              <select class="rvalue"><option selected>Logística</option><option>Soporte</option></select>
+            </div>
+            <div class="review-field">
+              <div class="rlabel">Prioridad</div>
+              <select class="rvalue"><option>Normal</option><option selected>Media</option><option>Alta</option></select>
+            </div>
+            <div class="review-field full">
+              <div class="rlabel">Detalle</div>
+              <textarea class="rvalue" rows="2">Se coordina la entrega de un tóner para la impresora del cliente.</textarea>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn ghost" type="button">Descartar</button>
+            <button class="btn" type="button">↻ Reprocesar</button>
+            <button class="btn primary" type="button">Guardar ticket ✓</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid row2" style="margin-top:14px">
+      <div class="card">
+        <h3>Picker de clientes (base <code>.cp-*</code>)</h3>
+        <div class="field" style="max-width:420px">
+          <label>Cliente</label>
+          <select class="cp-native"><option value="">— Elegir cliente —</option><option selected>Empresa 01</option><option>Empresa 03</option></select>
+          <span class="help">Escritorio: select nativo. Mobile: disparador + modal.</span>
+        </div>
+        <button class="btn cp-trigger" type="button" id="cpTrigger" style="max-width:420px;margin-top:10px">
+          <span class="cp-value">Empresa 01</span><span aria-hidden="true">▾</span>
+        </button>
+        <div class="cp-panel" id="cpPanel" style="max-width:420px;margin-top:8px">
+          <div class="cp-group-title">Recientes</div>
+          <ul class="cp-list">
+            <li><button class="cp-item is-selected" type="button" aria-selected="true"><span class="cp-name">Empresa 01</span><span>✓</span></button></li>
+            <li><button class="cp-item" type="button" aria-selected="false"><span class="cp-name">Empresa 03</span></button></li>
+            <li><button class="cp-item" type="button" aria-selected="false"><span class="cp-name">Empresa 05</span></button></li>
+          </ul>
+          <button class="btn ghost cp-more" type="button">+ Ver todos</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Últimos cargados</h3><a href="#">Ver todos →</a></div>
+        <div class="mini-list">
+          <div class="mini-ticket">
+            <div class="row1"><span class="id">T0750</span><span class="pill ok">Resuelto</span></div>
+            <div class="title">Entregar impresora — Empresa 03</div>
+            <div class="row2"><span class="cli">Empresa 03</span><span class="cli">18/11</span></div>
+          </div>
+          <div class="mini-ticket">
+            <div class="row1"><span class="id">T0749</span><span class="pill ok">Resuelto</span></div>
+            <div class="title">Alta de usuario / acceso</div>
+            <div class="row2"><span class="cli">Empresa 05</span><span class="cli">17/11</span></div>
+          </div>
+        </div>
+        <h3 style="margin-top:16px">Atajos</h3>
+        <div class="shortcuts">
+          <a class="shortcut" href="#formularios">＋ Nuevo ticket <span class="arrow">›</span></a>
+          <a class="shortcut" href="#componentes">⤓ Exportar últimos 100 <span class="arrow">›</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="footer-note">Kit visual · tkt Mady · referencia interna (no se despliega)</p>
+</main>
+
+<!-- ============================= MODALES ============================= -->
+<div class="modal" id="demoModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="demoModalTitle">
+    <div class="modal-head">
+      <h2 id="demoModalTitle">Modal de ejemplo</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Cerrar">×</button>
+    </div>
+    <p class="muted">Usá <code>.modal</code> + <code>.modal-backdrop</code> + <code>.modal-panel</code>.
+       El panel tiene <code>role="dialog"</code>, <code>aria-modal</code> y cierra con Escape
+       o tocando el fondo.</p>
+    <div class="form-actions" style="position:static;padding:14px 0 0;margin:0">
+      <button class="btn ghost" type="button" data-close>Cancelar</button>
+      <button class="btn primary" type="button" data-close>Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="pickerModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel cp-modal-panel" role="dialog" aria-modal="true" aria-labelledby="pickerModalTitle">
+    <div class="modal-head">
+      <h2 id="pickerModalTitle">Elegir cliente</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Cerrar">×</button>
+    </div>
+    <input class="field cp-search" type="search" id="pickerSearch" placeholder="Buscar cliente…" aria-label="Buscar cliente">
+    <ul class="cp-list" id="pickerList">
+      <li><button class="cp-item" type="button"><span class="cp-name">Empresa 16</span></button></li>
+      <li><button class="cp-item" type="button"><span class="cp-name">Empresa 14</span></button></li>
+      <li><button class="cp-item" type="button"><span class="cp-name">Empresa 13</span></button></li>
+      <li><button class="cp-item" type="button"><span class="cp-name">Empresa 25</span></button></li>
+      <li><button class="cp-item" type="button"><span class="cp-name">Empresa 09</span></button></li>
+      <li><button class="cp-item" type="button"><span class="cp-name">Empresa 01</span></button></li>
+      <li><button class="cp-item" type="button"><span class="cp-name">Empresa 05</span></button></li>
+      <li><button class="cp-item" type="button"><span class="cp-name">Empresa 02</span></button></li>
+    </ul>
+    <p class="cp-empty" id="pickerEmpty" hidden>No se encontraron clientes.</p>
+  </div>
+</div>
+
+<div class="toast" id="demoToast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* Tema */
+  var root = document.documentElement;
+  var toggle = document.getElementById('themeToggle');
+  function applyTheme(t) {
+    root.setAttribute('data-theme', t);
+    toggle.textContent = t === 'dark' ? '☀' : '☾';
+  }
+  applyTheme(root.getAttribute('data-theme') || 'light');
+  toggle.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('theme', next); } catch (e) { /* modo privado */ }
+  });
+
+  /* Toast */
+  var toast = document.getElementById('demoToast');
+  var toastTimer = null;
+  document.getElementById('btnToast').addEventListener('click', function () {
+    toast.textContent = '✓ Ticket guardado (ejemplo)';
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+  });
+
+  /* Modales: apertura, cierre, Escape y foco inicial */
+  var lastFocused = null;
+  function openModal(modal) {
+    lastFocused = document.activeElement;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    var first = modal.querySelector('input, button:not([data-close])') || modal.querySelector('[data-close]');
+    if (first) first.focus();
+  }
+  function closeModal(modal) {
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    if (lastFocused) lastFocused.focus();
+  }
+  function wireModal(id) {
+    var modal = document.getElementById(id);
+    modal.addEventListener('click', function (ev) {
+      if (ev.target.closest('[data-close]')) closeModal(modal);
+    });
+    modal.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') closeModal(modal);
+    });
+    return modal;
+  }
+  var demoModal = wireModal('demoModal');
+  var pickerModal = wireModal('pickerModal');
+  document.getElementById('btnModal').addEventListener('click', function () { openModal(demoModal); });
+  document.getElementById('btnModalPicker').addEventListener('click', function () { openModal(pickerModal); });
+
+  /* Buscador del picker (solo demo) */
+  var search = document.getElementById('pickerSearch');
+  var items = Array.prototype.slice.call(document.querySelectorAll('#pickerList .cp-item'));
+  var empty = document.getElementById('pickerEmpty');
+  search.addEventListener('input', function () {
+    var q = search.value.trim().toLowerCase();
+    var visible = 0;
+    items.forEach(function (item) {
+      var match = item.textContent.toLowerCase().indexOf(q) !== -1;
+      item.parentElement.hidden = !match;
+      if (match) visible++;
+    });
+    empty.hidden = visible !== 0;
+  });
+
+  /* Disparador móvil del picker: repite el patrón del modal */
+  document.getElementById('cpTrigger').addEventListener('click', function () { openModal(pickerModal); });
+  document.getElementById('cpPanel').querySelector('.cp-more').addEventListener('click', function () { openModal(pickerModal); });
+
+  /* Tabs de demo: solo marcan la activa visualmente */
+  document.querySelectorAll('nav.tabs a:not(.disabled)').forEach(function (a) {
+    a.addEventListener('click', function () {
+      document.querySelectorAll('nav.tabs a').forEach(function (x) { x.classList.remove('active'); });
+      a.classList.add('active');
+    });
+  });
+})();
+</script>
+</body>
+</html>
