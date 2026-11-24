@@ -30,7 +30,7 @@ vacío, corré todo lo que esté `PENDIENTE` en `docs/estado.md`.
 ## Al terminar
 
 1. Actualizá `docs/estado.md`.
-2. Corré `docker compose exec -T web php tests/run_all.sh` si existe.
+2. Corré `docker compose exec -T web bash tests/run_all.sh` si existe.
 3. Entregá un informe con:
    - WPs OK, bloqueados y pendientes.
    - Tests y resultados.
