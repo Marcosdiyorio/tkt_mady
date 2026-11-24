@@ -16,8 +16,8 @@
 
 | WP | Nombre | Estado | Intentos | Commit | Notas |
 |---|---|---|---|---|---|
-| WP-00 | Repo, limpieza, docs, redacción de key | OK | 0 | — | Fundaciones |
-| WP-01 | Docker aislado + health | OK | 0 | — | PHP 8.3.37 / MariaDB 11.4.13 |
+| WP-00 | Repo, limpieza, docs, redacción de key | OK | 0 | a046b99 | Fundaciones |
+| WP-01 | Docker aislado + health | OK | 0 | a046b99 | PHP 8.3.37 / MariaDB 11.4.13 |
 | WP-10 | Schema + seed | PENDIENTE | 0 | — | |
 | WP-11 | Librerías core | PENDIENTE | 0 | — | |
 | WP-12a | Design system + UI kit | PENDIENTE | 0 | — | |
@@ -57,8 +57,8 @@
 Agregar una línea por WP aceptado:
 
 ```text
-2026-11-23 · WP-00 · OK · commit <hash> · repo + docs + limpieza
-2026-11-23 · WP-01 · OK · commit <hash> · Docker healthy + health.php
+2026-11-23 · WP-00 · OK · commit a046b99 · repo + docs + limpieza
+2026-11-23 · WP-01 · OK · commit a046b99 · Docker healthy + health.php
 ```
 
 ## Pendientes del usuario
