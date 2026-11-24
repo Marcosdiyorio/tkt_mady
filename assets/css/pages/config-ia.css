@@ -1,0 +1,102 @@
+/* ==========================================================================
+   tkt Mady · Configuración → IA (WP-44)
+   Se carga después de config.css. Todo queda scoped bajo .ia-config.
+   ========================================================================== */
+
+.ia-config .ia-form {
+  display: block;
+  min-width: 0;
+}
+
+.ia-config .config-section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ia-config .field {
+  margin-bottom: 14px;
+}
+
+.ia-config .key-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  margin-bottom: 14px;
+}
+
+.ia-config .key-mask {
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+
+.ia-config .model-row {
+  align-items: flex-start;
+}
+
+.ia-config .model-row .btn {
+  flex: 0 0 auto;
+}
+
+.ia-config textarea {
+  min-height: 220px;
+}
+
+.ia-config .ia-status {
+  display: block;
+  min-height: 1.2em;
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.ia-config .ia-status.is-loading { color: var(--brand); }
+.ia-config .ia-status.is-ok { color: var(--ok-fg); }
+.ia-config .ia-status.is-error { color: var(--high-fg); }
+
+.ia-config .btn.danger {
+  background: transparent;
+  border-color: var(--high);
+  color: var(--high-fg);
+}
+
+.ia-config .btn.danger:hover {
+  background: var(--high-bg);
+}
+
+.ia-config .config-actions {
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .ia-config .key-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ia-config .model-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ia-config .model-row .btn {
+    width: 100%;
+  }
+
+  .ia-config textarea {
+    min-height: 180px;
+  }
+
+  .ia-config .config-actions .btn {
+    flex: 1 1 140px;
+  }
+}
