@@ -1,8 +1,8 @@
 # Estado de ejecución — tkt Mady
 
-**Última actualización:** 2026-11-24 (WP-30 completado)
-**Gate actual:** Gate 3 — en curso (falta WP-31)
-**Próximo WP:** WP-31 (Groq + consulta de modelos)
+**Última actualización:** 2026-11-24 (oleada 3 completada)
+**Gate actual:** Gate 3 — **DONE**
+**Próximo WP:** oleada 4 (WP-40, 41, 42, 43a, 44, 45, 46)
 
 ## Leyenda
 
@@ -26,7 +26,14 @@
 | WP-20 | Login + roles | OK | 1 | 0a1fe73 | 24/24; curl OK |
 | WP-21 | Client picker | OK | 1 | 6e94c66 | 22/22; F-003 |
 | WP-30 | Servicio de tickets + APIs | OK | 1 | 50b5509 | 39/39; concurrencia 6 altas |
-| WP-31 | Groq + modelos | PENDIENTE | 0 | — | |
+| WP-31 | Groq + modelos | OK | 1 | 8fa1d55 | 42/42; F-004 falso positivo |
+| WP-40 | Carga rápida | PENDIENTE | 0 | — | |
+| WP-41 | Carga completa | PENDIENTE | 0 | — | |
+| WP-42 | Dashboard | PENDIENTE | 0 | — | |
+| WP-43a | XLSX writer | PENDIENTE | 0 | — | |
+| WP-44 | Config IA | PENDIENTE | 0 | — | |
+| WP-45 | Config catálogos | PENDIENTE | 0 | — | |
+| WP-46 | Config usuarios + sistema | PENDIENTE | 0 | — | |
 | WP-40 | Carga rápida | PENDIENTE | 0 | — | |
 | WP-41 | Carga completa | PENDIENTE | 0 | — | |
 | WP-42 | Dashboard | PENDIENTE | 0 | — | |
@@ -67,6 +74,8 @@ Agregar una línea por WP aceptado:
 2026-11-24 · WP-20 · OK · commit 0a1fe73 · login/logout + roles
 2026-11-24 · WP-21 · OK · commit 6e94c66 · picker; F-003 corregida
 2026-11-24 · WP-30 · OK · commit 50b5509 · tickets/IDs/historial/filtros; 39/39
+2026-11-24 · WP-31 · OK · commit 8fa1d55 · Groq fake/cache; 42/42; F-004
+2026-11-24 · Router Config · OK · commit b4c31ed · router + tabs + CSS
 ```
 
 ## Pendientes del usuario

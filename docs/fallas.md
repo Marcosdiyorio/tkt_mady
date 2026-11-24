@@ -82,3 +82,14 @@ para revisar después.
 - **Acción:** `chmod(..., 0666)` sobre el archivo de sesión dentro del test y check “sesión compartible con Apache”.
 - **Estado:** CORREGIDO. 22/22 checks OK.
 
+### F-004 · WP-31 · Intento 1 · 2026-11-24 02:15
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_df4b0dd7dffertaZ9yLQO6L9MX
+- **Síntoma:** el smoke HTTP opcional devolvió `csrf_invalid` en el primer intento.
+- **Comando:** `POST /api/quick_ticket.php` con `php -S` y `GROQ_FAKE=1`.
+- **Error:** el token CSRF se rotó al hacer login; el smoke reutilizó el token previo.
+- **Archivos:** ninguno de la app (harness de prueba).
+- **Acción:** repetir el smoke usando el token de la sesión post-login.
+- **Estado:** CORREGIDO. No es un defecto del endpoint.
+
