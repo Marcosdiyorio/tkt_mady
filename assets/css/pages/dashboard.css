@@ -1,0 +1,93 @@
+/* ==========================================================================
+   tkt Mady · dashboard (WP-42)
+   Se carga después de assets/css/style.css. Solo agrega lo que el dashboard
+   necesita: grillas de gráficos, pager y ajustes de tabla/tabs.
+   ========================================================================== */
+
+.dashboard-page { min-width: 0; }
+
+/* Tabs internas de la tabla: usamos links para preservar los filtros en la URL. */
+.dashboard-page .seg a {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+}
+.dashboard-page .seg a:hover { color: var(--ink); }
+.dashboard-page .seg a.active {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+/* Barras apiladas: el contenedor necesita altura definida para que los
+   porcentajes de cada segmento se resuelvan contra el máximo mensual. */
+.dashboard-page .bar-slot {
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+}
+.dashboard-page .bar.stack {
+  height: 100%;
+  justify-content: flex-start;
+}
+.dashboard-page .bar.stack > i { flex: 0 0 auto; }
+
+/* Leyenda de la evolución mensual en una fila. */
+.dashboard-page .chart-legend {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 14px;
+}
+.dashboard-page .chart-legend > div { white-space: nowrap; }
+
+.dashboard-page .kpi-ok { color: var(--ok-fg); }
+
+.dashboard-page .table-summary {
+  font-size: 12px;
+  margin: 0 0 8px;
+}
+
+.dashboard-page .empty-row td {
+  text-align: center;
+  color: var(--muted);
+  padding: 22px 8px;
+}
+
+/* Paginación */
+.dashboard-page .pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 16px;
+  min-width: 0;
+}
+.dashboard-page .pager-info {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+.dashboard-page .btn.disabled {
+  opacity: .45;
+  pointer-events: none;
+}
+
+/* Evita desbordes en pantallas chicas sin perder las etiquetas de los meses. */
+@media (max-width: 380px) {
+  .dashboard-page .chart { gap: 3px; }
+  .dashboard-page .chart .col b { display: none; }
+  .dashboard-page .chart-legend { gap: 4px 10px; }
+  .dashboard-page .pager { gap: 8px; }
+}
