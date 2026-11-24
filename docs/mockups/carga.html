@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HelpDesk · Carga de ticket (mockup)</title>
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#fff; --ink:#1f2937; --muted:#6b7280;
+    --line:#e5e7eb; --brand:#4f7cff; --brand-2:#7aa2ff;
+    --ok-bg:#dcfce7; --ok-fg:#166534;
+    --warn-bg:#fef3c7; --warn-fg:#92400e;
+    --high-bg:#fee2e2; --high-fg:#b91c1c;
+    --info-bg:#e0f2fe; --info-fg:#0369a1;
+    --pending-bg:#ede9fe; --pending-fg:#6d28d9; --pending:#8b5cf6;
+    --soft:#eef2ff; --hover:#fafbff;
+    --shadow:0 1px 2px rgba(15,23,42,.04);
+    --shadow-lg:0 8px 24px rgba(15,23,42,.08);
+  }
+  [data-theme="dark"]{
+    --bg:#0b1220; --card:#111a2e; --ink:#e5edf7; --muted:#8ea3bd;
+    --line:#233150; --brand:#6b94ff; --brand-2:#a5bdff;
+    --ok-bg:#0f2e1f; --ok-fg:#86efac;
+    --warn-bg:#2a1f0a; --warn-fg:#fde68a;
+    --high-bg:#2d1414; --high-fg:#fca5a5;
+    --info-bg:#0b2236; --info-fg:#7dd3fc;
+    --pending-bg:#1f1737; --pending-fg:#c4b5fd; --pending:#a78bfa;
+    --soft:#1a2540; --hover:#16213a;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+    --shadow-lg:0 8px 24px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+       background:var(--bg);color:var(--ink);font-size:14px;transition:background .2s,color .2s}
+
+  header.top{background:var(--card);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:10px 20px;position:sticky;top:0;z-index:20;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700}
+  .brand .dot{width:28px;height:28px;border-radius:8px;
+    background:linear-gradient(135deg,var(--brand),var(--brand-2));
+    display:grid;place-items:center;color:#fff;font-size:12px}
+  .header-right{display:flex;align-items:center;gap:10px}
+  .user{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
+  .user b{color:var(--ink)}
+  .avatar{width:28px;height:28px;border-radius:50%;background:var(--soft);
+    display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--brand)}
+  .icon-btn{width:34px;height:34px;border:1px solid var(--line);background:var(--card);
+    color:var(--ink);border-radius:9px;cursor:pointer;font-size:16px;
+    display:grid;place-items:center;transition:.15s}
+  .icon-btn:hover{background:var(--hover)}
+
+  nav.tabs{display:flex;gap:4px;padding:0 20px;background:var(--card);
+    border-bottom:1px solid var(--line);overflow-x:auto}
+  nav.tabs a{padding:12px 14px;color:var(--muted);text-decoration:none;
+    border-bottom:2px solid transparent;font-weight:500;white-space:nowrap;font-size:13px}
+  nav.tabs a.active{color:var(--brand);border-bottom-color:var(--brand)}
+  nav.tabs a.disabled{opacity:.35;pointer-events:none}
+
+  main{padding:18px 20px 40px;max-width:1280px;margin:0 auto}
+
+  /* toolbar */
+  .toolbar{display:flex;align-items:center;justify-content:space-between;
+    gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .breadcrumb{color:var(--muted);font-size:13px}
+  .breadcrumb b{color:var(--ink)}
+  .toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);
+    padding:8px 13px;border-radius:9px;cursor:pointer;font-size:13px;
+    transition:.15s;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{background:var(--hover)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{filter:brightness(1.05)}
+  .btn.ghost{background:transparent}
+
+  /* layout */
+  .carga-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+
+  /* form */
+  .form-section{background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .form-section h3{margin:0 0 14px;font-size:14px;font-weight:600;
+    display:flex;align-items:center;gap:8px}
+  .form-section h3::before{content:"";width:3px;height:16px;background:var(--brand);border-radius:2px}
+  .form-section h3 .hint{color:var(--muted);font-weight:400;font-size:12px;margin-left:4px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .field.full{grid-column:1 / -1}
+  .field label{font-size:11px;color:var(--muted);text-transform:uppercase;
+    letter-spacing:.04em;font-weight:600}
+  .field label .req{color:var(--high-fg)}
+  .field input,.field select,.field textarea{
+    border:1px solid var(--line);border-radius:8px;padding:9px 11px;
+    background:var(--card);color:var(--ink);font-size:13px;width:100%;
+    font-family:inherit;transition:.15s}
+  .field input:focus,.field select:focus,.field textarea:focus{
+    outline:none;border-color:var(--brand);
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 18%,transparent)}
+  .field input[readonly]{background:var(--soft);color:var(--muted);cursor:not-allowed}
+  .field textarea{resize:vertical;min-height:78px}
+  .field .help{font-size:11px;color:var(--muted)}
+  .field .error{font-size:11px;color:var(--high-fg)}
+
+  /* dropzone */
+  .dropzone{border:2px dashed var(--line);border-radius:10px;padding:22px;
+    text-align:center;color:var(--muted);font-size:13px;cursor:pointer;
+    transition:.15s;background:transparent}
+  .dropzone:hover{border-color:var(--brand);background:var(--hover);color:var(--ink)}
+  .dropzone b{color:var(--ink);display:block;margin-bottom:4px;font-size:13px}
+  .dropzone small{font-size:11px}
+  .file-list{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+  .file-item{display:flex;align-items:center;justify-content:space-between;
+    padding:8px 10px;background:var(--soft);border-radius:8px;font-size:12px}
+  .file-item .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .file-item button{border:0;background:transparent;color:var(--muted);
+    cursor:pointer;font-size:16px;line-height:1}
+
+  /* form actions */
+  .form-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;
+    padding:14px 0 0;margin-top:4px}
+
+  /* sidebar */
+  .side-col{display:flex;flex-direction:column;gap:14px;position:sticky;top:74px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;box-shadow:var(--shadow)}
+  .card h3{margin:0 0 12px;font-size:14px;font-weight:600}
+  .card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .card-head h3{margin:0}
+  .card-head a{font-size:12px;color:var(--brand);text-decoration:none}
+
+  .mini-list{display:flex;flex-direction:column;gap:2px}
+  .mini-ticket{display:flex;flex-direction:column;gap:3px;padding:9px 10px;
+    border-radius:8px;cursor:pointer;transition:.15s;border:1px solid transparent}
+  .mini-ticket:hover{background:var(--hover);border-color:var(--line)}
+  .mini-ticket .row1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .mini-ticket .id{font-size:11px;font-weight:700;color:var(--muted);font-family:ui-monospace,monospace}
+  .mini-ticket .title{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mini-ticket .row2{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px}
+  .mini-ticket .cli{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:600;white-space:nowrap}
+  .pill.ok{background:var(--ok-bg);color:var(--ok-fg)}
+  .pill.alta{background:var(--high-bg);color:var(--high-fg)}
+  .pill.media{background:var(--warn-bg);color:var(--warn-fg)}
+  .pill.normal{background:var(--info-bg);color:var(--info-fg)}
+  .pill.pendiente{background:var(--pending-bg);color:var(--pending-fg)}
+
+  .shortcuts{display:flex;flex-direction:column;gap:6px}
+  .shortcut{display:flex;align-items:center;justify-content:space-between;
+    padding:9px 10px;border-radius:8px;font-size:13px;cursor:pointer;
+    color:var(--ink);text-decoration:none;transition:.15s;border:1px solid transparent}
+  .shortcut:hover{background:var(--hover);border-color:var(--line)}
+  .shortcut .arrow{color:var(--muted)}
+
+  /* responsive */
+  @media (max-width:1000px){
+    .carga-layout{grid-template-columns:1fr}
+    .side-col{position:static}
+  }
+  @media (max-width:640px){
+    main{padding:14px 14px 90px}
+    header.top{padding:10px 14px}
+    nav.tabs{padding:0 14px}
+    .form-grid{grid-template-columns:1fr}
+    .form-section{padding:14px}
+    .toolbar-actions{width:100%}
+    .toolbar-actions .btn{flex:1;justify-content:center}
+    .form-actions{position:fixed;bottom:0;left:0;right:0;
+      background:var(--card);border-top:1px solid var(--line);
+      padding:10px 14px;margin:0;z-index:15;
+      box-shadow:0 -4px 12px rgba(0,0,0,.06)}
+    .form-actions .btn{flex:1;justify-content:center}
+    .form-actions .btn.ghost{flex:0 0 auto}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><div class="dot">HD</div> HelpDesk · Tickets</div>
+  <div class="header-right">
+    <div class="user">
+      <div class="avatar">M</div>
+      <span class="muted"><b style="color:var(--ink)">Admin</b> · admin</span>
+    </div>
+    <button class="icon-btn" id="themeToggle" title="Cambiar tema">☾</button>
+    <button class="btn">Salir</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <a href="#">Dashboard</a>
+  <a class="active" href="#">Carga</a>
+  <a href="#">Configuración</a>
+</nav>
+
+<main>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="breadcrumb">Carga · <b>Nuevo ticket</b></div>
+    <div class="toolbar-actions">
+      <button class="btn">⤒ Importar CSV</button>
+      <button class="btn ghost">⤓ Plantilla</button>
+    </div>
+  </div>
+
+  <div class="carga-layout">
+
+    <!-- ============ FORM ============ -->
+    <form class="form-col" id="ticketForm">
+
+      <!-- Identificación -->
+      <div class="form-section">
+        <h3>Identificación</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>ID</label>
+            <input readonly value="Se asigna al guardar">
+          </div>
+          <div class="field">
+            <label>Operador</label>
+            <input readonly value="Admin">
+          </div>
+          <div class="field">
+            <label>Fecha <span class="req">*</span></label>
+            <input type="date" value="2023-09-08" required>
+          </div>
+          <div class="field">
+            <label>Hora <span class="req">*</span></label>
+            <input type="time" value="10:30" required>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clasificación -->
+      <div class="form-section">
+        <h3>Clasificación</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>Cliente <span class="req">*</span></label>
+            <select required>
+              <option value="">— Elegir —</option>
+              <option>Empresa 01</option><option>Empresa 03</option>
+              <option>Empresa 05</option><option>Empresa 02</option>
+              <option>Empresa 07</option><option>Empresa 13</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Categoría <span class="req">*</span></label>
+            <select required id="categoria">
+              <option value="">— Elegir —</option>
+              <option>Logística</option><option>Soporte</option>
+              <option>Reportes</option><option>Gestión de Terceros</option>
+              <option>Cotización</option><option>ABM</option>
+              <option>Comercial</option><option>Consultoría</option>
+              <option>Gestión de Documentación</option><option>Infra</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Subtipo</label>
+            <select>
+              <option value="">— Opcional —</option>
+              <option>Envío / Retiro / Mensajería</option>
+              <option>Incidencias operativas</option>
+              <option>Service terceros (proveedor externo)</option>
+              <option>Presupuesto a proveedor</option>
+              <option>Coordinación / Seguimiento</option>
+              <option>Relevamiento / Asesoramiento</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Canal</label>
+            <select>
+              <option value="">— Opcional —</option>
+              <option>Email</option><option>WhatsApp</option>
+              <option>Teléfono</option><option>Presencial</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Prioridad <span class="req">*</span></label>
+            <select required>
+              <option>Normal</option><option>Media</option><option>Alta</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Confianza</label>
+            <select>
+              <option>Alta</option>
+              <option>Media (lenguaje natural)</option>
+              <option>Alta (lista numerada)</option>
+              <option>Media</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estado y programación -->
+      <div class="form-section">
+        <h3>Estado y programación</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>Estado <span class="req">*</span></label>
+            <select required id="estado">
+              <option>Pendiente</option>
+              <option>Planificado</option>
+              <option>En curso</option>
+              <option>En espera</option>
+              <option>Resuelto</option>
+              <option>Cerrado</option>
+              <option>Cancelado</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Asignado a</label>
+            <select>
+              <option value="">— Sin asignar —</option>
+              <option>Viewer</option><option>Admin</option>
+              <option>Osky</option><option>un contacto</option>
+            </select>
+          </div>
+          <div class="field" id="fechaPlanField">
+            <label>Fecha planificada</label>
+            <input type="date">
+            <span class="help">Se muestra solo cuando el estado es <b>Planificado</b>.</span>
+          </div>
+          <div class="field">
+            <label>Proveedor tercero</label>
+            <select>
+              <option value="">— Ninguno —</option>
+              <option>Proveedor 02</option><option>Proveedor 01</option>
+              <option>Proveedor 03</option><option>Proveedor 04</option>
+              <option>Proveedor 06</option><option>Proveedor 12</option>
+              <option>Proveedor 09</option><option>Proveedor 07</option>
+              <option>Proveedor 08</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>SLA / vence el</label>
+            <input readonly value="Se calcula al guardar">
+            <span class="help">Según prioridad y categoría.</span>
+          </div>
+          <div class="field">
+            <label>Nro. referencia</label>
+            <input placeholder="OC, remito, pedido…">
+          </div>
+        </div>
+      </div>
+
+      <!-- Detalle -->
+      <div class="form-section">
+        <h3>Detalle</h3>
+        <div class="form-grid">
+          <div class="field full">
+            <label>Título <span class="req">*</span></label>
+            <input required maxlength="120" placeholder="Ej: Entregar tóner — Empresa 01 (Proveedor 01)">
+            <span class="help">Máximo 120 caracteres · visible en dashboard.</span>
+          </div>
+          <div class="field full">
+            <label>Detalle del cliente</label>
+            <textarea rows="4" placeholder="Lo que pidió / reportó el cliente…"></textarea>
+          </div>
+          <div class="field full">
+            <label>Notas internas</label>
+            <textarea rows="3" placeholder="Visible solo para el equipo…"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resolución -->
+      <div class="form-section">
+        <h3>Resolución y cierre</h3>
+        <div class="form-grid">
+          <div class="field" id="fechaResolField">
+            <label>Fecha de resolución</label>
+            <input type="date">
+            <span class="help">Visible en <b>Resuelto</b> y <b>Cerrado</b>.</span>
+          </div>
+          <div class="field" id="importeField">
+            <label>Importe</label>
+            <input type="number" step="0.01" placeholder="0.00">
+            <span class="help">Se muestra en <b>Cotización</b>.</span>
+          </div>
+          <div class="field" id="monedaField">
+            <label>Moneda</label>
+            <select><option>ARS</option><option>USD</option></select>
+          </div>
+          <div class="field full" id="motivoCancelField">
+            <label>Motivo de cancelación</label>
+            <textarea rows="2" placeholder="Por qué se cancela…"></textarea>
+            <span class="help">Visible solo cuando el estado es <b>Cancelado</b>.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Adjuntos -->
+      <div class="form-section">
+        <h3>Adjuntos</h3>
+        <div class="dropzone" id="dropzone">
+          <b>Arrastrá archivos acá o hacé click</b>
+          PDF, JPG, PNG · máx. 5 MB cada uno
+          <input type="file" multiple hidden id="fileInput">
+        </div>
+        <div class="file-list" id="fileList">
+          <div class="file-item">
+            <span class="name">📎 remito-OC-4412.pdf · 312 KB</span>
+            <button type="button" title="Quitar">×</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn ghost">Cancelar</button>
+        <button type="button" class="btn">Guardar y nuevo</button>
+        <button type="button" class="btn primary">Guardar ticket</button>
+      </div>
+    </form>
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="side-col">
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Últimos cargados</h3>
+          <a href="#">Ver todos →</a>
+        </div>
+        <div class="mini-list">
+          <div class="mini-ticket">
+            <div class="row1"><span class="id">T0255</span><span class="pill ok">Resuelto</span></div>
+            <div class="title">Entregar impresora — Empresa 03</div>
+            <div class="row2"><span class="cli">Empresa 03</span><span class="cli">06/09</span></div>
+          </div>
+          <div class="mini-ticket">
+            <div class="row1"><span class="id">T0254</span><span class="pill ok">Resuelto</span></div>
+            <div class="title">Alta de usuario / acceso</div>
+            <div class="row2"><span class="cli">Empresa 05</span><span class="cli">06/09</span></div>
+          </div>
+          <div class="mini-ticket">
+            <div class="row1"><span class="id">T0253</span><span class="pill ok">Resuelto</span></div>
+            <div class="title">Propuesta comercial · Proveedor 11</div>
+            <div class="row2"><span class="cli">Empresa 03</span><span class="cli">06/09</span></div>
+          </div>
+          <div class="mini-ticket">
+            <div class="row1"><span class="id">T0250</span><span class="pill ok">Resuelto</span></div>
+            <div class="title">Propuesta comercial · Proveedor 11</div>
+            <div class="row2"><span class="cli">Empresa 03</span><span class="cli">04/09</span></div>
+          </div>
+          <div class="mini-ticket">
+            <div class="row1"><span class="id">T0249</span><span class="pill ok">Resuelto</span></div>
+            <div class="title">Alta de usuario / acceso</div>
+            <div class="row2"><span class="cli">Empresa 01</span><span class="cli">01/09</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Atajos</h3>
+        <div class="shortcuts">
+          <a class="shortcut" href="#">＋ Nuevo ticket <span class="arrow">›</span></a>
+          <a class="shortcut" href="#">⤒ Importar CSV <span class="arrow">›</span></a>
+          <a class="shortcut" href="#">⚙ ABM catálogos <span class="arrow">›</span></a>
+          <a class="shortcut" href="#">⤓ Exportar últimos 100 <span class="arrow">›</span></a>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+</main>
+
+<script>
+  /* ---------- theme ---------- */
+  const root = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  function applyTheme(t){
+    root.setAttribute('data-theme', t);
+    toggle.textContent = t === 'dark' ? '☀' : '☾';
+  }
+  const saved = localStorage.getItem('theme');
+  if (saved === 'dark' || saved === 'light') applyTheme(saved);
+  else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) applyTheme('dark');
+  else applyTheme('light');
+  toggle.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next); localStorage.setItem('theme', next);
+  });
+
+  /* ---------- campos condicionales ---------- */
+  const estadoSel = document.getElementById('estado');
+  const catSel    = document.getElementById('categoria');
+  const fechaPlanField   = document.getElementById('fechaPlanField');
+  const fechaResolField  = document.getElementById('fechaResolField');
+  const motivoCancelField= document.getElementById('motivoCancelField');
+  const importeField     = document.getElementById('importeField');
+  const monedaField      = document.getElementById('monedaField');
+
+  function updateConditional(){
+    const e = estadoSel.value;
+    fechaPlanField.style.display   = (e === 'Planificado') ? '' : 'none';
+    fechaResolField.style.display  = (e === 'Resuelto' || e === 'Cerrado') ? '' : 'none';
+    motivoCancelField.style.display= (e === 'Cancelado') ? '' : 'none';
+    const showImp = (catSel.value === 'Cotización');
+    importeField.style.display = showImp ? '' : 'none';
+    monedaField.style.display  = showImp ? '' : 'none';
+  }
+  estadoSel.addEventListener('change', updateConditional);
+  catSel.addEventListener('change', updateConditional);
+  updateConditional();
+
+  /* ---------- dropzone demo ---------- */
+  const dz = document.getElementById('dropzone');
+  const fi = document.getElementById('fileInput');
+  dz.addEventListener('click', () => fi.click());
+  fi.addEventListener('change', () => {
+    for (const f of fi.files) {
+      const div = document.createElement('div');
+      div.className = 'file-item';
+      div.innerHTML = `<span class="name">📎 ${f.name} · ${(f.size/1024).toFixed(0)} KB</span>
+                       <button type="button" title="Quitar">×</button>`;
+      div.querySelector('button').addEventListener('click', () => div.remove());
+      document.getElementById('fileList').appendChild(div);
+    }
+  });
+</script>
+</body>
+</html>

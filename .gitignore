@@ -1,0 +1,22 @@
+# Secretos y configuración local
+.env
+inc/config.local.php
+
+# Datos locales / trabajo de inferencia (no se versiona ni se despliega)
+inferencia de datos/
+tickets_final.csv
+
+# Runtime
+storage/logs/*
+!storage/logs/.gitkeep
+storage/cache/*
+!storage/cache/.gitkeep
+storage/tmp/*
+!storage/tmp/.gitkeep
+*.log
+*.pid
+
+# Sistema / editores
+.DS_Store
+.idea/
+.vscode/

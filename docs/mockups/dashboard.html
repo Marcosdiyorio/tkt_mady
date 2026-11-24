@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HelpDesk · Dashboard (mockup)</title>
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#fff; --ink:#1f2937; --muted:#6b7280;
+    --line:#e5e7eb; --brand:#4f7cff; --brand-2:#7aa2ff;
+    --ok-bg:#dcfce7; --ok-fg:#166534;
+    --warn-bg:#fef3c7; --warn-fg:#92400e;
+    --high-bg:#fee2e2; --high-fg:#b91c1c;
+    --info-bg:#e0f2fe; --info-fg:#0369a1;
+    --pending-bg:#ede9fe; --pending-fg:#6d28d9; --pending:#8b5cf6;
+    --soft:#eef2ff; --hover:#fafbff;
+    --shadow:0 1px 2px rgba(15,23,42,.04);
+  }
+  [data-theme="dark"]{
+    --bg:#0b1220; --card:#111a2e; --ink:#e5edf7; --muted:#8ea3bd;
+    --line:#233150; --brand:#6b94ff; --brand-2:#a5bdff;
+    --ok-bg:#0f2e1f; --ok-fg:#86efac;
+    --warn-bg:#2a1f0a; --warn-fg:#fde68a;
+    --high-bg:#2d1414; --high-fg:#fca5a5;
+    --info-bg:#0b2236; --info-fg:#7dd3fc;
+    --pending-bg:#1f1737; --pending-fg:#c4b5fd; --pending:#a78bfa;
+    --soft:#1a2540; --hover:#16213a;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+       background:var(--bg);color:var(--ink);font-size:14px;transition:background .2s,color .2s}
+
+  /* header */
+  header.top{background:var(--card);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:10px 20px;position:sticky;top:0;z-index:20;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700}
+  .brand .dot{width:28px;height:28px;border-radius:8px;
+    background:linear-gradient(135deg,var(--brand),var(--brand-2));
+    display:grid;place-items:center;color:#fff;font-size:12px}
+  .header-right{display:flex;align-items:center;gap:10px}
+  .user{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
+  .user b{color:var(--ink)}
+  .avatar{width:28px;height:28px;border-radius:50%;background:var(--soft);
+    display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--brand)}
+  .icon-btn{width:34px;height:34px;border:1px solid var(--line);background:var(--card);
+    color:var(--ink);border-radius:9px;cursor:pointer;font-size:16px;line-height:1;
+    display:grid;place-items:center;transition:.15s}
+  .icon-btn:hover{background:var(--hover)}
+
+  /* tabs */
+  nav.tabs{display:flex;gap:4px;padding:0 20px;background:var(--card);
+    border-bottom:1px solid var(--line);overflow-x:auto;-webkit-overflow-scrolling:touch}
+  nav.tabs a{padding:12px 14px;color:var(--muted);text-decoration:none;
+    border-bottom:2px solid transparent;font-weight:500;white-space:nowrap;font-size:13px}
+  nav.tabs a.active{color:var(--brand);border-bottom-color:var(--brand)}
+  nav.tabs a.disabled{opacity:.35;pointer-events:none}
+
+  /* main */
+  main{padding:18px 20px 40px;max-width:1280px;margin:0 auto}
+
+  /* pending banner */
+  .pending-banner{display:flex;align-items:center;gap:14px;
+    background:var(--pending-bg);border:1px solid color-mix(in srgb,var(--pending) 40%,transparent);
+    color:var(--pending-fg);border-radius:12px;padding:12px 16px;margin-bottom:16px;flex-wrap:wrap}
+  .pending-banner .pb-icon{width:32px;height:32px;border-radius:9px;
+    background:var(--pending);color:#fff;display:grid;place-items:center;font-size:16px;flex-shrink:0}
+  .pending-banner .pb-text{flex:1;min-width:180px}
+  .pending-banner .pb-text b{display:block;font-size:14px}
+  .pending-banner .pb-text span{font-size:12px;opacity:.85}
+  .pending-banner .btn{background:var(--pending);border-color:var(--pending);color:#fff}
+
+  /* buttons */
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);
+    padding:8px 13px;border-radius:9px;cursor:pointer;font-size:13px;
+    transition:.15s;white-space:nowrap}
+  .btn:hover{background:var(--hover)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{filter:brightness(1.05)}
+
+  /* filters */
+  .filters{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:end;
+    margin-bottom:18px;box-shadow:var(--shadow)}
+  .field{display:flex;flex-direction:column;gap:4px;flex:1 1 140px;min-width:0}
+  .field.year{flex:0 0 120px}
+  .field label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .field select,.field input{border:1px solid var(--line);border-radius:8px;
+    padding:8px 10px;background:var(--card);color:var(--ink);font-size:13px;width:100%}
+  .filters .actions{display:flex;gap:8px;flex:0 0 auto;margin-left:auto}
+
+  /* grid + cards */
+  .grid{display:grid;gap:14px}
+  .kpis{grid-template-columns:repeat(4,1fr);margin-bottom:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;box-shadow:var(--shadow)}
+  .card h3{margin:0 0 12px;font-size:14px;font-weight:600}
+  .kpi .label{color:var(--muted);font-size:12px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+  .kpi .value{font-size:26px;font-weight:700;line-height:1}
+  .kpi .sub{color:var(--muted);font-size:12px;margin-top:6px}
+  .kpi.pending .value{color:var(--pending)}
+  .kpi.pending{outline:2px solid color-mix(in srgb,var(--pending) 35%,transparent);outline-offset:-1px}
+  .row2{grid-template-columns:2fr 1fr;margin-bottom:14px}
+  .row3{grid-template-columns:1fr 1fr 1fr;margin-bottom:14px}
+
+  /* charts */
+  .chart{display:flex;align-items:flex-end;gap:8px;height:170px;padding-top:10px}
+  .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
+  .col .bar{width:100%;background:linear-gradient(180deg,var(--brand-2),var(--brand));
+    border-radius:6px 6px 3px 3px;min-height:4px;transition:.2s}
+  .col:hover .bar{filter:brightness(1.08)}
+  .col span{font-size:10px;color:var(--muted)}
+  .col b{font-size:10px;font-weight:600}
+
+  .donut-wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .donut{width:130px;height:130px;border-radius:50%;flex-shrink:0;position:relative;
+    background:conic-gradient(var(--brand) 0 78%, var(--warn) 78% 94%, var(--high) 94% 100%)}
+  .donut::after{content:"";position:absolute;inset:26px;background:var(--card);border-radius:50%}
+  .donut-center{position:absolute;inset:0;display:grid;place-items:center;z-index:1;text-align:center}
+  .donut-center b{font-size:18px;display:block}
+  .donut-center small{color:var(--muted);font-size:10px}
+  .legend{display:flex;flex-direction:column;gap:8px;font-size:12px;flex:1}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+
+  .hbars{display:flex;flex-direction:column;gap:10px}
+  .hbar{display:grid;grid-template-columns:100px 1fr 44px;gap:10px;align-items:center;font-size:12px}
+  .hbar .track{background:var(--soft);border-radius:6px;height:10px;overflow:hidden}
+  .hbar .fill{height:100%;background:var(--brand);border-radius:6px}
+  .hbar span:last-child{color:var(--muted);text-align:right}
+  .year-row{display:grid;grid-template-columns:56px 1fr 56px;gap:10px;align-items:center;font-size:12px;margin-bottom:10px}
+  .year-row b{font-weight:600}
+  .year-row .track{background:var(--soft);border-radius:6px;height:14px;overflow:hidden}
+  .year-row .fill{height:100%;background:linear-gradient(90deg,var(--brand),var(--brand-2));border-radius:6px}
+  .year-row .delta{font-size:11px;text-align:right}
+  .delta.up{color:var(--ok-fg)} .delta.down{color:var(--high-fg)}
+
+  /* table */
+  .card-head{display:flex;justify-content:space-between;align-items:center;
+    gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .card-head h3{margin:0}
+  .seg{display:inline-flex;background:var(--soft);border-radius:9px;padding:3px;gap:2px}
+  .seg button{border:0;background:transparent;color:var(--muted);
+    padding:6px 12px;border-radius:7px;font-size:12px;cursor:pointer;font-weight:500}
+  .seg button.active{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+  .seg button .badge{display:inline-block;margin-left:6px;background:var(--pending);
+    color:#fff;border-radius:999px;font-size:10px;padding:1px 6px;font-weight:700}
+
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -18px -16px;
+    padding:0 18px 16px}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
+  th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+  tbody tr:hover{background:var(--hover)}
+  tbody tr.is-pending{background:color-mix(in srgb,var(--pending) 6%,transparent)}
+  tbody tr.is-pending:hover{background:color-mix(in srgb,var(--pending) 12%,transparent)}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+  .pill.ok{background:var(--ok-bg);color:var(--ok-fg)}
+  .pill.alta{background:var(--high-bg);color:var(--high-fg)}
+  .pill.media{background:var(--warn-bg);color:var(--warn-fg)}
+  .pill.normal{background:var(--info-bg);color:var(--info-fg)}
+  .pill.pendiente{background:var(--pending-bg);color:var(--pending-fg)}
+  .muted{color:var(--muted)}
+  .footer-note{text-align:center;margin:26px 0 0;font-size:12px;color:var(--muted)}
+
+  /* tablet */
+  @media (max-width:1000px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .row2,.row3{grid-template-columns:1fr}
+  }
+
+  /* mobile */
+  @media (max-width:640px){
+    main{padding:14px 14px 30px}
+    header.top{padding:10px 14px}
+    nav.tabs{padding:0 14px}
+    .kpis{grid-template-columns:repeat(2,1fr);gap:10px}
+    .kpi .value{font-size:22px}
+    .filters{padding:12px}
+    .filters .actions{margin-left:0;width:100%}
+    .filters .actions .btn{flex:1}
+    .donut-wrap{justify-content:center}
+    .hbar{grid-template-columns:84px 1fr 40px;font-size:11px}
+    .year-row{grid-template-columns:44px 1fr 48px;font-size:11px}
+
+    /* tabla → cards */
+    .table-wrap{overflow:visible;margin:0;padding:0}
+    table{min-width:0}
+    table,thead,tbody,tr,td,th{display:block}
+    thead{display:none}
+    tbody tr{border:1px solid var(--line);border-radius:11px;
+      padding:12px 14px;margin-bottom:10px;background:var(--card)}
+    tbody tr.is-pending{border-color:color-mix(in srgb,var(--pending) 50%,transparent)}
+    tbody td{border:0;padding:5px 0;display:flex;justify-content:space-between;
+      gap:12px;align-items:center}
+    tbody td::before{content:attr(data-label);color:var(--muted);font-size:11px;
+      text-transform:uppercase;letter-spacing:.04em;flex-shrink:0}
+    tbody td[data-label="Título"]{flex-direction:column;align-items:flex-start;gap:2px}
+    tbody td[data-label="Título"]::before{margin-bottom:2px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><div class="dot">HD</div> HelpDesk · Tickets</div>
+  <div class="header-right">
+    <div class="user">
+      <div class="avatar">A</div>
+      <span class="muted"><b style="color:var(--ink)">Viewer</b> · viewer</span>
+    </div>
+    <button class="icon-btn" id="themeToggle" title="Cambiar tema">☾</button>
+    <button class="btn">Salir</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <a class="active" href="#">Dashboard</a>
+  <a class="disabled" href="#" title="Solo admin">Carga</a>
+  <a class="disabled" href="#" title="Solo admin">Configuración</a>
+</nav>
+
+<main>
+
+  <!-- Banner pendientes -->
+  <div class="pending-banner">
+    <div class="pb-icon">⚠</div>
+    <div class="pb-text">
+      <b>3 tickets pendientes de resolución</b>
+      <span class="muted">T0256 · T0257 · T0258 — requieren atención</span>
+    </div>
+    <button class="btn">Ver pendientes →</button>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filters">
+    <div class="field year"><label>Año</label>
+      <select><option>Todos</option><option selected>2023</option><option>2022</option></select>
+    </div>
+    <div class="field"><label>Desde</label><input type="date" value="2023-01-01"></div>
+    <div class="field"><label>Hasta</label><input type="date" value="2023-09-30"></div>
+    <div class="field"><label>Cliente</label>
+      <select><option>Todos</option><option>Empresa 01</option><option>Empresa 03</option><option>Empresa 05</option><option>Empresa 02</option><option>Empresa 07</option></select>
+    </div>
+    <div class="field"><label>Categoría</label>
+      <select><option>Todas</option><option>Logística</option><option>Soporte</option><option>Reportes</option><option>Gestión de Terceros</option><option>Cotización</option></select>
+    </div>
+    <div class="field"><label>Prioridad</label>
+      <select><option>Todas</option><option>Alta</option><option>Media</option><option>Normal</option></select>
+    </div>
+    <div class="actions">
+      <button class="btn">Limpiar</button>
+      <button class="btn primary">⤓ Exportar XLS</button>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="grid kpis">
+    <div class="card kpi pending">
+      <div class="label">Pendientes</div>
+      <div class="value">3</div>
+      <div class="sub">2 en curso · 1 sin iniciar</div>
+    </div>
+    <div class="card kpi">
+      <div class="label">Total (2023)</div>
+      <div class="value">124</div>
+      <div class="sub">vs. 131 en 2022 (-5%)</div>
+    </div>
+    <div class="card kpi">
+      <div class="label">Resueltos</div>
+      <div class="value" style="color:var(--ok-fg)">121</div>
+      <div class="sub">97,6% del total</div>
+    </div>
+    <div class="card kpi">
+      <div class="label">Tiempo medio</div>
+      <div class="value">2,4 <span style="font-size:14px;color:var(--muted)">días</span></div>
+      <div class="sub">mediana 2 días</div>
+    </div>
+  </div>
+
+  <!-- Evolución mensual + Por año -->
+  <div class="grid row2">
+    <div class="card">
+      <h3>Evolución mensual <span class="muted" style="font-weight:400">· 2023</span></h3>
+      <div class="chart">
+        <div class="col"><b>4</b><div class="bar" style="height:16%"></div><span>Ene</span></div>
+        <div class="col"><b>8</b><div class="bar" style="height:32%"></div><span>Feb</span></div>
+        <div class="col"><b>22</b><div class="bar" style="height:88%"></div><span>Mar</span></div>
+        <div class="col"><b>10</b><div class="bar" style="height:40%"></div><span>Abr</span></div>
+        <div class="col"><b>8</b><div class="bar" style="height:32%"></div><span>May</span></div>
+        <div class="col"><b>6</b><div class="bar" style="height:24%"></div><span>Jun</span></div>
+        <div class="col"><b>8</b><div class="bar" style="height:32%"></div><span>Jul</span></div>
+        <div class="col"><b>25</b><div class="bar" style="height:100%"></div><span>Ago</span></div>
+        <div class="col"><b>12</b><div class="bar" style="height:48%"></div><span>Sep</span></div>
+        <div class="col"><b>0</b><div class="bar" style="height:4%"></div><span>Oct</span></div>
+        <div class="col"><b>0</b><div class="bar" style="height:4%"></div><span>Nov</span></div>
+        <div class="col"><b>0</b><div class="bar" style="height:4%"></div><span>Dic</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Histórico por año</h3>
+      <div class="year-row">
+        <b>2022</b>
+        <div class="track"><div class="fill" style="width:100%"></div></div>
+        <span class="delta">131</span>
+      </div>
+      <div class="year-row">
+        <b>2023</b>
+        <div class="track"><div class="fill" style="width:94.6%"></div></div>
+        <span class="delta down">124 ▼</span>
+      </div>
+      <div class="year-row">
+        <b>2024</b>
+        <div class="track"><div class="fill" style="width:0%"></div></div>
+        <span class="delta">0</span>
+      </div>
+      <p class="muted" style="font-size:11px;margin:12px 0 0">
+        Promedio mensual: 10,9 tickets · pico: mar-2023 (22)
+      </p>
+    </div>
+  </div>
+
+  <!-- Prioridad + Categoría + Clientes -->
+  <div class="grid row3">
+    <div class="card">
+      <h3>Por prioridad</h3>
+      <div class="donut-wrap">
+        <div class="donut">
+          <div class="donut-center"><div><b>124</b><small>total</small></div></div>
+        </div>
+        <div class="legend">
+          <div><i style="background:var(--brand)"></i>Normal · 89 (72%)</div>
+          <div><i style="background:var(--warn)"></i>Media · 15 (12%)</div>
+          <div><i style="background:var(--high)"></i>Alta · 20 (16%)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Por categoría</h3>
+      <div class="hbars">
+        <div class="hbar"><span>Logística</span><div class="track"><div class="fill" style="width:100%"></div></div><span>45</span></div>
+        <div class="hbar"><span>Soporte</span><div class="track"><div class="fill" style="width:53%"></div></div><span>24</span></div>
+        <div class="hbar"><span>Reportes</span><div class="track"><div class="fill" style="width:44%"></div></div><span>20</span></div>
+        <div class="hbar"><span>Gest. Terceros</span><div class="track"><div class="fill" style="width:36%"></div></div><span>16</span></div>
+        <div class="hbar"><span>Cotización</span><div class="track"><div class="fill" style="width:27%"></div></div><span>12</span></div>
+        <div class="hbar"><span>ABM</span><div class="track"><div class="fill" style="width:20%"></div></div><span>9</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Top clientes</h3>
+      <div class="hbars">
+        <div class="hbar"><span>Empresa 01</span><div class="track"><div class="fill" style="width:100%"></div></div><span>48</span></div>
+        <div class="hbar"><span>Empresa 03</span><div class="track"><div class="fill" style="width:50%"></div></div><span>24</span></div>
+        <div class="hbar"><span>Hosp. Italiano</span><div class="track"><div class="fill" style="width:40%"></div></div><span>19</span></div>
+        <div class="hbar"><span>Empresa 02</span><div class="track"><div class="fill" style="width:27%"></div></div><span>13</span></div>
+        <div class="hbar"><span>Empresa 07</span><div class="track"><div class="fill" style="width:20%"></div></div><span>10</span></div>
+        <div class="hbar"><span>Empresa 06</span><div class="track"><div class="fill" style="width:14%"></div></div><span>7</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla con tabs -->
+  <div class="card">
+    <div class="card-head">
+      <h3>Tickets</h3>
+      <div class="seg">
+        <button class="active">Pendientes <span class="badge">3</span></button>
+        <button>Todos</button>
+        <button>Recientes</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>Fecha</th><th>Cliente</th><th>Categoría</th>
+            <th>Prioridad</th><th>Estado</th><th>Título</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="is-pending">
+            <td data-label="ID"><b>T0258</b></td>
+            <td data-label="Fecha">07/09/2023</td>
+            <td data-label="Cliente">Empresa 02</td>
+            <td data-label="Categoría">Logística</td>
+            <td data-label="Prioridad"><span class="pill normal">Normal</span></td>
+            <td data-label="Estado"><span class="pill pendiente">Pendiente</span></td>
+            <td data-label="Título">Entregar insumo de impresión — Empresa 02</td>
+          </tr>
+          <tr class="is-pending">
+            <td data-label="ID"><b>T0257</b></td>
+            <td data-label="Fecha">08/09/2023</td>
+            <td data-label="Cliente">Empresa 01</td>
+            <td data-label="Categoría">Cotización</td>
+            <td data-label="Prioridad"><span class="pill normal">Normal</span></td>
+            <td data-label="Estado"><span class="pill pendiente">En curso</span></td>
+            <td data-label="Título">Cotizar tóner — Empresa 01</td>
+          </tr>
+          <tr class="is-pending">
+            <td data-label="ID"><b>T0256</b></td>
+            <td data-label="Fecha">08/09/2023</td>
+            <td data-label="Cliente">Empresa 03</td>
+            <td data-label="Categoría">Soporte</td>
+            <td data-label="Prioridad"><span class="pill alta">Alta</span></td>
+            <td data-label="Estado"><span class="pill pendiente">Pendiente</span></td>
+            <td data-label="Título">Resolver incidencia: impresora no responde</td>
+          </tr>
+          <tr>
+            <td data-label="ID"><b>T0255</b></td>
+            <td data-label="Fecha">06/09/2023</td>
+            <td data-label="Cliente">Empresa 03</td>
+            <td data-label="Categoría">Logística</td>
+            <td data-label="Prioridad"><span class="pill normal">Normal</span></td>
+            <td data-label="Estado"><span class="pill ok">Resuelto</span></td>
+            <td data-label="Título">Entregar impresora — Empresa 03 (Proveedor 01)</td>
+          </tr>
+          <tr>
+            <td data-label="ID"><b>T0254</b></td>
+            <td data-label="Fecha">06/09/2023</td>
+            <td data-label="Cliente">Empresa 05</td>
+            <td data-label="Categoría">ABM</td>
+            <td data-label="Prioridad"><span class="pill normal">Normal</span></td>
+            <td data-label="Estado"><span class="pill ok">Resuelto</span></td>
+            <td data-label="Título">Alta de usuario / acceso</td>
+          </tr>
+          <tr>
+            <td data-label="ID"><b>T0250</b></td>
+            <td data-label="Fecha">04/09/2023</td>
+            <td data-label="Cliente">Empresa 03</td>
+            <td data-label="Categoría">Comercial</td>
+            <td data-label="Prioridad"><span class="pill normal">Normal</span></td>
+            <td data-label="Estado"><span class="pill ok">Resuelto</span></td>
+            <td data-label="Título">Elaborar propuesta comercial de Proveedor 11</td>
+          </tr>
+          <tr>
+            <td data-label="ID"><b>T0248</b></td>
+            <td data-label="Fecha">31/08/2023</td>
+            <td data-label="Cliente">Empresa 03</td>
+            <td data-label="Categoría">Cotización</td>
+            <td data-label="Prioridad"><span class="pill normal">Normal</span></td>
+            <td data-label="Estado"><span class="pill ok">Resuelto</span></td>
+            <td data-label="Título">Cotizar hardware: contadores</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="footer-note">Mockup estático · los datos se generarán desde MySQL en la versión real.</p>
+</main>
+
+<script>
+  const root = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+
+  function applyTheme(t){
+    root.setAttribute('data-theme', t);
+    toggle.textContent = t === 'dark' ? '☀' : '☾';
+  }
+
+  // inicial: localStorage > preferencia del sistema > light
+  const saved = localStorage.getItem('theme');
+  if (saved === 'dark' || saved === 'light') applyTheme(saved);
+  else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) applyTheme('dark');
+  else applyTheme('light');
+
+  toggle.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    localStorage.setItem('theme', next);
+  });
+</script>
+</body>
+</html>

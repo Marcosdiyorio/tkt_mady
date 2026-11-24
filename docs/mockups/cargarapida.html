@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HelpDesk · Carga rápida IA (Groq live)</title>
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#fff; --ink:#1f2937; --muted:#6b7280;
+    --line:#e5e7eb; --brand:#4f7cff; --brand-2:#7aa2ff;
+    --ok-bg:#dcfce7; --ok-fg:#166534;
+    --warn-bg:#fef3c7; --warn-fg:#92400e;
+    --high-bg:#fee2e2; --high-fg:#b91c1c;
+    --info-bg:#e0f2fe; --info-fg:#0369a1;
+    --ia-bg:#ede9fe; --ia-fg:#6d28d9; --ia:#8b5cf6;
+    --soft:#eef2ff; --hover:#fafbff;
+    --shadow:0 1px 2px rgba(15,23,42,.04);
+    --shadow-lg:0 8px 24px rgba(15,23,42,.08);
+  }
+  [data-theme="dark"]{
+    --bg:#0b1220; --card:#111a2e; --ink:#e5edf7; --muted:#8ea3bd;
+    --line:#233150; --brand:#6b94ff; --brand-2:#a5bdff;
+    --ok-bg:#0f2e1f; --ok-fg:#86efac;
+    --warn-bg:#2a1f0a; --warn-fg:#fde68a;
+    --high-bg:#2d1414; --high-fg:#fca5a5;
+    --info-bg:#0b2236; --info-fg:#7dd3fc;
+    --ia-bg:#1f1737; --ia-fg:#c4b5fd; --ia:#a78bfa;
+    --soft:#1a2540; --hover:#16213a;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+    --shadow-lg:0 8px 24px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+       background:var(--bg);color:var(--ink);font-size:14px;
+       transition:background .2s,color .2s;min-height:100vh}
+
+  header.top{background:var(--card);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:10px 20px;position:sticky;top:0;z-index:20;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700}
+  .brand .dot{width:28px;height:28px;border-radius:8px;
+    background:linear-gradient(135deg,var(--brand),var(--brand-2));
+    display:grid;place-items:center;color:#fff;font-size:12px}
+  .header-right{display:flex;align-items:center;gap:10px}
+  .user{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
+  .user b{color:var(--ink)}
+  .avatar{width:28px;height:28px;border-radius:50%;background:var(--soft);
+    display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--brand)}
+  .icon-btn{width:34px;height:34px;border:1px solid var(--line);background:var(--card);
+    color:var(--ink);border-radius:9px;cursor:pointer;font-size:16px;
+    display:grid;place-items:center;transition:.15s}
+  .icon-btn:hover{background:var(--hover)}
+
+  nav.tabs{display:flex;gap:4px;padding:0 20px;background:var(--card);
+    border-bottom:1px solid var(--line);overflow-x:auto}
+  nav.tabs a{padding:12px 14px;color:var(--muted);text-decoration:none;
+    border-bottom:2px solid transparent;font-weight:500;white-space:nowrap;font-size:13px}
+  nav.tabs a.active{color:var(--brand);border-bottom-color:var(--brand)}
+  nav.tabs a.disabled{opacity:.35;pointer-events:none}
+
+  main{padding:18px 20px 40px;max-width:1280px;margin:0 auto}
+
+  .warning-banner{display:flex;align-items:center;gap:10px;
+    background:var(--warn-bg);color:var(--warn-fg);
+    border-radius:10px;padding:9px 14px;font-size:12px;
+    margin-bottom:16px;flex-wrap:wrap}
+  .warning-banner .icon{font-size:15px}
+
+  .steps{display:flex;align-items:center;gap:10px;margin-bottom:18px;
+    font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .steps .st{display:flex;align-items:center;gap:7px}
+  .steps .num{width:22px;height:22px;border-radius:50%;background:var(--soft);
+    color:var(--muted);display:grid;place-items:center;font-size:11px;font-weight:700}
+  .steps .st.active .num{background:var(--brand);color:#fff}
+  .steps .st.done .num{background:var(--ok-bg);color:var(--ok-fg)}
+  .steps .st.active{color:var(--ink);font-weight:600}
+  .steps .sep{flex:0 0 20px;height:1px;background:var(--line)}
+
+  /* FIX: min-width: 0 para evitar que el texto largo rompa el grid */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+    gap:16px;align-items:start}
+  .layout > * { min-width: 0; }
+  @media (max-width:960px){.layout{grid-template-columns:1fr}}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:18px 20px;box-shadow:var(--shadow);min-width: 0;}
+  .card h2{margin:0 0 4px;font-size:16px;font-weight:700}
+  .card .lead{color:var(--muted);font-size:13px;margin:0 0 16px}
+
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  .field label{font-size:11px;color:var(--muted);text-transform:uppercase;
+    letter-spacing:.04em;font-weight:700}
+  .field label .req{color:var(--high-fg)}
+  .field select,.field input,.field textarea{
+    border:1px solid var(--line);border-radius:10px;padding:11px 12px;
+    background:var(--card);color:var(--ink);font-size:14px;width:100%;
+    font-family:inherit;transition:.15s}
+  .field select:focus,.field input:focus,.field textarea:focus{
+    outline:none;border-color:var(--brand);
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 18%,transparent)}
+  .field textarea{resize:vertical;min-height:160px;line-height:1.5;
+    word-break:break-word; overflow-wrap:break-word;}
+  .field .help{font-size:11px;color:var(--muted)}
+
+  .model-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+  @media (max-width:640px){.model-row{grid-template-columns:1fr}}
+
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);
+    padding:10px 16px;border-radius:10px;cursor:pointer;font-size:13px;
+    transition:.15s;white-space:nowrap;display:inline-flex;align-items:center;
+    justify-content:center;gap:7px;font-weight:500}
+  .btn:hover{background:var(--hover)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{filter:brightness(1.06)}
+  .btn.ia{background:linear-gradient(135deg,var(--ia),#c084fc);
+    border-color:var(--ia);color:#fff;
+    box-shadow:0 2px 10px color-mix(in srgb,var(--ia) 35%,transparent)}
+  .btn.ia:hover{filter:brightness(1.06)}
+  .btn.ia:disabled{opacity:.55;cursor:not-allowed;filter:none}
+  .btn.ghost{background:transparent}
+  .btn.block{width:100%}
+
+  .right-panel{min-height:540px;display:flex;flex-direction:column}
+
+  .empty-state{flex:1;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;padding:40px 20px;color:var(--muted)}
+  .empty-state .illustration{width:88px;height:88px;border-radius:22px;
+    background:var(--ia-bg);color:var(--ia-fg);display:grid;place-items:center;
+    font-size:40px;margin-bottom:16px}
+  .empty-state h3{margin:0 0 6px;color:var(--ink);font-size:15px;font-weight:600}
+  .empty-state p{margin:0;font-size:13px;max-width:300px;line-height:1.5}
+
+  .loading-state{flex:1;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;padding:40px 20px;gap:16px}
+  .spinner{width:48px;height:48px;border-radius:50%;
+    border:4px solid var(--soft);border-top-color:var(--ia);
+    animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loading-state h3{margin:0;font-size:15px;font-weight:600}
+  .loading-state p{margin:0;color:var(--muted);font-size:13px;text-align:center}
+  .loading-timer{margin-top:8px;font-family:ui-monospace,monospace;font-size:11px;color:var(--muted)}
+
+  .error-state{flex:1;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;padding:40px 20px;gap:12px}
+  .error-state .icon{width:60px;height:60px;border-radius:50%;
+    background:var(--high-bg);color:var(--high-fg);display:grid;place-items:center;
+    font-size:26px;margin-bottom:8px}
+  .error-state h3{margin:0;font-size:15px;color:var(--high-fg)}
+  .error-state p{margin:0;color:var(--muted);font-size:13px;max-width:340px;
+    line-height:1.5}
+  .error-state code{background:var(--soft);color:var(--ink);padding:2px 6px;
+    border-radius:5px;font-size:11px;font-family:ui-monospace,monospace}
+
+  .filled-state{display:flex;flex-direction:column;gap:14px;min-width: 0;}
+  .filled-head{display:flex;justify-content:space-between;align-items:flex-start;
+    gap:10px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .filled-head h2{margin:0;font-size:16px;word-break: break-word;}
+  .filled-head .sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .confidence{display:inline-flex;align-items:center;gap:6px;
+    background:var(--ok-bg);color:var(--ok-fg);
+    padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;flex-shrink:0;}
+  .confidence.media{background:var(--warn-bg);color:var(--warn-fg)}
+  .confidence.baja{background:var(--high-bg);color:var(--high-fg)}
+  .confidence .dot-c{width:7px;height:7px;border-radius:50%;background:currentColor}
+
+  .ia-badge{display:inline-flex;align-items:center;gap:4px;
+    background:var(--ia-bg);color:var(--ia-fg);
+    padding:2px 7px;border-radius:999px;font-size:10px;font-weight:700;
+    text-transform:uppercase;letter-spacing:.03em;margin-left:6px}
+
+  .review-field{display:flex;flex-direction:column;gap:5px;min-width: 0;}
+  .review-field .rlabel{display:flex;align-items:center;font-size:11px;
+    color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+  .review-field .rvalue{border:1px solid var(--line);border-radius:10px;
+    padding:9px 11px;font-size:13.5px;background:var(--card);color:var(--ink);
+    font-family:inherit;width:100%;transition:.15s}
+  .review-field .rvalue:focus{outline:none;border-color:var(--brand);
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 18%,transparent)}
+  .review-field textarea.rvalue{resize:vertical;min-height:90px;line-height:1.5;
+    word-break: break-word; overflow-wrap: break-word;}
+
+  .review-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width: 0;}
+  .review-grid .full{grid-column:1 / -1}
+  @media (max-width:640px){.review-grid{grid-template-columns:1fr}}
+
+  .razon{background:var(--soft);border-radius:10px;padding:10px 12px;
+    font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:flex-start;
+    line-height:1.5;word-break:break-word;}
+  .razon::before{content:"💡";flex-shrink:0}
+
+  details.source{margin-top:4px;border:1px solid var(--line);border-radius:10px;
+    padding:10px 12px;background:transparent}
+  details.source summary{cursor:pointer;font-size:12px;color:var(--muted);
+    font-weight:600;list-style:none;display:flex;justify-content:space-between;
+    align-items:center}
+  details.source summary::-webkit-details-marker{display:none}
+  details.source summary::after{content:"▾";transition:.15s}
+  details.source[open] summary::after{transform:rotate(180deg)}
+  details.source .src-text{margin-top:10px;font-size:13px;line-height:1.55;
+    white-space:pre-wrap;word-break:break-word;}
+
+  details.debug{margin-top:16px;border:1px solid var(--line);border-radius:10px;
+    padding:10px 12px;background:transparent;font-size:11px}
+  details.debug summary{cursor:pointer;color:var(--muted);font-weight:600;
+    list-style:none;display:flex;justify-content:space-between;align-items:center}
+  details.debug summary::-webkit-details-marker{display:none}
+  details.debug summary::after{content:"▾"}
+  details.debug[open] summary::after{content:"▴"}
+  details.debug pre{margin:10px 0 0;padding:10px;background:var(--soft);
+    border-radius:8px;overflow-x:auto;font-family:ui-monospace,monospace;
+    font-size:11px;line-height:1.5;white-space:pre-wrap;word-break:break-word;
+    max-height:280px;color:var(--ink)}
+
+  .actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;
+    padding-top:14px;border-top:1px solid var(--line);margin-top:auto}
+  .actions .btn{flex:1 1 auto}
+  @media (min-width:640px){.actions .btn{flex:0 0 auto}}
+
+  .hint-bottom{font-size:11px;color:var(--muted);text-align:center;margin-top:10px}
+
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;
+    font-size:13px;font-weight:600;opacity:0;pointer-events:none;
+    transition:.25s;z-index:100;box-shadow:var(--shadow-lg)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:640px){
+    main{padding:14px 14px 20px}
+    header.top{padding:10px 14px}
+    nav.tabs{padding:0 14px}
+    .card{padding:15px 16px}
+    .right-panel{min-height:400px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><div class="dot">HD</div> HelpDesk · Tickets</div>
+  <div class="header-right">
+    <div class="user">
+      <div class="avatar">A</div>
+      <span class="muted"><b style="color:var(--ink)">Viewer</b> · viewer</span>
+    </div>
+    <button class="icon-btn" id="themeToggle" title="Cambiar tema">☾</button>
+    <button class="btn">Salir</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <a href="#">Dashboard</a>
+  <a class="active" href="#">Carga rápida</a>
+  <a class="disabled" href="#" title="Solo admin">Carga completa</a>
+  <a class="disabled" href="#" title="Solo admin">Configuración</a>
+</nav>
+
+<main>
+
+  <div class="warning-banner">
+    <span class="icon">⚠</span>
+    <span>Modo prueba · la API key de Groq está embebida en el HTML y vence pronto. No compartas este archivo.</span>
+  </div>
+
+  <div class="steps">
+    <div class="st active" id="step1"><span class="num">1</span> Contame qué pasó</div>
+    <div class="sep"></div>
+    <div class="st" id="step2"><span class="num">2</span> Revisá lo que armó la IA</div>
+    <div class="sep"></div>
+    <div class="st" id="step3"><span class="num">3</span> Guardá</div>
+  </div>
+
+  <div class="layout">
+
+    <!-- LEFT -->
+    <section class="card">
+      <h2>Contame qué pasó</h2>
+      <p class="lead">Elegí el cliente, pegá lo que te llegó y la IA arma el ticket.</p>
+
+      <div class="field">
+        <label>Cliente <span class="req">*</span></label>
+        <select id="cliente">
+          <option value="">— Elegir cliente —</option>
+          <option>Empresa 01</option><option>Empresa 03</option>
+          <option>Empresa 05</option><option>Empresa 02</option>
+          <option>Empresa 07</option><option>Empresa 13</option>
+          <option>Empresa 06</option><option>Empresa 11</option>
+          <option>Empresa 08</option><option>Empresa 18</option>
+          <option>Empresa 09</option><option>Empresa 12</option>
+          <option>Empresa 15</option><option>Empresa 14</option>
+          <option>Empresa 19</option><option>Empresa 20</option>
+          <option>Empresa 21</option><option>Empresa 22</option>
+          <option>Empresa 24</option><option>Empresa 16</option>
+          <option>Empresa 10</option><option>Empresa 27</option>
+          <option>Empresa 17</option><option>Empresa 26</option>
+          <option>Empresa 23</option><option>Empresa 25</option>
+        </select>
+      </div>
+
+      <div class="model-row">
+        <div class="field" style="margin-bottom:0">
+          <label>Modelo Groq</label>
+          <select id="modelo">
+            <option value="openai/gpt-oss-20b" selected>openai/gpt-oss-20b · rápido</option>
+            <option value="openai/gpt-oss-120b">openai/gpt-oss-120b · preciso</option>
+            <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile · clásico</option>
+            <option value="llama-3.1-8b-instant">llama-3.1-8b-instant · ultrarrápido</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:14px">
+        <label>Texto libre <span class="req">*</span></label>
+        <textarea id="texto" placeholder="Ej: Llamó un contacto de Empresa 01, necesita que le llevemos un tóner para la 464 mañana a la mañana. Urgente porque están sin impresora."></textarea>
+        <span class="help">No hace falta que escribas bien. Escribí como si fuera un WhatsApp.</span>
+      </div>
+
+      <button class="btn ia block" id="btnProcess" disabled>
+        ✨ Procesar con IA
+      </button>
+
+      <p class="hint-bottom">
+        Modelo y API key configurables desde Configuración en producción.<br>
+        Groq free tier: 30 req/min · 14.400 req/día.
+      </p>
+    </section>
+
+    <!-- RIGHT -->
+    <section class="card right-panel">
+
+      <!-- EMPTY -->
+      <div class="empty-state" id="stateEmpty">
+        <div class="illustration">✨</div>
+        <h3>Tu ticket aparece acá</h3>
+        <p>Elegí el cliente, escribí el texto y tocá <b>Procesar con IA</b>.</p>
+      </div>
+
+      <!-- LOADING -->
+      <div class="loading-state" id="stateLoading" style="display:none">
+        <div class="spinner"></div>
+        <h3>La IA está leyendo el texto…</h3>
+        <p id="loadingModel">Clasificando categoría, prioridad, proveedor y redactando el título.</p>
+        <div class="loading-timer" id="loadingTimer">0.0s</div>
+      </div>
+
+      <!-- ERROR -->
+      <div class="error-state" id="stateError" style="display:none">
+        <div class="icon">!</div>
+        <h3 id="errorTitle">No se pudo procesar</h3>
+        <p id="errorBody">Revisá tu conexión o intentá de nuevo.</p>
+        <button class="btn" id="btnRetry">Reintentar</button>
+      </div>
+
+      <!-- FILLED -->
+      <div class="filled-state" id="stateFilled" style="display:none">
+        <div class="filled-head">
+          <div>
+            <h2 id="reviewTitle">—</h2>
+            <div class="sub">Revisá y editá cualquier cosa antes de guardar.</div>
+          </div>
+          <span class="confidence" id="reviewConfidence">
+            <span class="dot-c"></span><span id="reviewConfText">IA · Confianza alta</span>
+          </span>
+        </div>
+
+        <div class="razon" id="reviewRazon">—</div>
+
+        <div class="review-grid">
+          <div class="review-field full">
+            <div class="rlabel">Título <span class="ia-badge">✨ IA</span></div>
+            <input class="rvalue" id="rvTitulo">
+          </div>
+
+          <div class="review-field">
+            <div class="rlabel">Categoría <span class="ia-badge">✨ IA</span></div>
+            <select class="rvalue" id="rvCategoria">
+              <option>Logística</option><option>Soporte</option>
+              <option>Reportes</option><option>Gestión de Terceros</option>
+              <option>Cotización</option><option>ABM</option>
+              <option>Comercial</option><option>Consultoría</option>
+              <option>Gestión de Documentación</option><option>Infra</option>
+            </select>
+          </div>
+
+          <div class="review-field">
+            <div class="rlabel">Subtipo <span class="ia-badge">✨ IA</span></div>
+            <select class="rvalue" id="rvSubtipo">
+              <option value="">— Sin definir —</option>
+              <option>Envío / Retiro / Mensajería</option>
+              <option>Incidencias operativas</option>
+              <option>Service terceros (proveedor externo)</option>
+              <option>Presupuesto a proveedor</option>
+              <option>Coordinación / Seguimiento</option>
+              <option>Relevamiento / Asesoramiento</option>
+              <option>Informes / Reportes</option>
+              <option>ABM</option>
+              <option>Documentación</option>
+              <option>VPN / Conectividad</option>
+            </select>
+          </div>
+
+          <div class="review-field">
+            <div class="rlabel">Prioridad <span class="ia-badge">✨ IA</span></div>
+            <select class="rvalue" id="rvPrioridad">
+              <option>Normal</option><option>Media</option><option>Alta</option>
+            </select>
+          </div>
+
+          <div class="review-field">
+            <div class="rlabel">Canal <span class="ia-badge">✨ IA</span></div>
+            <select class="rvalue" id="rvCanal">
+              <option selected>Web</option>
+              <option>Email</option><option>WhatsApp</option>
+              <option>Teléfono</option><option>Presencial</option>
+            </select>
+          </div>
+
+          <div class="review-field">
+            <div class="rlabel">Proveedor <span class="ia-badge">✨ IA</span></div>
+            <select class="rvalue" id="rvProveedor">
+              <option value="">— Ninguno —</option>
+              <option>Proveedor 02</option><option>Proveedor 01</option>
+              <option>Proveedor 03</option><option>Proveedor 04</option>
+              <option>Proveedor 06</option><option>Proveedor 12</option>
+              <option>Proveedor 09</option><option>Proveedor 07</option>
+              <option>Proveedor 08</option>
+            </select>
+          </div>
+
+          <div class="review-field">
+            <div class="rlabel">Fecha / hora</div>
+            <input class="rvalue" id="rvFecha" readonly>
+          </div>
+
+          <div class="review-field full">
+            <div class="rlabel">Detalle (redactado por IA) <span class="ia-badge">✨ IA</span></div>
+            <textarea class="rvalue" id="rvDetalle" rows="4"></textarea>
+          </div>
+        </div>
+
+        <details class="source">
+          <summary>Ver texto original</summary>
+          <div class="src-text" id="srcText"></div>
+        </details>
+
+        <details class="debug" id="debugBlock">
+          <summary>Debug · respuesta cruda de Groq</summary>
+          <pre id="debugPre"></pre>
+        </details>
+
+        <div class="actions">
+          <button class="btn ghost" id="btnReset">Descartar</button>
+          <button class="btn" id="btnProcessAgain">↻ Reprocesar</button>
+          <button class="btn primary" id="btnSave">Guardar ticket ✓</button>
+        </div>
+      </div>
+
+    </section>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================================
+   CONFIG · prueba
+   ========================================================================= */
+const GROQ_API_KEY = '__GROQ_API_KEY__';
+const GROQ_URL     = 'https://api.groq.com/openai/v1/chat/completions';
+const TEMPERATURA  = 0.2;
+const MAX_TOKENS   = 700;
+const TIMEOUT_MS   = 25000;
+
+/* catálogos (en prod vienen de la DB, acá los necesitamos para el prompt) */
+const CATALOGOS = {
+  categorias: ['Logística','Soporte','Reportes','Gestión de Terceros','Cotización','ABM','Comercial','Consultoría','Gestión de Documentación','Infra'],
+  subtipos:   ['Envío / Retiro / Mensajería','Incidencias operativas','Service terceros (proveedor externo)','Presupuesto a proveedor','Coordinación / Seguimiento','Relevamiento / Asesoramiento','Informes / Reportes','ABM','Documentación','VPN / Conectividad'],
+  prioridades:['Normal','Media','Alta'],
+  canales:    ['Web','Email','WhatsApp','Teléfono','Presencial'],
+  proveedores:['Proveedor 02','Proveedor 01','Proveedor 03','Proveedor 04','Proveedor 06','Proveedor 12','Proveedor 09','Proveedor 07','Proveedor 08']
+};
+
+const PROMPT_SISTEMA = `Sos un asistente que clasifica tickets de soporte de una empresa de servicios de impresión y TI. Recibís texto libre y devolvés SOLO un JSON válido con estas claves exactas:
+
+{
+  "titulo": "Verbo en infinitivo + objeto — Nombre del cliente (máx 120 caracteres, sin punto final). NUNCA uses la palabra 'Cliente', usá el nombre real del cliente.",
+  "detalle": "Redacción profesional, clara, sin muletillas, 1-3 oraciones, sin copiar literal el texto del operador",
+  "categoria": "una de las categorías provistas",
+  "subtipo": "uno de los subtipos provistos o null",
+  "prioridad": "Normal | Media | Alta",
+  "canal": "Web | Email | WhatsApp | Teléfono | Presencial",
+  "proveedor": "uno de los proveedores provistos o null",
+  "confianza": "Alta | Media | Baja",
+  "razon": "una línea corta explicando la categoría elegida"
+}
+
+Reglas de redacción del título:
+- El formato es "Acción — Cliente". Ejemplos: "Cotizar tóner — Empresa 01", "Entregar fusor — Empresa 02", "Resolver error de red — Empresa 07".
+- NUNCA escribas la palabra "Cliente" literal en el título. Reemplazala por el nombre que se te provee en el input.
+
+Reglas de categorización:
+- "entregar/retirar/enviar/moto/mensajería/tóner/fusor/impresora" → Logística
+- "falla/no anda/error/roto/incidencia/placa/rigs" → Soporte
+- "informe/reporte/planilla/coordinación" → Reportes
+- "cotizar/presupuesto/precio/cuánto sale" → Cotización
+- "alta/baja/modificación/cambio" de usuarios o equipos → ABM
+- "propuesta/brochure/presentación" → Comercial
+- "ART/documentación/acceso/ingreso" → Gestión de Documentación
+- "service/reparación" con proveedor tercero → Gestión de Terceros
+- "relevamiento/asesoramiento/consulta técnica" → Consultoría
+- "red/VPN/conectividad/plataforma" → Infra
+
+Reglas de prioridad:
+- "urgente/ya/hoy/no funciona nada/parado" → Alta
+- "mañana/cuando puedan" → Media
+- resto → Normal
+
+Reglas de canal:
+- Si el texto no menciona un canal explícito, usá "Web".
+
+Devolvé ÚNICAMENTE el JSON, sin markdown, sin explicación fuera del JSON.`;
+
+/* =========================================================================
+   DOM refs
+   ========================================================================= */
+const $ = id => document.getElementById(id);
+const clienteSel  = $('cliente');
+const modeloSel   = $('modelo');
+const textoTA     = $('texto');
+const btnProcess  = $('btnProcess');
+const btnRetry    = $('btnRetry');
+const btnReset    = $('btnReset');
+const btnSave     = $('btnSave');
+const btnAgain    = $('btnProcessAgain');
+
+const stateEmpty   = $('stateEmpty');
+const stateLoading = $('stateLoading');
+const stateError   = $('stateError');
+const stateFilled  = $('stateFilled');
+const loadingTimer = $('loadingTimer');
+const loadingModel = $('loadingModel');
+const toastEl      = $('toast');
+
+/* =========================================================================
+   Theme
+   ========================================================================= */
+const root = document.documentElement;
+const toggleTheme = $('themeToggle');
+function applyTheme(t){
+  root.setAttribute('data-theme', t);
+  toggleTheme.textContent = t === 'dark' ? '☀' : '☾';
+}
+const savedTheme = localStorage.getItem('theme');
+if (savedTheme === 'dark' || savedTheme === 'light') applyTheme(savedTheme);
+else if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) applyTheme('dark');
+else applyTheme('light');
+toggleTheme.addEventListener('click', () => {
+  const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  applyTheme(next); localStorage.setItem('theme', next);
+});
+
+/* =========================================================================
+   Estado
+   ========================================================================= */
+let ultimaSugerencia = null;
+let ultimoMeta = null;
+let timerInterval = null;
+
+function setState(state){
+  stateEmpty.style.display   = state === 'empty'   ? '' : 'none';
+  stateLoading.style.display = state === 'loading' ? '' : 'none';
+  stateError.style.display   = state === 'error'   ? '' : 'none';
+  stateFilled.style.display  = state === 'filled'  ? '' : 'none';
+}
+
+function canProcess(){
+  return clienteSel.value.trim() !== '' && textoTA.value.trim().length >= 10;
+}
+function refreshBtn(){ btnProcess.disabled = !canProcess(); }
+clienteSel.addEventListener('change', refreshBtn);
+textoTA.addEventListener('input', refreshBtn);
+
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+function ahoraFormateado(){
+  const d = new Date();
+  const fecha = d.toLocaleDateString('es-AR');
+  const hora  = d.toLocaleTimeString('es-AR', {hour:'2-digit', minute:'2-digit'});
+  return `${fecha} · ${hora}`;
+}
+
+/* =========================================================================
+   Llamada a Groq
+   ========================================================================= */
+async function llamarGroq(cliente, texto, modelo){
+  const userPrompt =
+`Cliente: ${cliente}
+Texto del operador: """${texto}"""
+
+Categorías posibles: ${CATALOGOS.categorias.join(', ')}
+Subtipos posibles: ${CATALOGOS.subtipos.join(', ')}
+Prioridades posibles: ${CATALOGOS.prioridades.join(', ')}
+Canales posibles: ${CATALOGOS.canales.join(', ')}
+Proveedores posibles: ${CATALOGOS.proveedores.join(', ')}
+
+Devolvé el JSON.`;
+
+  const body = {
+    model: modelo,
+    messages: [
+      { role: 'system', content: PROMPT_SISTEMA },
+      { role: 'user',   content: userPrompt }
+    ],
+    temperature: TEMPERATURA,
+    max_tokens: MAX_TOKENS,
+    response_format: { type: 'json_object' }
+  };
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
+  const t0 = performance.now();
+  let resp;
+  try {
+    resp = await fetch(GROQ_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${GROQ_API_KEY}`
+      },
+      body: JSON.stringify(body),
+      signal: controller.signal
+    });
+  } catch (e) {
+    clearTimeout(timeoutId);
+    if (e.name === 'AbortError') throw new Error('timeout');
+    throw new Error('network');
+  }
+  clearTimeout(timeoutId);
+
+  const latencia = Math.round(performance.now() - t0);
+  const raw = await resp.text();
+
+  if (!resp.ok) {
+    let detalle = raw;
+    try { detalle = JSON.parse(raw)?.error?.message || raw; } catch {}
+    const err = new Error(`http_${resp.status}`);
+    err.status = resp.status;
+    err.detalle = detalle;
+    throw err;
+  }
+
+  let data;
+  try { data = JSON.parse(raw); }
+  catch { throw new Error('bad_json_response'); }
+
+  const contenido = data?.choices?.[0]?.message?.content || '';
+  let sugerencia;
+  try { sugerencia = JSON.parse(contenido); }
+  catch { throw new Error('bad_json_inner'); }
+
+  return { sugerencia, raw: data, latencia };
+}
+
+/* =========================================================================
+   Normalización / validación contra catálogos
+   ========================================================================= */
+function normalizar(sug, cliente) {
+  const out = { ...sug };
+
+  const matchCaseInsensitive = (arr, val) => {
+    if (!val) return null;
+    const v = String(val).trim().toLowerCase();
+    return arr.find(x => x.toLowerCase() === v) || null;
+  };
+
+  out.categoria = matchCaseInsensitive(CATALOGOS.categorias, sug.categoria) || 'Soporte';
+  out.subtipo   = matchCaseInsensitive(CATALOGOS.subtipos, sug.subtipo); // puede ser null
+  out.prioridad = matchCaseInsensitive(CATALOGOS.prioridades, sug.prioridad) || 'Normal';
+  out.proveedor = matchCaseInsensitive(CATALOGOS.proveedores, sug.proveedor); // puede ser null
+
+  const canal = matchCaseInsensitive(CATALOGOS.canales, sug.canal);
+  out.canal = canal || 'Web';
+
+  const conf = (sug.confianza || '').toLowerCase();
+  out.confianza = conf === 'alta' || conf === 'media' || conf === 'baja' ? 
+                  conf.charAt(0).toUpperCase() + conf.slice(1) : 'Media';
+
+  out.titulo  = String(sug.titulo || '').slice(0, 120);
+  
+  // Red de seguridad: si el modelo ignoró la orden y puso "Cliente" literal
+  if (out.titulo.toLowerCase().includes('— cliente') || out.titulo.toLowerCase().includes('- cliente')) {
+    out.titulo = out.titulo.replace(/[—-]\s*cliente/gi, `— ${cliente}`);
+  }
+  if (!out.titulo) out.titulo = `Ticket — ${cliente}`;
+
+  out.detalle = String(sug.detalle || '').trim();
+  out.razon   = String(sug.razon || '').trim() || 'Sin explicación del modelo.';
+
+  return out;
+}
+
+/* =========================================================================
+   Render del estado filled
+   ========================================================================= */
+function renderFilled(sug, meta, cliente, texto){
+  $('reviewTitle').textContent = sug.titulo;
+
+  const confEl = $('reviewConfidence');
+  confEl.className = 'confidence' + (sug.confianza === 'Media' ? ' media' : sug.confianza === 'Baja' ? ' baja' : '');
+  $('reviewConfText').textContent = `IA · Confianza ${sug.confianza.toLowerCase()}`;
+
+  $('reviewRazon').textContent = sug.razon;
+
+  $('rvTitulo').value   = sug.titulo;
+  $('rvCategoria').value = sug.categoria;
+  if (sug.subtipo) $('rvSubtipo').value = sug.subtipo;
+  $('rvPrioridad').value = sug.prioridad;
+  $('rvCanal').value     = sug.canal;
+  if (sug.proveedor) $('rvProveedor').value = sug.proveedor;
+  $('rvFecha').value     = ahoraFormateado();
+  $('rvDetalle').value   = sug.detalle;
+
+  $('srcText').textContent = texto;
+
+  $('debugPre').textContent = 
+    `Modelo: ${meta.modelo}\n` +
+    `Latencia: ${meta.latencia} ms\n` +
+    `Tokens prompt: ${meta.raw?.usage?.prompt_tokens ?? '—'}\n` +
+    `Tokens completion: ${meta.raw?.usage?.completion_tokens ?? '—'}\n` +
+    `Tokens total: ${meta.raw?.usage?.total_tokens ?? '—'}\n\n` +
+    `Respuesta cruda del modelo:\n${JSON.stringify(meta.raw, null, 2)}`;
+
+  ultimaSugerencia = sug;
+  ultimoMeta = meta;
+
+  setState('filled');
+  updateSteps('filled');
+}
+
+function updateSteps(state){
+  const s1 = $('step1'), s2 = $('step2'), s3 = $('step3');
+  [s1,s2,s3].forEach(s => s.classList.remove('active','done'));
+  if (state === 'empty')   { s1.classList.add('active'); }
+  if (state === 'loading') { s1.classList.add('done'); s2.classList.add('active'); }
+  if (state === 'filled')  { s1.classList.add('done'); s2.classList.add('active'); }
+  if (state === 'error')   { s1.classList.add('done'); s2.classList.add('active'); }
+}
+
+/* =========================================================================
+   Error handling
+   ========================================================================= */
+function mostrarError(err){
+  setState('error');
+  updateSteps('error');
+
+  const t = $('errorTitle');
+  const b = $('errorBody');
+
+  if (err.message === 'timeout') {
+    t.textContent = 'La IA tardó demasiado';
+    b.innerHTML = 'El modelo no respondió en 25s. Probá de nuevo o cambiá el modelo.';
+  } else if (err.message === 'network') {
+    t.textContent = 'Error de red';
+    b.innerHTML = 'No se pudo conectar con Groq. Revisá tu conexión a internet.';
+  } else if (err.status === 401) {
+    t.textContent = 'API key inválida o vencida';
+    b.innerHTML = 'La key de Groq fue rechazada. Verificá que siga vigente. <br><code>401 Unauthorized</code>';
+  } else if (err.status === 429) {
+    t.textContent = 'Límite de requests alcanzado';
+    b.innerHTML = 'Alcanzaste el límite free de Groq (30 req/min). Esperá unos segundos e intentá de nuevo. <br><code>429 Too Many Requests</code>';
+  } else if (err.status === 400) {
+    t.textContent = 'El modelo rechazó la solicitud';
+    b.innerHTML = `Probá con otro modelo. Detalle: <code>${escapeHtml(err.detalle || 'Bad request')}</code>`;
+  } else if (err.message === 'bad_json_response' || err.message === 'bad_json_inner') {
+    t.textContent = 'Respuesta inesperada del modelo';
+    b.innerHTML = 'El modelo no devolvió un JSON válido. Probá reprocesar o cambiá a otro modelo.';
+  } else {
+    t.textContent = 'Algo salió mal';
+    b.innerHTML = `Error: <code>${escapeHtml(err.message)}</code>`;
+  }
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+/* =========================================================================
+   Timer de loading
+   ========================================================================= */
+function startTimer(){
+  const t0 = performance.now();
+  loadingTimer.textContent = '0.0s';
+  timerInterval = setInterval(() => {
+    loadingTimer.textContent = ((performance.now() - t0) / 1000).toFixed(1) + 's';
+  }, 100);
+}
+function stopTimer(){
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = null;
+}
+
+/* =========================================================================
+   Flujo principal
+   ========================================================================= */
+async function procesar(){
+  if (!canProcess()) return;
+
+  const cliente = clienteSel.value;
+  const texto   = textoTA.value.trim();
+  const modelo  = modeloSel.value;
+
+  setState('loading');
+  updateSteps('loading');
+  loadingModel.textContent = `Modelo: ${modelo} · clasificando…`;
+  startTimer();
+
+  try {
+    const { sugerencia, raw, latencia } = await llamarGroq(cliente, texto, modelo);
+    const normalizada = normalizar(sugerencia, cliente);
+    stopTimer();
+    renderFilled(normalizada, { modelo, latencia, raw }, cliente, texto);
+  } catch (err) {
+    stopTimer();
+    mostrarError(err);
+    console.error('Error Groq:', err, err.detalle);
+  }
+}
+
+btnProcess.addEventListener('click', procesar);
+btnRetry.addEventListener('click', procesar);
+btnAgain.addEventListener('click', procesar);
+
+btnReset.addEventListener('click', () => {
+  textoTA.value = '';
+  refreshBtn();
+  setState('empty');
+  updateSteps('empty');
+  ultimaSugerencia = null;
+  ultimoMeta = null;
+});
+
+btnSave.addEventListener('click', () => {
+  // En prod: POST a /api/quick_ticket_save.php
+  const ticket = {
+    cliente: clienteSel.value,
+    titulo: $('rvTitulo').value,
+    categoria: $('rvCategoria').value,
+    subtipo: $('rvSubtipo').value || null,
+    prioridad: $('rvPrioridad').value,
+    canal: $('rvCanal').value,
+    proveedor: $('rvProveedor').value || null,
+    detalle: $('rvDetalle').value,
+    cargado_por_ia: true,
+    ia_modelo: ultimoMeta?.modelo,
+    ia_confianza: ultimaSugerencia?.confianza
+  };
+  console.log('Ticket a guardar:', ticket);
+  toast('✓ Ticket guardado (simulado) · revisá la consola');
+});
+</script>
+</body>
+</html>

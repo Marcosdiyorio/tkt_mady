@@ -1,0 +1,22 @@
+Options -Indexes
+DirectoryIndex index.php
+
+# Archivos que nunca deben servirse por HTTP
+<FilesMatch "\.(md|sql|csv|log|lock|sh|ya?ml|ini|dist|json)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Directorios internos / de desarrollo
+  RewriteRule ^(inferencia|docs|sql|tests|storage|docker|inc)(/|$) - [F,L]
+  RewriteRule ^(AGENTS\.md|README\.md|docker-compose\.yml|\.env|\.git)(/|$) - [F,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "DENY"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>

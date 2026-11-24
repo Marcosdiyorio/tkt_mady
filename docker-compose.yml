@@ -1,0 +1,64 @@
+name: tktmady
+
+services:
+  web:
+    build:
+      context: ./docker
+      dockerfile: Dockerfile
+    working_dir: /var/www/html
+    ports:
+      - "127.0.0.1:8090:80"
+    volumes:
+      - .:/var/www/html
+    environment:
+      TKT_ENV: ${TKT_ENV:-local}
+      TKT_DEBUG: ${TKT_DEBUG:-true}
+      TKT_URL: ${TKT_URL:-http://localhost:8090}
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: ${DB_NAME:-tkt_mady}
+      DB_USER: ${DB_USER:-tkt}
+      DB_PASSWORD: ${DB_PASSWORD:-tktpass}
+      GROQ_FAKE: ${GROQ_FAKE:-false}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - tktmady_net
+    healthcheck:
+      test: ["CMD", "php", "-v"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  db:
+    image: mariadb:11.4
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpass}
+      MARIADB_DATABASE: ${DB_NAME:-tkt_mady}
+      MARIADB_USER: ${DB_USER:-tkt}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-tktpass}
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - tktmady_dbdata:/var/lib/mysql
+      - ./docker/mysql-init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - tktmady_net
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+networks:
+  tktmady_net:
+    driver: bridge
+
+volumes:
+  tktmady_dbdata:
