@@ -84,6 +84,28 @@
   pointer-events: none;
 }
 
+/* A 768px la tabla global (min-width:760px) genera scroll horizontal dentro
+   de .table-wrap. Compactamos celdas para que quepa completa sin recortes. */
+@media (min-width: 641px) and (max-width: 820px) {
+  .dashboard-page .table-wrap table { min-width: 0; }
+  .dashboard-page .table-wrap th,
+  .dashboard-page .table-wrap td {
+    padding: 6px 5px;
+    font-size: 11px;
+  }
+  .dashboard-page .table-wrap td[data-label="ID"],
+  .dashboard-page .table-wrap td[data-label="Fecha"],
+  .dashboard-page .table-wrap td[data-label="Prioridad"],
+  .dashboard-page .table-wrap td[data-label="Estado"] {
+    white-space: nowrap;
+  }
+  .dashboard-page .table-wrap td[data-label="Cliente"],
+  .dashboard-page .table-wrap td[data-label="Categoría"],
+  .dashboard-page .table-wrap td[data-label="Título"] {
+    overflow-wrap: anywhere;
+  }
+}
+
 /* Evita desbordes en pantallas chicas sin perder las etiquetas de los meses. */
 @media (max-width: 380px) {
   .dashboard-page .chart { gap: 3px; }

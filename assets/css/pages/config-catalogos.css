@@ -115,6 +115,10 @@
 .cat-table th, .cat-table td { overflow-wrap: anywhere; }
 .cat-table td strong { font-weight: 600; }
 
+/* En subtipos a 768px la columna Estado se comprime: el badge "Activo"
+   no debe partirse en dos líneas (Activ / o). */
+.cat-table .config-badge { white-space: nowrap; }
+
 .cat-table td .actions {
   justify-content: flex-start;
   padding: 0;
