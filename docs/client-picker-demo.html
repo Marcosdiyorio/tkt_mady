@@ -1,0 +1,118 @@
+<!doctype html>
+<!-- Demo aislada del client picker (WP-21). No forma parte de la app. -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo — selector de clientes — tkt Mady</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/pages/client-picker.css">
+</head>
+<body>
+  <main style="max-width:520px;margin:40px auto;padding:0 16px;">
+    <p class="muted" style="font-size:12px;">Demo aislada · tkt Mady · WP-21</p>
+    <h1 style="font-size:20px;margin:0 0 20px;">Selector de clientes</h1>
+
+    <form onsubmit="return false;">
+      <label for="demo-select" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">Cliente</label>
+      <div class="cp" id="demo-picker" style="margin-bottom:12px;">
+        <select class="cp-native" id="demo-select" aria-label="Cliente"></select>
+        <button type="button" class="btn cp-trigger" aria-label="Elegir cliente">
+          <span class="cp-value">Seleccionar cliente</span>
+          <span class="cp-caret" aria-hidden="true">▾</span>
+        </button>
+      </div>
+      <input type="hidden" id="demo-cliente-id" name="cliente_id" value="">
+      <p class="muted" id="demo-display" style="font-size:13px;">Cliente elegido: ninguno</p>
+    </form>
+  </main>
+
+  <script src="../assets/js/client-picker.js"></script>
+  <script>
+    /* Datos fijos para que la demo funcione también por file:// (sin API). */
+    (function () {
+      'use strict';
+      var clients = [
+        { id: 1, nombre: 'Empresa 01', ultima_vez_usado: '2026-11-20 15:42:00' },
+        { id: 4, nombre: 'Empresa 04', ultima_vez_usado: '2026-11-17 13:28:00' },
+        { id: 6, nombre: 'Empresa 06', ultima_vez_usado: '2026-09-16 10:12:00' },
+        { id: 5, nombre: 'Empresa 05', ultima_vez_usado: '2026-08-11 17:57:00' },
+        { id: 14, nombre: 'Empresa 14', ultima_vez_usado: '2026-08-10 14:28:00' },
+        { id: 2, nombre: 'Empresa 02', ultima_vez_usado: '2026-07-14 14:27:00' },
+        { id: 8, nombre: 'Empresa 08', ultima_vez_usado: '2026-06-10 15:56:00' },
+        { id: 9, nombre: 'Empresa 09', ultima_vez_usado: '2026-05-21 18:19:00' },
+        { id: 3, nombre: 'Empresa 03', ultima_vez_usado: '2026-04-29 15:00:00' },
+        { id: 12, nombre: 'Empresa 12', ultima_vez_usado: '2026-04-21 15:30:00' },
+        { id: 7, nombre: 'Empresa 22', ultima_vez_usado: '2026-03-11 09:15:00' },
+        { id: 11, nombre: 'Empresa 13', ultima_vez_usado: '2026-02-02 11:40:00' }
+      ];
+
+      function byName(a, b) {
+        return a.nombre.localeCompare(b.nombre, 'es');
+      }
+
+      window.fetch = function (url) {
+        var list = clients.slice();
+        var isRecent = /[?&]recent=1/.test(url);
+        var match = /[?&]q=([^&]*)/.exec(url);
+        var query = match ? decodeURIComponent(match[1]).toLowerCase() : '';
+
+        if (isRecent) {
+          list.sort(function (a, b) {
+            if (a.ultima_vez_usado !== b.ultima_vez_usado) {
+              return a.ultima_vez_usado < b.ultima_vez_usado ? 1 : -1;
+            }
+            return byName(a, b);
+          });
+          list = list.slice(0, 8);
+        } else if (query) {
+          list = list.filter(function (client) {
+            return client.nombre.toLowerCase().indexOf(query) >= 0;
+          }).sort(byName).slice(0, 50);
+        } else {
+          list.sort(byName);
+        }
+
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: function () {
+            return Promise.resolve({ ok: true, clientes: list });
+          }
+        });
+      };
+
+      var display = document.getElementById('demo-display');
+      window.initClientPicker({
+        root: 'demo-picker',
+        hiddenInput: 'demo-cliente-id',
+        display: display,
+        recentUrl: 'api/get_clients.php?recent=1',
+        allUrl: 'api/get_clients.php'
+      });
+
+      document.getElementById('demo-cliente-id').addEventListener('change', function () {
+        display.textContent = 'Cliente elegido: ' + (this.value || 'ninguno');
+      });
+
+      /* Atajos de la demo para QA visual: #panel, #modal, #search. */
+      var mode = window.location.hash.replace('#', '');
+      if (mode === 'panel' || mode === 'modal' || mode === 'search') {
+        document.querySelector('.cp-trigger').click();
+        window.setTimeout(function () {
+          var more = document.querySelector('.cp-more');
+          if (!more || mode === 'panel') {
+            return;
+          }
+          more.click();
+          if (mode === 'search') {
+            var search = document.querySelector('.cp-search');
+            search.value = 'Dg';
+            search.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        }, 80);
+      }
+    }());
+  </script>
+</body>
+</html>

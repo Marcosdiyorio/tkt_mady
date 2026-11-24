@@ -1,0 +1,118 @@
+/* tkt Mady — client picker (WP-21). Cargar después de assets/css/style.css. */
+
+/* [hidden] debe ganar aunque .modal defina display:grid en style.css. */
+.cp-modal[hidden],
+.cp > .cp-panel[hidden] {
+    display: none !important;
+}
+
+/* Mobile first: el trigger reemplaza al select nativo. */
+.cp > .cp-native {
+    display: none;
+    width: 100%;
+}
+
+.cp > .cp-trigger {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cp-trigger .cp-caret {
+    flex: 0 0 auto;
+    font-size: 11px;
+    opacity: .65;
+    line-height: 1;
+}
+
+.cp > .cp-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    max-height: min(70vh, 430px);
+    max-height: min(70dvh, 430px);
+}
+
+/* La lista scrollea; "+ Ver todos" queda siempre visible al final. */
+.cp > .cp-panel .cp-list {
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.cp > .cp-panel .cp-more {
+    flex: 0 0 auto;
+    position: sticky;
+    bottom: 0;
+}
+
+.cp-item .cp-meta {
+    flex: 0 0 auto;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.cp-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.cp-loading::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--line);
+    border-top-color: var(--brand);
+    border-radius: 50%;
+    animation: cp-spin .7s linear infinite;
+}
+
+@keyframes cp-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Modal full-screen: la lista ocupa el alto disponible y hace scroll. */
+.cp-modal .cp-modal-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.cp-modal .cp-search {
+    flex: 0 0 auto;
+}
+
+.cp-modal .cp-close {
+    flex: 0 0 auto;
+}
+
+@media (min-width: 768px) {
+    .cp > .cp-native {
+        display: block;
+    }
+
+    .cp > .cp-trigger,
+    .cp > .cp-panel {
+        display: none !important;
+    }
+
+    /* style.css vuelve full-screen el modal en 768px; el picker lo mantiene
+       como diálogo centrado a partir del breakpoint desktop. */
+    .cp-modal {
+        padding: 16px;
+    }
+
+    .cp-modal .modal-panel {
+        width: min(100%, 560px);
+        height: auto;
+        max-height: calc(100vh - 32px);
+        max-height: calc(100dvh - 32px);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+    }
+}
