@@ -1,0 +1,198 @@
+/* ==========================================================================
+   tkt Mady · Configuración → Catálogos (WP-45)
+   Se carga después de style.css y config.css. Sin frameworks ni fuentes
+   externas. El ancho se controla con min-width: 0 y .config-table-wrap para
+   que nunca aparezca scroll horizontal en la página (360–1440 px).
+   ========================================================================== */
+
+.cat-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+
+.cat-subtabs a {
+  display: inline-block;
+  padding: 7px 11px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cat-subtabs a:hover { background: var(--hover); color: var(--ink); }
+
+.cat-subtabs a.active {
+  background: var(--soft);
+  border-color: var(--line);
+  color: var(--brand);
+}
+
+.cat-create { margin-bottom: 14px; }
+
+.cat-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+  min-width: 0;
+}
+
+.cat-form > * { min-width: 0; }
+
+.cat-form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cat-color-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cat-color-field input[type="color"] {
+  width: 54px;
+  height: 38px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.cat-color-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.cat-check-field { justify-content: end; }
+
+.cat-check-field > label.cat-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+  cursor: pointer;
+}
+
+.cat-check input[type="checkbox"] {
+  width: auto;
+  flex: 0 0 auto;
+  accent-color: var(--brand);
+}
+
+.cat-list { min-width: 0; }
+
+.cat-list .card-head { margin-bottom: 10px; }
+
+.cat-list .config-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Evita el min-width global de 760px: la tabla se adapta al contenedor. */
+.cat-table { min-width: 0; }
+.cat-table th, .cat-table td { overflow-wrap: anywhere; }
+.cat-table td strong { font-weight: 600; }
+
+.cat-table td .actions {
+  justify-content: flex-start;
+  padding: 0;
+  margin: 0;
+  border-top: 0;
+  gap: 6px;
+}
+
+.cat-table .btn { font-size: 12px; padding: 6px 9px; }
+.cat-table .btn[disabled] { opacity: .4; }
+
+.cat-color-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  vertical-align: -2px;
+  margin-right: 6px;
+  flex: 0 0 auto;
+}
+
+.cat-usage {
+  display: inline-block;
+  min-width: 24px;
+  text-align: center;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--ink);
+  padding: 1px 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cat-inline { display: inline; }
+
+.cat-empty-row td {
+  padding: 22px 10px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.cat-edit-row td {
+  background: var(--soft);
+  padding: 12px;
+}
+
+.cat-edit-row form {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  min-width: 0;
+}
+
+.cat-edit-row .cat-form-actions { padding-top: 2px; }
+
+.cat-note {
+  margin: 14px 0 0;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+@media (max-width: 960px) {
+  .cat-form { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  /* La hoja global convierte las filas en tarjetas con data-label. */
+  .cat-table .actions { width: 100%; }
+  .cat-table .actions .btn { flex: 1 1 auto; }
+
+  .cat-inline { display: block; width: 100%; }
+  .cat-inline .btn { width: 100%; }
+
+  .cat-edit-row td { display: block; width: 100%; padding: 6px 0; }
+  .cat-edit-row td::before { display: none; }
+  .cat-edit-row form { padding: 12px; }
+
+  .cat-form-actions .btn { flex: 1 1 auto; }
+}
