@@ -1,8 +1,8 @@
 # Estado de ejecución — tkt Mady
 
-**Última actualización:** 2026-11-24 (oleada 4 completada)
-**Gate actual:** Gate 4 — **DONE**
-**Próximo WP:** oleada 5 (WP-43b, 51, 52, 53, 60)
+**Última actualización:** 2026-11-24 (oleada 5 completada)
+**Gate actual:** Gate 5 — **DONE**; Gate 6 documentado, smoke productivo pendiente
+**Próximo WP:** WP-61 (requiere FTP/acceso del usuario)
 
 ## Leyenda
 
@@ -31,28 +31,24 @@
 | WP-41 | Carga completa | OK | 1 | 33d0500 | Admin 200 / viewer 403 |
 | WP-42 | Dashboard | OK | 1 | 56b76a1 | 752, 3 pendientes, filtros |
 | WP-43a | XLSX writer | OK | 1 | 64fb7b6 | 49/49; F-006 |
+| WP-43b | Export | OK | 1 | 2ac96af | 39/39; XLSX/CSV |
 | WP-44 | Config IA | OK | 1 | 71d4a67 | Key enmascarada + modelos |
 | WP-45 | Config catálogos | OK | 1 | 7d860f2 | ABM + guardas; F-007 |
 | WP-46 | Config usuarios + sistema | OK | 1 | 43b301f | Usuarios + panel |
-| WP-40 | Carga rápida | PENDIENTE | 0 | — | |
-| WP-41 | Carga completa | PENDIENTE | 0 | — | |
-| WP-42 | Dashboard | PENDIENTE | 0 | — | |
-| WP-43a | XLSX writer | PENDIENTE | 0 | — | |
-| WP-43b | Export | PENDIENTE | 0 | — | Depende 43a |
-| WP-44 | Config IA | PENDIENTE | 0 | — | |
-| WP-45 | Config catálogos | PENDIENTE | 0 | — | |
-| WP-46 | Config usuarios + sistema | PENDIENTE | 0 | — | |
-| WP-51 | Tests | PENDIENTE | 0 | — | |
-| WP-52 | Seguridad | PENDIENTE | 0 | — | |
-| WP-53 | QA visual | PENDIENTE | 0 | — | |
-| WP-60 | Deploy docs | PENDIENTE | 0 | — | |
+| WP-51 | Tests | OK | 1 | 4f16bf7 | 13 suites, 0 fail |
+| WP-52 | Seguridad | OK | 2 | 0ab2c65 | Sin críticos/altos; F-010/F-012 |
+| WP-53 | QA visual | OK | 2 | db716c6 | 68 mediciones, 0 overflow; F-011/F-013 |
+| WP-60 | Deploy docs | OK | 1 | bcde43e | cPanel/FTP/phpMyAdmin |
 | WP-61 | Smoke productivo | PENDIENTE-USUARIO | 0 | — | Requiere FTP/acceso |
 
 ## Entorno verificado
 
 - `docker compose ps`: `tktmady-web-1` y `tktmady-db-1` healthy.
-- Web: `http://127.0.0.1:8090` responde 200 con placeholder.
-- DB: MariaDB 11.4.13, base `tkt_mady` y `tkt_mady_test`.
+- Web: `http://127.0.0.1:8090` login 200; dashboard 200; admin 200; viewer 403 en admin.
+- DB: MariaDB 11.4.13, `tkt_mady` y `tkt_mady_test`; 752 tickets, 3 pendientes, contador 752.
+- Suite: `bash tests/run_all.sh` → 13 suites, 0 fail; smoke 38 OK.
+- QA visual: 68 mediciones, 0 overflow horizontal.
+- Seguridad: sin críticos/altos abiertos.
 - Extensiones: `pdo_mysql`, `curl`, `mbstring`, `zip`, `json`, `session`.
 - `tests/health.php`: DB OK, storage escribible, extensiones OK.
 - `.htaccess`: 403 en `docs/`, `tickets_final.csv`, `inc/`, `tests/`,
@@ -85,6 +81,13 @@ Agregar una línea por WP aceptado:
 2026-11-24 · WP-46 · OK · commit 43b301f · Usuarios/Sistema
 2026-11-24 · Fix login · OK · commit a3db060 · F-008
 2026-11-24 · Pruebas concurrentes · F-009 documentada
+2026-11-24 · WP-43b · OK · commit 2ac96af · export XLSX/CSV; 39/39
+2026-11-24 · WP-51 · OK · commit 4f16bf7 · 13 suites, 0 fail
+2026-11-24 · WP-52 · OK · commit 0ab2c65 · security review; F-010/F-012
+2026-11-24 · WP-53 · OK · commit db716c6 · QA visual; F-011/F-013
+2026-11-24 · WP-60 · OK · commit bcde43e · deploy cPanel/FTP
+2026-11-24 · Fix smoke · OK · commit 75f4fb9 · patrón de key real
+2026-11-24 · Suite final · OK · 13 suites, 0 fail
 ```
 
 ## Pendientes del usuario

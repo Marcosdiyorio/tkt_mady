@@ -8,41 +8,40 @@ Gestor de tickets de soporte en PHP 8 + MariaDB/MySQL, sin frameworks. Reemplaza
 - **Pantallas:** Dashboard, Carga rápida (IA), Carga completa (admin), Configuración (admin)
 - **IA:** Groq, configurada exclusivamente desde Configuración y guardada en la base
 - **Export:** Excel `.xlsx` (con fallback CSV UTF-8 BOM)
+- **Datos:** 752 tickets históricos importados; 3 pendientes (`T0750–T0752`)
 
 ## Estado
 
-Proyecto en construcción por orquestación de subagentes. El plan, los contratos y el estado viven en:
+- **WP-00 a WP-60 completados** en local.
+- **WP-61 (smoke productivo) pendiente** de FTP/acceso a cPanel.
+- Suite integral: **13 suites, 0 fallas** (`13 suites, 0 fail`).
+- QA visual: 68 mediciones, sin overflow horizontal.
+- Seguridad: sin hallazgos críticos/altos abiertos (`docs/security-review.md`).
 
-- `docs/plan.md` — plan de ejecución por oleadas y work packages.
-- `docs/contratos.md` — contratos técnicos obligatorios.
-- `docs/estado.md` — avance y bloqueos.
-- `docs/fallas.md` — registro de todo lo que no funciona.
-- `docs/deploy.md` — despliegue en cPanel/FTP.
+## Funcionalidad
 
-## Entorno local aislado (Docker)
+- Login con sesiones PHP, roles admin/viewer, CSRF, throttle 5/15 min.
+- Dashboard con filtros, pendientes primero, KPIs, gráficos CSS, tabla paginada y export.
+- Carga rápida: cliente, texto libre, Groq server-side, revisión editable y guardado.
+- Carga completa admin: alta/edición de tickets con historial.
+- Configuración: IA (key/modelo/prompt/temperatura + consulta de modelos), catálogos ABM,
+  usuarios y panel Sistema.
+- Importador de `tickets_final.csv` con `--dry-run`, import real y `--emit-sql`.
+- Export XLSX real y CSV con BOM, `;`, anti-inyección.
+
+## Inicio rápido (Docker aislado)
 
 No se instala PHP, MySQL ni Apache en el host.
 
 ```bash
 cp .env.example .env
 docker compose up -d --build
-docker compose exec web php -v
-docker compose exec web php tests/health.php
+docker compose exec -T web php tests/health.php
 ```
 
 - Web: http://127.0.0.1:8090
 - Base: 127.0.0.1:3307 (solo loopback)
 - DB de test: `tkt_mady_test`
-
-Comandos útiles:
-
-```bash
-docker compose ps
-docker compose logs -f web
-docker compose exec web php -l index.php
-docker compose down          # conserva la base
-docker compose down -v       # BORRA la base; usar solo a propósito
-```
 
 ## Usuarios iniciales
 
@@ -53,17 +52,54 @@ docker compose down -v       # BORRA la base; usar solo a propósito
 
 **Cambiar ambas contraseñas después del despliegue.**
 
-## Seguridad
+## Tests
 
-- La API key de Groq se carga desde **Configuración → IA** y se guarda en `config_ia`.
-- No debe aparecer en el frontend, en Carga rápida ni en el repositorio.
-- **Acción pendiente:** revocar la API key que estaba hardcodeada en el mockup
-  `cargarapida.html` y generar una nueva.
-- `tickets_final.csv` y `inferencia de datos/` son locales: no se versionan ni se
-  despliegan. El importador genera un SQL para cargar los datos por phpMyAdmin.
+```bash
+docker compose exec -T web bash tests/run_all.sh
+```
+
+Incluye lint de toda la app, schema, core, layout, login, client picker, tickets,
+Groq fake, XLSX, import, export, health y smoke HTTP.
+
+## IA / Groq
+
+1. Entrar como admin.
+2. Configuración → IA.
+3. Pegar la **API key nueva** de Groq.
+4. “Actualizar modelos”, elegir modelo y “Probar conexión”.
+5. La key se guarda en `config_ia`, nunca se muestra completa ni se envía al frontend.
+
+**Acción pendiente:** revocar la API key histórica que estaba en el mockup y generar
+una nueva.
+
+## Deploy
+
+Ver `docs/deploy.md` (cPanel + FTP + phpMyAdmin, sin asumir SSH).
+
+Resumen:
+1. Generar `storage/tickets_import.sql` con `sql/import_csv.php --emit-sql`.
+2. Subir la app (sin `inferencia de datos/`, CSV, docs, tests, docker, `.env`).
+3. Crear `inc/config.local.php` con producción (`debug=false`).
+4. Importar `schema.sql` → `seed.sql` → `tickets_import.sql`.
+5. Cambiar contraseñas, cargar key de Groq, activar HTTPS y backup.
+6. Ejecutar el smoke de `docs/deploy.md`.
 
 ## Estructura
 
-Ver `docs/plan.md`. En resumen: app en la raíz (compatible con cPanel), `inc/`
-para lógica, `api/` para endpoints, `assets/` para CSS/JS, `sql/` para esquema e
-importación, `tests/` para verificación y `docs/` para el kit de orquestación.
+- `api/` endpoints JSON.
+- `inc/` lógica, auth, tickets, Groq, XLSX, layout.
+- `assets/` CSS/JS vanilla.
+- `sql/` schema, seed e importador.
+- `tests/` suite integral.
+- `docs/` plan, contratos, estado, fallas, seguridad, QA y deploy.
+- `inferencia de datos/` y `tickets_final.csv` son locales; no se versionan ni se despliegan.
+
+## Documentación
+
+- `docs/plan.md` — plan por oleadas y work packages.
+- `docs/contratos.md` — contratos técnicos.
+- `docs/estado.md` — avance, commits y pendientes.
+- `docs/fallas.md` — registro de fallas (todas documentadas).
+- `docs/security-review.md` — revisión de seguridad.
+- `docs/qa-visual.md` — QA responsive.
+- `docs/deploy.md` — despliegue cPanel/FTP.

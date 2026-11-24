@@ -365,6 +365,8 @@ archivos, acción tomada y estado final. No se borran entradas.
 
 ---
 
-## 8. Próximo paso
+## 8. Estado de ejecución
 
-WP-10 (schema + seed). Después WP-11, WP-12a y WP-50. Ver `docs/estado.md`.
+WP-00 a WP-60 completados y verificados en local. **WP-61 (smoke productivo)**
+queda pendiente de FTP/acceso a cPanel. Ver `docs/estado.md`, `docs/fallas.md`,
+`docs/security-review.md`, `docs/qa-visual.md` y `docs/deploy.md`.

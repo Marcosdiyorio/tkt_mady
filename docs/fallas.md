@@ -146,3 +146,45 @@ para revisar después.
 - **Acción:** se repitieron las verificaciones con la DB estable; los tests de WP-30 limpian y restauran el contador.
 - **Estado:** CORREGIDO. Estado final 752/752, sin tickets residuales.
 
+### F-010 · WP-52 · Intento 1 · 2026-11-24 02:55
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_df49c3a33ffeI0KBF8L31Xmu1A
+- **Síntoma:** el agente alcanzó el máximo de pasos antes de escribir `docs/security-review.md`.
+- **Comando:** revisión manual/curl.
+- **Error:** límite de pasos del subagente; no es un problema técnico.
+- **Archivos:** ninguno creado.
+- **Acción:** reintento enfocado (intento 2) con la evidencia ya recolectada.
+- **Estado:** CORREGIDO. `docs/security-review.md` creado; sin críticos/altos abiertos.
+
+### F-011 · WP-53 · Intento 1 · 2026-11-24 02:55
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_df49c3a30ffe13mH46Mi46orxC
+- **Síntoma:** el subagente terminó sin respuesta de texto ni informe; dejó 3 fixes CSS aplicados.
+- **Comando:** QA visual con Chromium.
+- **Error:** límite/cierre anómalo del subagente.
+- **Archivos:** `assets/css/pages/dashboard.css`, `config-catalogos.css`, `config-usuarios.css`.
+- **Acción:** reintento enfocado (intento 2) que conservó los CSS y creó `docs/qa-visual.md`.
+- **Estado:** CORREGIDO. 68 mediciones, 0 overflow.
+
+### F-012 · Seguridad · WP-52 · 2026-11-24 03:00
+
+- **Agente/modelo:** WP-52 + orquestador
+- **Síntoma:** `inferencia de datos/` no quedaba bloqueado por `.htaccess` por el espacio en el nombre; `inc/config.example.php` tenía `debug=true` por defecto.
+- **Comando:** `curl` a `inferencia%20de%20datos/...`; `grep debug inc/config.example.php`.
+- **Error:** regla `^(inferencia|docs|...)` no matcheaba `inferencia de datos`; default de debug riesgoso para producción.
+- **Archivos:** `.htaccess`, `inc/config.example.php`.
+- **Acción:** `RewriteRule ^inferencia - [F,L]`; default `debug=false` (local sigue con `TKT_DEBUG=true` en `.env`).
+- **Estado:** MITIGADO. Las 3 URLs de prueba devuelven 403; suite verde.
+
+### F-013 · WP-51/WP-53 · 2026-11-24 03:05
+
+- **Agente/modelo:** WP-53 + orquestador
+- **Síntoma:** `tests/smoke.sh` falló con “sin claves de Groq” porque el patrón `gsk_` encontraba su propia mención en `docs/security-review.md`.
+- **Comando:** `docker compose exec -T web bash tests/run_all.sh`
+- **Error:** falso positivo del scan de secretos, no una key real.
+- **Archivos:** `tests/smoke.sh`.
+- **Acción:** patrón estricto `gsk_[A-Za-z0-9]{20,}` y `grep -E`.
+- **Estado:** CORREGIDO. `run_all.sh`: 13 suites, 0 fail.
+

@@ -90,7 +90,7 @@ El objetivo del usuario es cero fallas; si aparecen, quedan documentadas.
 Cuando termines (o te bloquees):
 
 1. Actualizá `docs/estado.md`.
-2. Corré `tests/run_all.sh` si existe.
+2. Corré `docker compose exec -T web bash tests/run_all.sh` si existe.
 3. Informá:
    - WPs OK / bloqueados / pendientes.
    - Tests y resultados.
