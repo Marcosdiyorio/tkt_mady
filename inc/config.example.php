@@ -10,7 +10,7 @@ return [
     'app' => [
         'name' => 'tkt Mady',
         'env' => getenv('TKT_ENV') ?: 'local',
-        'debug' => filter_var(getenv('TKT_DEBUG') ?: 'true', FILTER_VALIDATE_BOOL),
+        'debug' => filter_var(getenv('TKT_DEBUG') ?: 'false', FILTER_VALIDATE_BOOL),
         'url' => getenv('TKT_URL') ?: 'http://localhost:8090',
         'timezone' => 'America/Argentina/Buenos_Aires',
         'session_name' => 'TKTMADY_SESS',

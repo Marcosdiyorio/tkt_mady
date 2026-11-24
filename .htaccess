@@ -10,7 +10,9 @@ DirectoryIndex index.php
   RewriteEngine On
 
   # Directorios internos / de desarrollo
-  RewriteRule ^(inferencia|docs|sql|tests|storage|docker|inc)(/|$) - [F,L]
+  RewriteRule ^(docs|sql|tests|storage|docker|inc)(/|$) - [F,L]
+  # "inferencia de datos" contiene un espacio: el patrón anterior no lo cubría.
+  RewriteRule ^inferencia - [F,L]
   RewriteRule ^(AGENTS\.md|README\.md|docker-compose\.yml|\.env|\.git)(/|$) - [F,L]
 </IfModule>
 
