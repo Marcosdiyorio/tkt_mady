@@ -53,7 +53,7 @@ if (!login_throttle_check($username, $ip)) {
         json_error('rate_limit', $message, 429);
     }
     flash('error', $message);
-    $redirect303('index.php?error=1');
+    $redirect303('/index.php?error=throttle');
 }
 
 // --- Credenciales ------------------------------------------------------------
@@ -83,7 +83,7 @@ if ($user === null) {
         json_error('invalid_credentials', $genericMessage, 401);
     }
     flash('error', $genericMessage);
-    $redirect303('index.php?error=1');
+    $redirect303('/index.php?error=1');
 }
 
 // --- Éxito -------------------------------------------------------------------
@@ -101,4 +101,4 @@ if ($isJson) {
     ], 200);
 }
 
-$redirect303('dashboard.php');
+$redirect303('/dashboard.php');
