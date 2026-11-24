@@ -22,8 +22,8 @@ Generar un ZIP solo con la app:
 ```bash
 zip -r tkt-mady-app.zip . \
   -x 'inferencia de datos/*' 'tickets_final.csv' 'docs/*' 'tests/*' \
-     'docker/*' 'docker-compose.yml' '.env' '.git/*' 'storage/logs/*' \
-     'storage/cache/*' 'storage/tmp/*' '*.md'
+     'docker/*' 'docker-compose.yml' '.env' '.git/*' '.opencode/*' \
+     'storage/logs/*' 'storage/cache/*' 'storage/tmp/*' 'storage/*.sql' '*.md'
 ```
 
 > `tickets_import.sql` se genera aparte y se importa por phpMyAdmin. No hace

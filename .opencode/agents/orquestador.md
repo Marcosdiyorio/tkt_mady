@@ -36,7 +36,7 @@ Si hay conflicto, manda `docs/contratos.md`.
    - `docker compose ps` (web/db healthy).
    - `docker compose exec -T web php tests/health.php`.
    - `git status` limpio o con cambios propios identificados.
-   - No hay `gsk_` en el árbol versionado.
+   - No hay API keys de Groq en el árbol versionado.
 3. Continuar desde el primer WP `PENDIENTE` de `docs/estado.md`. **WP-00 y WP-01
    ya están OK: no repetirlos.**
 

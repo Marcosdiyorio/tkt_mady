@@ -50,7 +50,7 @@
 - `tests/health.php`: DB OK, storage escribible, extensiones OK.
 - `.htaccess`: 403 en `docs/`, `tickets_final.csv`, `inc/`, `tests/`,
   `docker-compose.yml`.
-- Key de Groq redactada; no hay `gsk_` en el árbol versionado.
+- Key de Groq redactada; no hay API keys de Groq en el árbol versionado.
 
 ## Bitácora del orquestador
 

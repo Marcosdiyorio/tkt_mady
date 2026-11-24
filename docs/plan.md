@@ -125,7 +125,7 @@ CSV y archivos de configuración.
 - **WP-00 · Repo y limpieza**
   - Git inicializado, `.gitignore`, `.htaccess`, `AGENTS.md`, README.
   - Trabajo previo movido a `inferencia de datos/`; mockups a `docs/mockups/`.
-  - API key redactada. Sin `gsk_` en el árbol versionado.
+  - API key redactada. Sin API keys de Groq en el árbol versionado.
   - *Done:* árbol correcto, `git status` limpio, documentación creada.
 - **WP-01 · Docker aislado**
   - `docker-compose.yml`, `docker/Dockerfile`, `php.ini`, `apache.conf`,
