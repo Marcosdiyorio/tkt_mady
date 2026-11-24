@@ -1,0 +1,209 @@
+/* ==========================================================================
+   tkt Mady · Configuración → Usuarios + Sistema (WP-46)
+   Se carga después de config.css. Todo va scoped a .config-page.
+   ========================================================================== */
+
+.config-page .users-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.config-page .users-section-head h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.config-page .users-section .lead {
+  margin: 0;
+}
+
+.config-page .users-table td {
+  vertical-align: middle;
+}
+
+.config-page .users-table .users-id {
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.config-page .users-table .cell-actions {
+  min-width: 210px;
+}
+
+.config-page .users-table .actions {
+  align-items: center;
+}
+
+.config-page .btn-compact {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.config-page .config-badge.role-admin {
+  background: var(--info-bg);
+  color: var(--info-fg);
+}
+
+.config-page .config-badge.role-viewer {
+  background: var(--soft);
+  color: var(--muted);
+}
+
+.config-page .users-inline-form {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--soft);
+}
+
+.config-page .users-inline-form .field {
+  margin-bottom: 10px;
+}
+
+.config-page .users-inline-form .field input {
+  max-width: 320px;
+}
+
+.config-page .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.config-page .users-form-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.config-page .users-panel[hidden],
+.config-page .users-inline-form[hidden] {
+  display: none;
+}
+
+.config-page .users-panel {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+.config-page .users-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.config-page .users-form-grid .field {
+  min-width: 0;
+}
+
+.config-page .system-section {
+  margin-top: 14px;
+}
+
+.config-page .system-section .system-grid dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.config-page .system-sub {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive: 360–1440 (sin scroll horizontal de página)
+   -------------------------------------------------------------------------- */
+@media (max-width: 960px) {
+  .config-page .users-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .config-page .users-section-head {
+    flex-direction: column;
+  }
+
+  .config-page .users-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .config-page .users-form-tabs .btn {
+    flex: 1 1 auto;
+  }
+
+  .config-page .users-inline-form .field input {
+    max-width: none;
+  }
+
+  /* La tabla se convierte en tarjetas con etiquetas data-label. */
+  .config-page .users-table thead {
+    display: none;
+  }
+
+  .config-page .users-table,
+  .config-page .users-table tbody,
+  .config-page .users-table tr,
+  .config-page .users-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .config-page .users-table tr {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+
+  .config-page .users-table td,
+  .config-page .users-table tr:last-child td {
+    border-bottom: 0;
+    padding: 5px 0;
+  }
+
+  .config-page .users-table td[data-label]::before {
+    content: attr(data-label) ': ';
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+  }
+
+  .config-page .users-table td.cell-actions::before {
+    display: none;
+  }
+
+  .config-page .users-table .cell-actions {
+    min-width: 0;
+  }
+
+  .config-page .users-table .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .config-page .users-table .actions .btn,
+  .config-page .users-table .actions form {
+    width: 100%;
+  }
+}
+
+@media (min-width: 1440px) {
+  .config-page .users-form-grid {
+    gap: 16px;
+  }
+}
