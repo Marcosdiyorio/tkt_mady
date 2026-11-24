@@ -223,8 +223,8 @@ done
 # --- 8. Sin claves de Groq en el árbol versionado -----------------------------
 # El patrón se arma en dos partes para que el propio script no contenga la
 # cadena buscada (evita un falso positivo al scanning).
-SECRET_PATTERN="$(printf '%s%s' 'g' 'sk_')"
-secret_hits="$(grep -R -n -I \
+SECRET_PATTERN="$(printf '%s%s' 'g' 'sk_')[A-Za-z0-9]{20,}"
+secret_hits="$(grep -R -n -I -E \
     --exclude-dir=.git \
     --exclude-dir='inferencia de datos' \
     --exclude-dir=storage \
