@@ -1,8 +1,8 @@
 # Estado de ejecución — tkt Mady
 
-**Última actualización:** 2026-11-24 (oleada 1 completada)
-**Gate actual:** Gate 1 — **DONE**
-**Próximo WP:** WP-12b, WP-20 y WP-21 (oleada 2)
+**Última actualización:** 2026-11-24 (oleada 2 completada)
+**Gate actual:** Gate 2 — **DONE**
+**Próximo WP:** WP-30 (servicio de tickets) y luego WP-31 (Groq)
 
 ## Leyenda
 
@@ -22,9 +22,9 @@
 | WP-50 | Importador 752 | OK | 1 | a7fb481 | 752 tickets, contador 752 |
 | WP-11 | Librerías core | OK | 1 | a5699e2 | 44/44 checks; F-001 |
 | WP-12a | Design system + UI kit | OK | 1 | 092e020 | 360–1440 sin overflow |
-| WP-12b | Layout + app.js | PENDIENTE | 0 | — | Depende 11/12a |
-| WP-20 | Login + roles | PENDIENTE | 0 | — | |
-| WP-21 | Client picker | PENDIENTE | 0 | — | |
+| WP-12b | Layout + app.js | OK | 1 | 4195271 | 27/27; F-002 |
+| WP-20 | Login + roles | OK | 1 | 0a1fe73 | 24/24; curl OK |
+| WP-21 | Client picker | OK | 1 | 6e94c66 | 22/22; F-003 |
 | WP-30 | Servicio de tickets + APIs | PENDIENTE | 0 | — | Crítico |
 | WP-31 | Groq + modelos | PENDIENTE | 0 | — | |
 | WP-40 | Carga rápida | PENDIENTE | 0 | — | |
@@ -63,6 +63,9 @@ Agregar una línea por WP aceptado:
 2026-11-24 · WP-11 · OK · commit a5699e2 · core libs; F-001 corregida
 2026-11-24 · WP-12a · OK · commit 092e020 · design system + UI kit
 2026-11-24 · WP-50 · OK · commit a7fb481 · 752 tickets + SQL de deploy
+2026-11-24 · WP-12b · OK · commit 4195271 · layout; F-002 corregida
+2026-11-24 · WP-20 · OK · commit 0a1fe73 · login/logout + roles
+2026-11-24 · WP-21 · OK · commit 6e94c66 · picker; F-003 corregida
 ```
 
 ## Pendientes del usuario

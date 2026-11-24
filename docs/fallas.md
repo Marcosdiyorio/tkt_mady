@@ -60,3 +60,25 @@ para revisar después.
 - **Acción:** se ajustó el test con cast `(bool)` y se agregó verificación de prepared statements nativos (HY093). No se tocó `db.php`.
 - **Estado:** CORREGIDO. 44/44 checks OK.
 
+### F-002 · WP-12b · Intento 1 · 2026-11-24 01:55
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_df4bf8123ffeNsY3rpxwW3ejeC
+- **Síntoma:** `tests/layout_test.php` falló en “flash consumido”: la aserción buscaba `flash-error`, que también aparecía en la regla CSS scoped.
+- **Comando:** `docker compose exec -T web php tests/layout_test.php`
+- **Error:** falso positivo del test, no del layout.
+- **Archivos:** `tests/layout_test.php`.
+- **Acción:** la aserción ahora busca `<div class="flash flash-error"`.
+- **Estado:** CORREGIDO. 27/27 checks OK.
+
+### F-003 · WP-21 · Intento 1 · 2026-11-24 01:55
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_df4bf811fffeLAMsP3LVOEKTYA
+- **Síntoma:** `tests/client_picker_test.php` daba 401: la sesión creada por CLI (root) no era legible por Apache (`/tmp/sess_*`, permiso denegado).
+- **Comando:** `docker compose exec -T web php tests/client_picker_test.php`
+- **Error:** sesión compartida con permisos incorrectos; warnings de PHP.
+- **Archivos:** `tests/client_picker_test.php`.
+- **Acción:** `chmod(..., 0666)` sobre el archivo de sesión dentro del test y check “sesión compartible con Apache”.
+- **Estado:** CORREGIDO. 22/22 checks OK.
+
