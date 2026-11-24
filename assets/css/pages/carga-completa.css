@@ -1,0 +1,103 @@
+/* tkt Mady — Carga completa (WP-41). Cargar después de assets/css/style.css. */
+@import url('client-picker.css');
+
+.cc-form {
+  max-width: 980px;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+/* Evita que una celda con texto largo fuerce scroll horizontal. */
+.cc-form .form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cc-form .form-grid > * { min-width: 0; }
+.cc-form select,
+.cc-form input,
+.cc-form textarea { max-width: 100%; }
+.cc-form textarea { overflow-wrap: anywhere; }
+
+/* El picker comparte el ancho del campo y no desborda en mobile. */
+.cc-picker { width: 100%; }
+.cc-picker .cp-native,
+.cc-picker .cp-trigger { width: 100%; }
+
+/* Aviso general de error del envío. */
+.cc-form-error {
+  border: 1px solid var(--high);
+  background: var(--high-bg);
+  color: var(--high-fg);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* Errores por campo. */
+.cc-form .has-error input,
+.cc-form .has-error select,
+.cc-form .has-error textarea {
+  border-color: var(--high);
+}
+.cc-form .has-error .error { display: block; }
+.cc-form .field .error:empty { display: none; }
+
+/* La fecha de resolución se marca cuando el estado elegido es final. */
+.cc-form .cc-final > label::after {
+  content: " · final";
+  color: var(--brand);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Datos de IA: solo lectura, sin aspecto de campo editable. */
+.cc-ai .field input[readonly],
+.cc-ai .field textarea[readonly] {
+  background: var(--soft);
+  color: var(--muted);
+  cursor: default;
+}
+
+/* Acciones siempre visibles en pantallas grandes. */
+.cc-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 12;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  box-shadow: 0 -4px 14px rgba(15, 23, 42, .08);
+}
+[data-theme="dark"] .cc-actions { box-shadow: 0 -4px 14px rgba(0, 0, 0, .4); }
+
+@media (max-width: 900px) {
+  .cc-form { max-width: 100%; }
+}
+
+@media (max-width: 768px) {
+  .cc-form .form-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* En mobile la barra de acciones pasa a fija (la misma franja del design system). */
+@media (max-width: 640px) {
+  .cc-form > .form-actions {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 15;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    padding: 10px 14px;
+    margin: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .cc-actions .btn { font-size: 12px; padding: 8px 10px; }
+}
