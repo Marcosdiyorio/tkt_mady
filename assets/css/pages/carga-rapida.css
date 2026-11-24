@@ -1,0 +1,104 @@
+/* tkt Mady — Carga rápida (WP-40). Cargar después de assets/css/style.css.
+   Ajustes locales sobre el design system: no se redefine la librería base. */
+
+/* El picker de WP-21 trae su propia hoja; se importa acá para que la pantalla
+   conserve la lista $pageCss exacta del contrato. */
+@import url("client-picker.css");
+
+.qr-page { min-width: 0; }
+
+/* --- columna izquierda ---------------------------------------------------- */
+
+.qr-page .qr-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.qr-page .qr-left h1 {
+  font-size: 18px;
+  line-height: 1.25;
+  margin: 0 0 4px;
+}
+
+.qr-page .qr-left .lead { margin-bottom: 18px; }
+
+.qr-page .qr-client-field { margin-bottom: 16px; }
+
+.qr-page .qr-text-field textarea {
+  min-height: 172px;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+.qr-page .qr-text-field .help { line-height: 1.45; }
+
+.qr-page #btnProcess { margin-top: 2px; }
+
+/* --- panel derecho y estados --------------------------------------------- */
+
+.qr-page .right-panel { min-height: 560px; }
+
+.qr-page .empty-state .illustration { user-select: none; }
+
+.qr-page .loading-state .spinner { flex: 0 0 auto; }
+
+.qr-page .error-state .icon { font-weight: 700; }
+
+.qr-page .error-state p { overflow-wrap: anywhere; }
+
+/* --- revisión ------------------------------------------------------------- */
+
+.qr-page .filled-head h2 { line-height: 1.3; }
+
+.qr-page .confidence { max-width: 100%; overflow-wrap: anywhere; }
+
+.qr-page .review-grid { align-items: start; }
+
+.qr-page .review-field { gap: 5px; }
+
+.qr-page .review-field .rvalue { min-width: 0; }
+
+.qr-page .review-field textarea.rvalue { min-height: 96px; }
+
+.qr-page .review-field.has-error .rvalue {
+  border-color: var(--high);
+  box-shadow: 0 0 0 3px var(--high-bg);
+}
+
+.qr-page .qr-error {
+  color: var(--high-fg);
+  font-size: 11px;
+  line-height: 1.35;
+  min-height: 0;
+}
+
+.qr-page .qr-error:empty { display: none; }
+
+.qr-page .actions .btn { min-width: 0; }
+
+/* --- responsive 360–1440 -------------------------------------------------- */
+
+@media (max-width: 960px) {
+  .qr-page .right-panel { min-height: 440px; }
+}
+
+@media (max-width: 640px) {
+  .qr-page .review-field textarea.rvalue { min-height: 84px; }
+  .qr-page .actions { gap: 8px; }
+  .qr-page .actions .btn { flex: 1 1 120px; }
+  .qr-page #btnSave { flex: 1 1 100%; }
+  .qr-page .filled-head { align-items: flex-start; }
+}
+
+@media (max-width: 480px) {
+  .qr-page .steps .sep { display: none; }
+  .qr-page .qr-text-field textarea { min-height: 150px; }
+  .qr-page .confidence { font-size: 10px; padding: 4px 8px; }
+  .qr-page .review-grid { gap: 10px; }
+  .qr-page .actions .btn { padding: 9px 10px; font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qr-page .loading-state .spinner { animation: none; }
+}
