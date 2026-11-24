@@ -13,6 +13,7 @@ storage/cache/*
 !storage/cache/.gitkeep
 storage/tmp/*
 !storage/tmp/.gitkeep
+storage/*.sql
 *.log
 *.pid
 
