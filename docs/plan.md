@@ -174,7 +174,7 @@ CSV y archivos de configuración.
   - *Done:* viewer ve 2 tabs; admin ve 4; dark/light persistente.
 - **WP-20 · Login**
   - Depende de WP-11/12.
-  - Archivos: `index.php`, `api/auth.php`, `assets/css/pages/login.css`.
+  - Archivos: `index.php`, `api/auth.php`, `logout.php`, `assets/css/pages/login.css`.
   - Login/logout, throttle 5/15 min, CSRF, cookies seguras, redirect.
   - *Done:* admin y viewer entran; clave incorrecta no filtra si el usuario
     existe; viewer no accede a admin.

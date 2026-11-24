@@ -609,7 +609,7 @@ conflicto, 422 datos, 429 límite, 502/504 Groq.
 | WP-11 | `inc/config.php`, `db.php`, `helpers.php`, `auth.php`, `csrf.php`, `response.php`, `catalogos.php` |
 | WP-12a | `assets/css/style.css`, `assets/css/pages/` (estructura), `docs/ui-kit.html` |
 | WP-12b | `inc/layout_header.php`, `inc/layout_footer.php`, `assets/js/app.js` |
-| WP-20 | `index.php`, `api/auth.php`, `assets/css/pages/login.css` |
+| WP-20 | `index.php`, `api/auth.php`, `logout.php`, `assets/css/pages/login.css` |
 | WP-21 | `api/get_clients.php`, `assets/js/client-picker.js`, `assets/css/pages/client-picker.css` |
 | WP-30 | `inc/tickets.php`, `inc/ticket_filters.php`, `api/save_ticket.php`, `api/update_ticket.php` |
 | WP-31 | `inc/groq.php`, `api/quick_ticket.php`, `api/groq_models.php` |
