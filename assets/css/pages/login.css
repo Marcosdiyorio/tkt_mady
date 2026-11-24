@@ -1,0 +1,129 @@
+/* ==========================================================================
+   tkt Mady · login standalone (WP-20)
+   Se carga DESPUÉS de assets/css/style.css. Solo ajusta el centrado y la
+   tarjeta de acceso; el resto de componentes vienen del design system.
+   ========================================================================== */
+
+.login-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+}
+
+.login-shell {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+.login-top {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.login-main {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 16px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.login-card {
+  width: min(100%, 420px);
+  padding: 28px 26px 24px;
+  min-width: 0;
+}
+
+.login-card h1 {
+  font-size: 22px;
+  line-height: 1.2;
+  margin: 0 0 4px;
+}
+
+.login-sub {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0 0 20px;
+}
+
+/* --- Alertas (error / sesión cerrada) -------------------------------------- */
+.login-alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 18px;
+  min-width: 0;
+}
+
+.login-alert {
+  border-radius: 9px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.login-alert.error {
+  background: var(--high-bg);
+  color: var(--high-fg);
+  border: 1px solid var(--high);
+}
+
+.login-alert.ok {
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+  border: 1px solid var(--ok);
+}
+
+/* --- Formulario ------------------------------------------------------------ */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.login-form .field { flex: 1 1 auto; }
+.login-form input { padding: 11px 12px; }
+.login-form .btn { padding: 11px 14px; font-size: 14px; }
+
+.login-note {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* --- Responsive ------------------------------------------------------------ */
+@media (max-width: 640px) {
+  .login-main { padding: 8px 14px 24px; }
+}
+
+@media (max-width: 480px) {
+  .login-top { padding: 12px 12px; }
+  .login-main { padding: 4px 11px 20px; }
+  .login-card { padding: 22px 18px 20px; }
+  .login-card h1 { font-size: 20px; }
+}
