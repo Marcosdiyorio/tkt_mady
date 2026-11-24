@@ -19,6 +19,7 @@
 | WP-00 | Repo, limpieza, docs, redacción de key | OK | 0 | a046b99 | Fundaciones |
 | WP-01 | Docker aislado + health | OK | 0 | a046b99 | PHP 8.3.37 / MariaDB 11.4.13 |
 | WP-10 | Schema + seed | PENDIENTE | 0 | — | |
+| WP-50 | Importador 752 | PENDIENTE | 0 | — | Depende de 10 |
 | WP-11 | Librerías core | PENDIENTE | 0 | — | |
 | WP-12a | Design system + UI kit | PENDIENTE | 0 | — | |
 | WP-12b | Layout + app.js | PENDIENTE | 0 | — | Depende 11/12a |
@@ -34,7 +35,6 @@
 | WP-44 | Config IA | PENDIENTE | 0 | — | |
 | WP-45 | Config catálogos | PENDIENTE | 0 | — | |
 | WP-46 | Config usuarios + sistema | PENDIENTE | 0 | — | |
-| WP-50 | Importador 752 | PENDIENTE | 0 | — | Depende 10 |
 | WP-51 | Tests | PENDIENTE | 0 | — | |
 | WP-52 | Seguridad | PENDIENTE | 0 | — | |
 | WP-53 | QA visual | PENDIENTE | 0 | — | |
