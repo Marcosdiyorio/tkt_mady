@@ -93,3 +93,56 @@ para revisar después.
 - **Acción:** repetir el smoke usando el token de la sesión post-login.
 - **Estado:** CORREGIDO. No es un defecto del endpoint.
 
+### F-005 · WP-40 · Intento 1 · 2026-11-24 02:35
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_df4a91a1effe3FmGzdW6sQL0LR
+- **Síntoma:** el harness ad-hoc de prueba abortó con `Call to undefined function str()`.
+- **Comando:** `php -S ...` + script de flujo de carga rápida.
+- **Error:** helper JS `str()` usado por error en un script PHP de prueba; no es código de la app.
+- **Archivos:** ninguno de la app.
+- **Acción:** se corrigió el harness; se eliminó el `T0753` creado por el POST previo y se restauraron contador/`ultima_vez_usado`.
+- **Estado:** CORREGIDO. 16/16 checks del flujo OK.
+
+### F-006 · WP-43a · Intento 1 · 2026-11-24 02:35
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_df4a91a15ffensEiYXfZ0SVp2g
+- **Síntoma:** `tests/xlsx_test.php` falló con `Call to undefined method ZipArchive::test()`.
+- **Comando:** `docker compose exec -T web php tests/xlsx_test.php`
+- **Error:** PHP 8.3 no expone `ZipArchive::test()`.
+- **Archivos:** `tests/xlsx_test.php`.
+- **Acción:** reemplazado por `unzip -t` + `getFromName()`.
+- **Estado:** CORREGIDO. 49/49 checks OK.
+
+### F-007 · WP-45 · Intento 1 · 2026-11-24 02:35
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_df4a919e9ffeXZLrqUpC6jtZrk
+- **Síntoma:** al editar un estado sin marcar el checkbox, `es_final` quedaba en 0.
+- **Comando:** harness HTTP de catálogos (crear/editar estado).
+- **Error:** el formulario no distinguía checkbox ausente de valor 0.
+- **Archivos:** `inc/config/catalogos.php`.
+- **Acción:** se corrigió la lectura del checkbox y se verificó create/edit con y sin `es_final`.
+- **Estado:** CORREGIDO. HTTP OK; conteos restaurados.
+
+### F-008 · Integración · Orquestador · 2026-11-24 02:40
+
+- **Agente/modelo:** orquestador
+- **Síntoma:** después del login, el navegador iba a `/api/dashboard.php` (404); el error iba a `/api/index.php`.
+- **Comando:** `curl -i -d ... /api/auth.php`
+- **Error:** redirects relativos `dashboard.php` / `index.php` desde `/api/auth.php` se resuelven bajo `/api/`.
+- **Archivos:** `api/auth.php`.
+- **Acción:** redirects absolutos `/dashboard.php`, `/index.php?error=1`, `/index.php?error=throttle`.
+- **Estado:** CORREGIDO. Login OK → `/dashboard.php`; error → `/index.php?error=1`.
+
+### F-009 · WP-41/WP-42 · Pruebas concurrentes · 2026-11-24 02:35
+
+- **Agente/modelo:** implementadores en paralelo
+- **Síntoma:** durante la verificación apareció un `T0753` temporal creado por otro WP; los conteos fluctuaron 752↔753.
+- **Comando:** verificaciones HTTP/DB concurrentes.
+- **Error:** interferencia de pruebas que crean/limpian el mismo tipo de ticket.
+- **Archivos:** ninguno de la app.
+- **Acción:** se repitieron las verificaciones con la DB estable; los tests de WP-30 limpian y restauran el contador.
+- **Estado:** CORREGIDO. Estado final 752/752, sin tickets residuales.
+

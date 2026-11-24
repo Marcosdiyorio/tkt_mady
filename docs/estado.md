@@ -1,8 +1,8 @@
 # Estado de ejecución — tkt Mady
 
-**Última actualización:** 2026-11-24 (oleada 3 completada)
-**Gate actual:** Gate 3 — **DONE**
-**Próximo WP:** oleada 4 (WP-40, 41, 42, 43a, 44, 45, 46)
+**Última actualización:** 2026-11-24 (oleada 4 completada)
+**Gate actual:** Gate 4 — **DONE**
+**Próximo WP:** oleada 5 (WP-43b, 51, 52, 53, 60)
 
 ## Leyenda
 
@@ -27,13 +27,13 @@
 | WP-21 | Client picker | OK | 1 | 6e94c66 | 22/22; F-003 |
 | WP-30 | Servicio de tickets + APIs | OK | 1 | 50b5509 | 39/39; concurrencia 6 altas |
 | WP-31 | Groq + modelos | OK | 1 | 8fa1d55 | 42/42; F-004 falso positivo |
-| WP-40 | Carga rápida | PENDIENTE | 0 | — | |
-| WP-41 | Carga completa | PENDIENTE | 0 | — | |
-| WP-42 | Dashboard | PENDIENTE | 0 | — | |
-| WP-43a | XLSX writer | PENDIENTE | 0 | — | |
-| WP-44 | Config IA | PENDIENTE | 0 | — | |
-| WP-45 | Config catálogos | PENDIENTE | 0 | — | |
-| WP-46 | Config usuarios + sistema | PENDIENTE | 0 | — | |
+| WP-40 | Carga rápida | OK | 1 | a89e387 | Flujo fake 16/16; F-005 |
+| WP-41 | Carga completa | OK | 1 | 33d0500 | Admin 200 / viewer 403 |
+| WP-42 | Dashboard | OK | 1 | 56b76a1 | 752, 3 pendientes, filtros |
+| WP-43a | XLSX writer | OK | 1 | 64fb7b6 | 49/49; F-006 |
+| WP-44 | Config IA | OK | 1 | 71d4a67 | Key enmascarada + modelos |
+| WP-45 | Config catálogos | OK | 1 | 7d860f2 | ABM + guardas; F-007 |
+| WP-46 | Config usuarios + sistema | OK | 1 | 43b301f | Usuarios + panel |
 | WP-40 | Carga rápida | PENDIENTE | 0 | — | |
 | WP-41 | Carga completa | PENDIENTE | 0 | — | |
 | WP-42 | Dashboard | PENDIENTE | 0 | — | |
@@ -76,6 +76,15 @@ Agregar una línea por WP aceptado:
 2026-11-24 · WP-30 · OK · commit 50b5509 · tickets/IDs/historial/filtros; 39/39
 2026-11-24 · WP-31 · OK · commit 8fa1d55 · Groq fake/cache; 42/42; F-004
 2026-11-24 · Router Config · OK · commit b4c31ed · router + tabs + CSS
+2026-11-24 · WP-40 · OK · commit a89e387 · carga rápida; F-005
+2026-11-24 · WP-41 · OK · commit 33d0500 · carga completa
+2026-11-24 · WP-42 · OK · commit 56b76a1 · dashboard
+2026-11-24 · WP-43a · OK · commit 64fb7b6 · XLSX; F-006
+2026-11-24 · WP-44 · OK · commit 71d4a67 · Config IA
+2026-11-24 · WP-45 · OK · commit 7d860f2 · Catálogos; F-007
+2026-11-24 · WP-46 · OK · commit 43b301f · Usuarios/Sistema
+2026-11-24 · Fix login · OK · commit a3db060 · F-008
+2026-11-24 · Pruebas concurrentes · F-009 documentada
 ```
 
 ## Pendientes del usuario
