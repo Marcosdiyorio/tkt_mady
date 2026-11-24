@@ -1,8 +1,8 @@
 # Estado de ejecución — tkt Mady
 
-**Última actualización:** 2026-11-24 (oleada 2 completada)
-**Gate actual:** Gate 2 — **DONE**
-**Próximo WP:** WP-30 (servicio de tickets) y luego WP-31 (Groq)
+**Última actualización:** 2026-11-24 (WP-30 completado)
+**Gate actual:** Gate 3 — en curso (falta WP-31)
+**Próximo WP:** WP-31 (Groq + consulta de modelos)
 
 ## Leyenda
 
@@ -25,7 +25,7 @@
 | WP-12b | Layout + app.js | OK | 1 | 4195271 | 27/27; F-002 |
 | WP-20 | Login + roles | OK | 1 | 0a1fe73 | 24/24; curl OK |
 | WP-21 | Client picker | OK | 1 | 6e94c66 | 22/22; F-003 |
-| WP-30 | Servicio de tickets + APIs | PENDIENTE | 0 | — | Crítico |
+| WP-30 | Servicio de tickets + APIs | OK | 1 | 50b5509 | 39/39; concurrencia 6 altas |
 | WP-31 | Groq + modelos | PENDIENTE | 0 | — | |
 | WP-40 | Carga rápida | PENDIENTE | 0 | — | |
 | WP-41 | Carga completa | PENDIENTE | 0 | — | |
@@ -66,6 +66,7 @@ Agregar una línea por WP aceptado:
 2026-11-24 · WP-12b · OK · commit 4195271 · layout; F-002 corregida
 2026-11-24 · WP-20 · OK · commit 0a1fe73 · login/logout + roles
 2026-11-24 · WP-21 · OK · commit 6e94c66 · picker; F-003 corregida
+2026-11-24 · WP-30 · OK · commit 50b5509 · tickets/IDs/historial/filtros; 39/39
 ```
 
 ## Pendientes del usuario
