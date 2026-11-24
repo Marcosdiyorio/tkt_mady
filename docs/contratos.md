@@ -511,6 +511,14 @@ conflicto, 422 datos, 429 límite, 502/504 Groq.
 ### 5.6 Configuración
 
 - Router `configuracion.php` con tabs: IA, Catálogos, Usuarios.
+- Contrato del router:
+  1. `configuracion.php` hace `require_admin()`.
+  2. Incluye `inc/config/{tab}.php` **antes** del layout: ese archivo maneja POST, CSRF y PRG, y no debe imprimir nada.
+  3. Incluye `layout_header.php`, luego `views/config/_tabs.php` y `views/config/{tab}.php`.
+  4. El view puede preparar variables; el action puede dejarlas en `$configData`.
+  5. El router agrega `assets/css/pages/config.css` y, si existe, `assets/css/pages/config-{tab}.css`.
+  6. El view puede agregar `$pageJs[] = 'assets/js/config-{tab}.js'` antes del footer.
+- Tabs válidos: `ia`, `catalogos`, `usuarios`. Desconocido → `ia`.
 - IA:
   - Key enmascarada (`••••` + últimos 4); vacío = conservar; botón borrar.
   - Modelo: select con cache + “Otro / manual”; botón “Actualizar modelos”.
@@ -626,7 +634,7 @@ conflicto, 422 datos, 429 límite, 502/504 Groq.
 | WP-52 | `docs/security-review.md` + fixes en archivos propios |
 | WP-53 | `docs/qa-visual.md` + ajustes CSS de páginas |
 | WP-60 | `docs/deploy.md` |
-| Orquestador | `configuracion.php`, `views/config/_tabs.php`, `docs/*` |
+| Orquestador | `configuracion.php`, `views/config/_tabs.php`, `assets/css/pages/config.css`, `docs/*` |
 
 Nadie edita archivos de otro WP. Si hace falta un cambio compartido, se pide al
 orquestador.

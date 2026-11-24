@@ -1,0 +1,212 @@
+/* ==========================================================================
+   tkt Mady · Configuración (layout compartido)
+   Se carga después de assets/css/style.css. Las secciones (WP-44/45/46)
+   agregan su propio CSS específico.
+   ========================================================================== */
+
+.config-page {
+  min-width: 0;
+}
+
+.config-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 8px;
+}
+
+.config-head h1 {
+  margin: 0 0 2px;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.config-head p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.config-tabs {
+  margin: 0 0 16px;
+  padding: 0;
+  background: transparent;
+  border-bottom: 1px solid var(--line);
+}
+
+.config-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.config-grid > * {
+  min-width: 0;
+}
+
+.config-section {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 14px);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+
+.config-section h2,
+.config-section h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.config-section .lead {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.config-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 14px;
+}
+
+.config-note {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.config-divider {
+  height: 1px;
+  background: var(--line);
+  margin: 18px 0;
+}
+
+.config-empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.config-table-wrap {
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.config-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.config-table th,
+.config-table td {
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.config-table th {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  font-weight: 600;
+}
+
+.config-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.config-table .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.config-inline-form {
+  display: inline;
+}
+
+.config-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  background: var(--soft);
+  color: var(--muted);
+}
+
+.config-badge.on {
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+
+.config-badge.off {
+  background: var(--high-bg);
+  color: var(--high-fg);
+}
+
+.key-mask {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  letter-spacing: .04em;
+}
+
+.model-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.model-row select,
+.model-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.system-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+  font-size: 13px;
+}
+
+.system-grid dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.system-grid dd {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 960px) {
+  .config-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .config-head {
+    flex-direction: column;
+  }
+  .config-section {
+    padding: 14px;
+  }
+  .system-grid {
+    grid-template-columns: 1fr;
+  }
+  .model-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

@@ -253,7 +253,8 @@ CSV y archivos de configuración.
     versiones/extensiones/storage/formato export.
   - *Done:* no se puede desactivar el último admin; panel muestra estado.
 - **Router de Configuración:** lo crea el orquestador antes de la oleada 4:
-  `configuracion.php` + `views/config/_tabs.php`. No es un WP delegado.
+  `configuracion.php`, `views/config/_tabs.php` y `assets/css/pages/config.css`.
+  No es un WP delegado.
 
 ### Oleada 5 — Export, QA y seguridad
 
