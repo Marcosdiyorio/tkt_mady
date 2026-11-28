@@ -370,3 +370,98 @@ archivos, acción tomada y estado final. No se borran entradas.
 WP-00 a WP-60 completados y verificados en local. **WP-61 (smoke productivo)**
 queda pendiente de FTP/acceso a cPanel. Ver `docs/estado.md`, `docs/fallas.md`,
 `docs/security-review.md`, `docs/qa-visual.md` y `docs/deploy.md`.
+
+---
+
+## 9. Oleada 7 — Tickets, ABM y cierre automático (v2)
+
+**Fecha:** 2026-11-28. **Estado:** planificada, no ejecutada.
+**Contrato detallado:** `docs/contratos.md` § 12.
+
+### 9.1 Decisiones cerradas
+
+| Tema | Decisión |
+|---|---|
+| Permisos Viewer | Ver, comentar y resolver. No edita campos ni cambia estados. |
+| Admin | Edita, resuelve, cierra manual, cancela y reabre. |
+| Cerrado | Read-only total: sin edición y sin comentarios nuevos. |
+| Reabrir | Solo admin, con comentario obligatorio; vuelve a **En curso**. |
+| Baja | Sin borrado físico; estado **Cancelado**. Comentario opcional. |
+| Días hábiles | Solo lunes a viernes; sin feriados en v1. |
+| Cierre manual | Admin, desde Resuelto, sin comentario. |
+| Dashboard | Sin tabla ni export; KPI **Finalizados**. Export solo en Tickets. |
+| Cierre histórico | `fecha_cierre` = tercer día hábil después de `fecha_resolucion`. |
+| Cron | Cron diario en cPanel + fallback al login con lock diario. |
+| Carga completa | Solo crea en estados abiertos; Resuelto/Cerrado se manejan en Tickets. |
+| Reapertura | Estado resultante: **En curso**. |
+
+### 9.2 Modelo de datos
+
+- `estados.orden` (`TINYINT`) y `estados.bloquea_edicion` (`TINYINT(1)`).
+- `tickets.fecha_cierre_programado` (`DATE NULL`), `tickets.fecha_cierre`
+  (`DATE NULL`) e índice `(estado_id, fecha_cierre_programado)`.
+- Tabla `ticket_comentarios` con `tipo`:
+  `comentario|resolucion|cierre_automatico|reapertura`.
+- Migración de los 749 Resuelto actuales a Cerrado, con `fecha_cierre`
+  calculada y registro en `historial_tickets`.
+- Importador con flag `--resueltos-a-cerrados` para el SQL histórico de deploy.
+
+### 9.3 Workflow
+
+- **Resolver:** solo desde estado abierto; comentario 3–2000 + checkbox
+  `resolver`; pasa a Resuelto, setea `fecha_resolucion=hoy` y
+  `fecha_cierre_programado=tercer día hábil`; guarda comentario tipo
+  `resolucion` e historial.
+- **Cierre automático:** cron 00:05 del día programado; estado Cerrado,
+  `fecha_cierre=fecha_cierre_programado`, comentario `cierre_automatico`,
+  historial. Idempotente.
+- **Cierre manual:** admin, desde Resuelto, sin comentario; estado Cerrado,
+  `fecha_cierre=hoy`, limpia programado, historial.
+- **Reabrir:** admin, desde Cerrado, comentario obligatorio; estado En curso,
+  limpia `fecha_resolucion`, `fecha_cierre` y `fecha_cierre_programado`;
+  comentario `reapertura`, historial.
+- **Cancelar:** admin, desde estado abierto, comentario opcional; estado
+  Cancelado, historial. Sin borrado físico.
+- **Editar:** admin; prohibido si `estados.bloquea_edicion=1`; no se puede
+  pasar a Resuelto/Cerrado/Cancelado desde el formulario; esas acciones tienen
+  endpoints propios.
+- **Lista:** abiertos primero por fecha de carga DESC; luego Resuelto, Cerrado
+  y Cancelado.
+- **Dashboard:** sin tabla, sin export; KPI Finalizados (Resuelto + Cerrado).
+
+### 9.4 Work packages
+
+| WP | Objetivo | Archivos principales | Depende |
+|---|---|---|---|
+| WP-70 | Schema, migración 749, importer flag | `sql/schema.sql`, `sql/seed.sql`, `sql/migrations/2026_11_28_*`, `sql/import_csv.php` | — |
+| WP-70b | ABM de estados: orden y bloquea_edicion | `inc/config/catalogos.php`, `views/config/catalogos.php`, `assets/css/pages/config-catalogos.css` | WP-70 |
+| WP-71 | Workflow, comentarios, resolución, cierre, reapertura, filtros/orden | `inc/ticket_workflow.php`, `inc/tickets.php`, `inc/ticket_filters.php`, `api/update_ticket.php` | WP-70 |
+| WP-72 | Pantalla Tickets, nav, dashboard sin tabla, export | `tickets.php`, `assets/js/tickets-list.js`, `assets/css/pages/tickets.css`, `inc/layout_header.php`, `dashboard.php`, `inc/dashboard_queries.php`, `export.php` | WP-71 |
+| WP-73 | APIs de detalle, comentarios, resolver, cerrar, reabrir, cancelar | `api/ticket_detail.php`, `api/ticket_comment.php`, `api/ticket_resolve.php`, `api/ticket_close.php`, `api/ticket_reopen.php`, `api/ticket_cancel.php` | WP-71 |
+| WP-74 | Modal ABM | `assets/js/ticket-modal.js`, `assets/css/pages/ticket-modal.css` | WP-72/73 |
+| WP-75 | Cron, fallback login, deploy docs | `cron/auto_close_tickets.php`, `api/auth.php`, `.htaccess`, `docs/deploy.md` | WP-71 |
+| WP-76 | Tests integrales, QA visual/seguridad, regresión y migración local | `tests/*`, `docs/qa-visual.md`, `docs/security-review.md` | WP-70..75 |
+| WP-61 | Smoke productivo | — | Usuario/FTP |
+
+### 9.5 Gates
+
+- **Gate 7:** schema nuevo + migración 749 + importer flag + backup.
+- **Gate 8:** workflow y filtros/orden testeados.
+- **Gate 9:** Tickets + nav + dashboard sin tabla + export.
+- **Gate 10:** APIs y modal ABM con permisos y bloqueo Cerrado.
+- **Gate 11:** cron + fallback login + deploy docs.
+- **Gate 12:** suite verde, QA visual, seguridad y datos 749/3/0.
+- **Gate 13:** deploy productivo (WP-61, cuando el usuario pase FTP).
+
+### 9.6 Reglas de ejecución v2
+
+- **Backup obligatorio** antes de migrar:
+  `docker compose exec -T db mariadb-dump -utkt -ptktpass tkt_mady > storage/backups/tkt_mady_2026-11-28.sql`.
+- No ejecutar WP-61 (PENDIENTE-USUARIO); el deploy productivo queda para el
+  usuario.
+- Mantener máximo 3 intentos por WP y registrar fallas en `docs/fallas.md`.
+- No tocar `inferencia de datos/` ni `tickets_final.csv`.
+- No borrar datos: migración y cierre son reversibles con backup.
+- Después de la migración, los conteos deben ser:
+  `752 tickets · 749 Cerrado · 3 Pendiente · 0 Resuelto`. El próximo ID sigue
+  en `T0753` y el contador en `752`.

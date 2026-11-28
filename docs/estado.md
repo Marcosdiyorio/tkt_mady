@@ -1,8 +1,9 @@
 # Estado de ejecución — tkt Mady
 
-**Última actualización:** 2026-11-24 (oleada 5 completada)
-**Gate actual:** Gate 5 — **DONE**; Gate 6 documentado, smoke productivo pendiente
-**Próximo WP:** WP-61 (requiere FTP/acceso del usuario)
+**Última actualización:** 2026-11-28 (v2 planificada)
+**Gate actual:** Gate 5 — **DONE**; Gate 6 documentado; v2 (WP-70..76) **PENDIENTE**
+**Próximo WP:** WP-70 (schema + migración 749)
+**Deploy productivo:** WP-61, pendiente de FTP/acceso del usuario
 
 ## Leyenda
 
@@ -39,6 +40,14 @@
 | WP-52 | Seguridad | OK | 2 | 0ab2c65 | Sin críticos/altos; F-010/F-012 |
 | WP-53 | QA visual | OK | 2 | db716c6 | 68 mediciones, 0 overflow; F-011/F-013 |
 | WP-60 | Deploy docs | OK | 1 | bcde43e | cPanel/FTP/phpMyAdmin |
+| WP-70 | Schema v2 + migración 749 + importer | PENDIENTE | 0 | — | Backup obligatorio |
+| WP-70b | ABM estados: orden y bloqueo | PENDIENTE | 0 | — | Depende WP-70 |
+| WP-71 | Workflow, comentarios, filtros/orden | PENDIENTE | 0 | — | Depende WP-70 |
+| WP-72 | Tickets + nav + dashboard sin tabla | PENDIENTE | 0 | — | Depende WP-71 |
+| WP-73 | APIs detalle/comentar/resolver/cerrar/reabrir | PENDIENTE | 0 | — | Depende WP-71 |
+| WP-74 | Modal ABM | PENDIENTE | 0 | — | Depende WP-72/73 |
+| WP-75 | Cron + fallback login + deploy | PENDIENTE | 0 | — | Depende WP-71 |
+| WP-76 | Tests, QA, seguridad y regresión v2 | PENDIENTE | 0 | — | Depende WP-70..75 |
 | WP-61 | Smoke productivo | PENDIENTE-USUARIO | 0 | — | Requiere FTP/acceso |
 
 ## Entorno verificado
@@ -88,6 +97,7 @@ Agregar una línea por WP aceptado:
 2026-11-24 · WP-60 · OK · commit bcde43e · deploy cPanel/FTP
 2026-11-24 · Fix smoke · OK · commit 75f4fb9 · patrón de key real
 2026-11-24 · Suite final · OK · 13 suites, 0 fail
+2026-11-28 · Plan v2 · APROBADO · Tickets/ABM/cierre automático · WP-70..76 PENDIENTE
 ```
 
 ## Pendientes del usuario
@@ -95,3 +105,5 @@ Agregar una línea por WP aceptado:
 1. Revocar la API key de Groq que estaba en el mockup y generar una nueva.
 2. Pasar credenciales FTP / acceso cPanel cuando se llegue a WP-61.
 3. Confirmar versión de PHP/MariaDB del hosting (no bloquea el desarrollo).
+4. Para v2: confirmar que cPanel permite configurar el cron diario de cierre
+   automático; si no, el fallback al login queda como red de seguridad.

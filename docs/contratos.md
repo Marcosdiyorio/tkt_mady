@@ -634,7 +634,16 @@ conflicto, 422 datos, 429 límite, 502/504 Groq.
 | WP-52 | `docs/security-review.md` + fixes en archivos propios |
 | WP-53 | `docs/qa-visual.md` + ajustes CSS de páginas |
 | WP-60 | `docs/deploy.md` |
-| Orquestador | `configuracion.php`, `views/config/_tabs.php`, `assets/css/pages/config.css`, `docs/*` |
+| WP-70 | `sql/schema.sql`, `sql/seed.sql`, `sql/migrations/2026_11_28_*`, `sql/import_csv.php`, `tests/migration_test.php` |
+| WP-70b | `inc/config/catalogos.php`, `views/config/catalogos.php`, `assets/css/pages/config-catalogos.css` |
+| WP-71 | `inc/ticket_workflow.php`, `inc/tickets.php`, `inc/ticket_filters.php`, `api/update_ticket.php`, `tests/workflow_test.php` |
+| WP-72 | `tickets.php`, `assets/js/tickets-list.js`, `assets/css/pages/tickets.css`, `inc/layout_header.php`, `dashboard.php`, `inc/dashboard_queries.php`, `export.php` |
+| WP-73 | `api/ticket_detail.php`, `api/ticket_comment.php`, `api/ticket_resolve.php`, `api/ticket_close.php`, `api/ticket_reopen.php`, `api/ticket_cancel.php`, `tests/ticket_actions_test.php` |
+| WP-74 | `assets/js/ticket-modal.js`, `assets/css/pages/ticket-modal.css` |
+| WP-75 | `cron/auto_close_tickets.php`, `api/auth.php`, `.htaccess`, `docs/deploy.md`, `tests/cron_test.php` |
+| WP-76 | `tests/run_all.sh`, `tests/schema_test.php`, `tests/tickets_test.php`, `tests/smoke.sh`, `docs/qa-visual.md`, `docs/security-review.md` |
+| WP-61 | Deploy productivo (usuario/FTP), sin archivos nuevos |
+| Orquestador | `configuracion.php`, `views/config/_tabs.php`, `assets/css/pages/config.css`, `docs/plan.md`, `docs/contratos.md`, `docs/estado.md`, `docs/fallas.md` |
 
 Nadie edita archivos de otro WP. Si hace falta un cambio compartido, se pide al
 orquestador.
@@ -650,3 +659,250 @@ orquestador.
 - Sin dependencias externas ni CDN.
 - Salida escapada; SQL preparado; POST con CSRF; rol verificado.
 - Reporte: estado, archivos, comandos, decisiones, riesgos.
+
+---
+
+## 12. Tickets ABM y cierre automático (v2)
+
+**Vigente desde:** 2026-11-28. **Plan:** `docs/plan.md` § 9.
+
+### 12.1 Alcance
+
+- Pasar los 749 tickets Resuelto actuales a Cerrado.
+- Nueva pestaña **Tickets** con lista priorizada y ABM en modal.
+- Comentarios por ticket.
+- Resolución con comentario obligatorio + checkbox.
+- Cierre automático al tercer día hábil.
+- Dashboard sin tabla y sin export; export en Tickets.
+- Sin borrado físico: estado Cancelado.
+
+### 12.2 Schema
+
+```sql
+ALTER TABLE estados
+  ADD COLUMN orden TINYINT NOT NULL DEFAULT 50 AFTER nombre,
+  ADD COLUMN bloquea_edicion TINYINT(1) NOT NULL DEFAULT 0 AFTER es_final;
+
+ALTER TABLE tickets
+  ADD COLUMN fecha_cierre_programado DATE NULL AFTER fecha_resolucion,
+  ADD COLUMN fecha_cierre DATE NULL AFTER fecha_cierre_programado,
+  ADD KEY idx_tickets_cierre (estado_id, fecha_cierre_programado);
+
+CREATE TABLE ticket_comentarios (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ticket_id VARCHAR(10) NOT NULL,
+  usuario_id INT NULL,
+  tipo ENUM('comentario','resolucion','cierre_automatico','reapertura')
+    NOT NULL DEFAULT 'comentario',
+  comentario TEXT NOT NULL,
+  creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_comentarios_ticket (ticket_id, creado_en),
+  FOREIGN KEY (ticket_id) REFERENCES tickets(id) ON DELETE CASCADE,
+  FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+```
+
+`sql/schema.sql` debe incluir estas columnas/tabla para instalaciones nuevas.
+`sql/seed.sql` debe actualizar:
+
+| Estado | orden | es_final | bloquea_edicion |
+|---|---:|---:|---:|
+| Pendiente | 10 | 0 | 0 |
+| Planificado | 20 | 0 | 0 |
+| En curso | 30 | 0 | 0 |
+| En espera | 40 | 0 | 0 |
+| Resuelto | 50 | 1 | 0 |
+| Cerrado | 60 | 1 | 1 |
+| Cancelado | 70 | 1 | 1 |
+
+La migración de una base existente va en
+`sql/migrations/2026_11_28_tickets_abm.sql` (ALTER + CREATE + UPDATE estados).
+La migración de datos va en
+`sql/migrations/2026_11_28_resueltos_a_cerrados.php` (CLI, `--dry-run`).
+
+### 12.3 Permisos
+
+| Acción | Admin | Viewer |
+|---|---|---|
+| Ver lista y modal | Sí | Sí |
+| Editar campos | Sí | No |
+| Cambiar estado entre abiertos | Sí | No |
+| Comentar | Sí | Sí |
+| Resolver (comentario + checkbox) | Sí | Sí |
+| Cerrar manual | Sí | No |
+| Cancelar | Sí | No |
+| Reabrir Cerrado (comentario obligatorio) | Sí | No |
+
+- Cerrado/Cancelado: `bloquea_edicion=1`; no se edita ni se comenta.
+- Admin reabre Cerrado con comentario obligatorio; vuelve a **En curso**.
+- Cancelado no se reabre en v1; es final.
+
+### 12.4 Lista, filtros y orden
+
+- Página `tickets.php`; nav: Dashboard, **Tickets**, Carga rápida, Carga
+  completa, Configuración.
+- Orden:
+
+```sql
+CASE e.nombre
+  WHEN 'Resuelto' THEN 1
+  WHEN 'Cerrado' THEN 2
+  WHEN 'Cancelado' THEN 3
+  ELSE 0
+END ASC,
+t.fecha DESC, t.hora DESC, t.id DESC
+```
+
+- Filtros: `q` (ID/título/detalle/cliente, máx 100), `year`, `desde`, `hasta`,
+  `cliente_id`, `categoria_id`, `prioridad_id`, `estado_id`.
+- Tabs: `abiertos` (estados no finales), `resueltos`, `cerrados`, `todos`.
+  Default: `todos`. Mantener `pendientes` como alias de `abiertos`.
+- Paginación: 25.
+- Columnas: ID, fecha/hora, cliente, categoría, prioridad, estado, título,
+  fecha resolución, cierre programado, fecha cierre.
+- Export XLSX/CSV desde Tickets con los filtros actuales. El Dashboard ya no
+  muestra tabla ni botón de export.
+- Dashboard: KPI **Finalizados** = Resuelto + Cerrado; detalle “X cerrados ·
+  Y resueltos”. El banner de pendientes enlaza a `tickets.php?tab=abiertos`.
+
+### 12.5 APIs
+
+Todas requieren login y CSRF. Respuesta de error uniforme del § 4.
+
+**`GET /api/ticket_detail.php?id=T0001`**
+
+```json
+{
+  "ok": true,
+  "ticket": { "...": "campos de ticket_fetch()" },
+  "comentarios": [
+    {"id":1,"usuario":"admin","tipo":"comentario","comentario":"...","creado_en":"..."}
+  ],
+  "permisos": {"editar":true,"comentar":true,"resolver":true,"cerrar":true,"reabrir":false}
+}
+```
+
+**`POST /api/ticket_comment.php`**
+
+- Body: `{"ticket_id":"T0001","comentario":"..."}`
+- Comentario 1–2000; ticket no Cerrado/Cancelado.
+- Admin y viewer. Inserta tipo `comentario`.
+- Respuesta: `{ok:true, comentario:{...}}`.
+
+**`POST /api/ticket_resolve.php`**
+
+- Body: `{"ticket_id":"T0001","comentario":"...","resolver":true}`
+- Admin y viewer.
+- Requiere `resolver === true` y comentario 3–2000.
+- Estado actual abierto; si ya Resuelto → 409; Cerrado/Cancelado → 403.
+- Transacción:
+  - estado → Resuelto,
+  - `fecha_resolucion = hoy`,
+  - `fecha_cierre_programado = tercer día hábil`,
+  - `fecha_cierre = NULL`,
+  - comentario tipo `resolucion`,
+  - historial de estado/fechas.
+- Respuesta: `{ok:true,ticket:{...},comentario:{...}}`.
+
+**`POST /api/ticket_close.php`** (admin)
+
+- Body: `{"ticket_id":"T0001"}`
+- Solo desde Resuelto. Sin comentario.
+- estado → Cerrado, `fecha_cierre = hoy`, limpia
+  `fecha_cierre_programado`, historial.
+- Respuesta: `{ok:true,ticket:{...}}`.
+
+**`POST /api/ticket_reopen.php`** (admin)
+
+- Body: `{"ticket_id":"T0001","comentario":"..."}`
+- Solo desde Cerrado. Comentario 3–2000 obligatorio.
+- estado → En curso, limpia `fecha_resolucion`, `fecha_cierre` y
+  `fecha_cierre_programado`; comentario tipo `reapertura`; historial.
+- Respuesta: `{ok:true,ticket:{...}}`.
+
+**`POST /api/ticket_cancel.php`** (admin)
+
+- Body: `{"ticket_id":"T0001","comentario":"opcional"}`
+- Solo desde estado abierto. Estado → Cancelado; comentario opcional;
+  historial. Sin borrado físico.
+- Respuesta: `{ok:true,ticket:{...}}`.
+
+**`POST /api/update_ticket.php`** (admin, existente, ajustado)
+
+- Rechaza si el estado actual tiene `bloquea_edicion=1`.
+- No permite pasar a Resuelto/Cerrado/Cancelado; esas acciones usan sus
+  endpoints.
+- Si el ticket está Resuelto, permite editar campos pero no cambiar el estado.
+- Si el ticket está abierto, permite estados abiertos.
+- No permite editar `fecha_cierre`, `fecha_cierre_programado`, `creado_por`,
+  `cargado_por_ia`, `ia_confianza`, `ia_razon`.
+
+### 12.6 Modal
+
+- Se abre al hacer clic en una fila de `tickets.php`.
+- Cabecera: ID, estado, cliente, fecha de carga, cierre programado/real.
+- Formulario: fecha, hora, cliente, categoría, subtipo, proveedor, canal,
+  prioridad, estado, título, detalle. Solo admin y ticket editable.
+- Timeline de comentarios (usuario, fecha, tipo, texto).
+- Caja de comentario nuevo (admin/viewer, ticket no cerrado).
+- Acción Resolver: textarea + checkbox “Resolver” + botón.
+- Admin en Resuelto: “Cerrar ahora” (sin comentario).
+- Admin en Cerrado: “Reabrir” (comentario obligatorio).
+- Admin en ticket abierto: “Cancelar ticket” (comentario opcional).
+- Cerrado/Cancelado: lectura total; sin formulario editable ni comentarios
+  nuevos.
+- Responsive: modal full-screen en mobile; foco, Escape, scroll lock.
+
+### 12.7 Cierre automático
+
+- Helper `inc/ticket_workflow.php`:
+  - `ticket_business_days_add(DateTimeImmutable $desde, int $dias): string`
+    (salta sábados/domingos; sin feriados en v1).
+  - `ticket_close_schedule(string $fechaResolucion): string`.
+  - `ticket_auto_close_due(bool $dryRun = false): array`.
+  - `ticket_auto_close_if_needed(): int` (lock diario para login).
+- Cálculo: día 1 = siguiente día hábil después de la resolución; día 3 =
+  fecha de cierre. Se cierra a las 00:00 de ese día.
+- Ejemplos: resuelto lunes → jueves 00:00; resuelto viernes → miércoles 00:00;
+  resuelto sábado/domingo → miércoles 00:00.
+- Cron `cron/auto_close_tickets.php`:
+  - Solo CLI; `--dry-run`.
+  - Busca Resuelto con `fecha_cierre_programado <= CURDATE()`.
+  - Pasa a Cerrado, `fecha_cierre = fecha_cierre_programado`, comentario
+    `cierre_automatico` (usuario NULL), historial.
+  - Idempotente; lock; log en `storage/logs/auto_close.log`.
+- cPanel: cron diario `5 0 * * *` con PHP CLI.
+- Fallback: después de un login exitoso, `api/auth.php` llama
+  `ticket_auto_close_if_needed()` con lock diario; nunca rompe el login si
+  falla.
+- `.htaccess` bloquea `cron/`.
+
+### 12.8 Migración e importación
+
+- Los 749 Resuelto actuales pasan a Cerrado.
+- `fecha_cierre` = tercer día hábil después de `fecha_resolucion`.
+- `fecha_cierre_programado = NULL`.
+- Historial por ticket; sin comentarios masivos.
+- Segunda corrida: 0 cambios.
+- `sql/import_csv.php --resueltos-a-cerrados`:
+  - Mapea `Resuelto` del CSV a Cerrado.
+  - Calcula `fecha_cierre` con la misma regla.
+  - Deja `fecha_cierre_programado = NULL`.
+- Deploy: regenerar `tickets_import.sql` con el flag; importar schema, seed y
+  SQL; configurar cron; correr smoke.
+
+### 12.9 Tests y Done v2
+
+- Migración: 749/3/0; fechas de cierre correctas; idempotencia; historial.
+- Workflow: resolver exige comentario+checkbox; Cerrado read-only; reabrir con
+  comentario; cierre manual sin comentario; cancelar sin borrado; auto-close
+  idempotente; fallback login.
+- Permisos: viewer comenta/resuelve; no edita/cierra/reabre/cancela.
+- Lista: orden abiertos→Resuelto→Cerrado→Cancelado; filtros; tabs; paginación;
+  export.
+- Dashboard: sin tabla/export; KPI Finalizados.
+- UI: modal responsive; dark/light; comentarios; resolver; reabrir; cerrar.
+- Seguridad: CSRF/roles/closed guards; comentarios escapados; SQL preparado.
+- Suite `tests/run_all.sh` verde; `docs/qa-visual.md` y
+  `docs/security-review.md` actualizados.
+- **No** ejecutar WP-61 (deploy productivo) sin FTP/acceso del usuario.

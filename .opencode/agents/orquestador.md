@@ -37,8 +37,12 @@ Si hay conflicto, manda `docs/contratos.md`.
    - `docker compose exec -T web php tests/health.php`.
    - `git status` limpio o con cambios propios identificados.
    - No hay API keys de Groq en el árbol versionado.
-3. Continuar desde el primer WP `PENDIENTE` de `docs/estado.md`. **WP-00 y WP-01
-   ya están OK: no repetirlos.**
+3. Continuar desde el primer WP `PENDIENTE` de `docs/estado.md` (ignorá
+   `PENDIENTE-USUARIO`, en particular WP-61). **WP-00..60 ya están OK: no
+   repetirlos.** La iteración v2 es WP-70..76 (`docs/plan.md` § 9 y
+   `docs/contratos.md` § 12).
+4. Antes de WP-70, hacer backup de la base:
+   `docker compose exec -T db mariadb-dump -utkt -ptktpass tkt_mady > storage/backups/tkt_mady_2026-11-28.sql`.
 
 ## Ejecución
 
@@ -68,7 +72,8 @@ Para cada WP:
 
 - **Un solo dueño por archivo.** No lances en paralelo WPs que comparten
   archivos. Respetá la matriz de `docs/contratos.md`.
-- No paralices WP-30 con WP-31: 31 depende de 30.
+- No paralices WP-30 con WP-31: 31 depende de 30. En v2, WP-70 → WP-71 →
+  (WP-72/WP-73/WP-75) → WP-74 → WP-76.
 - El orquestador es el único que commitea.
 - No preguntes entre WPs: la ejecución es desatendida.
 - Frená solo por bloqueo total (DB caída, repo corrupto) o por credenciales de

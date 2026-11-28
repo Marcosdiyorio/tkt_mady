@@ -5,13 +5,18 @@ agent: orquestador
 
 Ejecutá el plan de **tkt Mady** de punta a punta, sin preguntar entre work
 packages. Si `$ARGUMENTS` no está vacío, limitate a ese WP u oleada; si está
-vacío, corré todo lo que esté `PENDIENTE` en `docs/estado.md`.
+vacío, corré todo lo que esté `PENDIENTE` en `docs/estado.md` (ignorá los
+`PENDIENTE-USUARIO`, en particular WP-61).
 
 ## Reglas de la corrida
 
 - Leé `AGENTS.md`, `docs/plan.md`, `docs/contratos.md`, `docs/estado.md`,
   `docs/fallas.md` y `docs/prompts/wp.md`.
+- **v2:** leé `docs/plan.md` § 9 y `docs/contratos.md` § 12 (Tickets/ABM/cierre
+  automático, WP-70..76).
 - Verificá Gate 0 antes de empezar. **No repitas WP-00 ni WP-01.**
+- Antes de WP-70, hacé backup de la base:
+  `docker compose exec -T db mariadb-dump -utkt -ptktpass tkt_mady > storage/backups/tkt_mady_2026-11-28.sql`.
 - Delegá cada WP al subagente `implementador` con el paquete de tarea.
 - **Máximo 3 intentos por WP.** Intento 1 y 2 con `implementador`; intento 3 con
   `general` + `opencode-go/beam-free#high`. Después del 3.º fallo: `BLOQUEADO`,
@@ -21,8 +26,8 @@ vacío, corré todo lo que esté `PENDIENTE` en `docs/estado.md`.
 - Revisá diff, corré `php -l` y los tests del WP. Si pasan, commit
   `wp-XX: <resumen>` y actualizá `docs/estado.md`.
 - Un solo dueño por archivo. No paralelices WPs que comparten archivos.
-- No despliegues a producción. WP-60 deja el instructivo; WP-61 queda pendiente
-  hasta que el usuario pase FTP/acceso.
+- No despliegues a producción. WP-75 actualiza el instructivo; WP-61 queda
+  pendiente hasta que el usuario pase FTP/acceso.
 - Si falta la API key de Groq, usá `GROQ_FAKE=1` y dejá la nota; no bloquees.
 - No toques `inferencia de datos/` ni `tickets_final.csv` salvo WP-50.
 - No borres entradas de `docs/fallas.md`.
