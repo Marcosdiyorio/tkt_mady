@@ -61,7 +61,7 @@
 | WP-83 | Tickets v3: sin Acción, cliente, badge, restyle | OK | 1 | 6f7d4cb | 10 columnas; capturas |
 | WP-84 | Restyle login/cargas/config/modales | OK | 1 | 78ea29d + 0ccdd46 | F-029/F-030 |
 | WP-85 | QA visual/UX v3 y accesibilidad | OK | 2 | 9153d7e | 120+48 mediciones; F-032/F-033 |
-| WP-86 | Deploy v3: fuentes/assets/colores/docs | OK | 1 | — | Bundle 336K; docs v3 |
+| WP-86 | Deploy v3: fuentes/assets/colores/docs | OK | 1 | 9f44f74 | Bundle 336K; docs v3 |
 | WP-61 | Smoke productivo | PENDIENTE-USUARIO | 0 | — | Requiere FTP/acceso |
 
 ## Entorno verificado
