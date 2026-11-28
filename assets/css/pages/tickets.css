@@ -100,6 +100,23 @@
 .tickets-page .tickets-pager .btn.disabled { opacity: .45; pointer-events: none; }
 
 /* --------------------------------------------------------------------------
+   Tablet "ancha" (961–1180px): las 11 columnas no caben sin comprimir.
+   Se afloja el nowrap de las cabeceras de fecha y se reduce el padding para
+   que .table-wrap no scrollorice internamente (scrollWidth <= clientWidth).
+   Por debajo de 960px se usan tarjetas; por encima de 1180px hay espacio
+   suficiente y se conserva la tabla completa.
+   -------------------------------------------------------------------------- */
+@media (min-width: 961px) and (max-width: 1180px) {
+  .tickets-page .tickets-table th {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .tickets-page .tickets-table th,
+  .tickets-page .tickets-table td { padding: 8px 5px; }
+  .tickets-page .tickets-table .tickets-title { min-width: 140px; }
+}
+
+/* --------------------------------------------------------------------------
    Tablet y móvil: filas como tarjetas con data-label (sin scroll horizontal).
    Se aplica desde 960px para que las 10 columnas nunca obliguen a desplazarse.
    -------------------------------------------------------------------------- */
