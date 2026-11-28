@@ -28,7 +28,7 @@ entrega el usuario, **sin credenciales ni secretos**.
 | URL actual | **`https://diyorio.com.ar/tkt/`** |
 | Docroot | **`/home/<account>/public_html/tkt`** (confirmado por el `error_log` del hosting y por la raíz FTP) |
 | URL prevista alternativa | `https://tkt.diyorio.com.ar` — **no resuelve** todavía; si se crea el subdominio, apuntarlo al mismo docroot |
-| Estado del código | v3 subida por FTP el 2026-11-28 (89 archivos); `assets/fonts`, `mark.svg`, `api/`, `cron/`, `sql/`, `storage/` presentes |
+| Estado del código | v3 subida por FTP el 2026-11-28 (90 archivos); `assets/fonts`, `mark.svg`, `api/`, `cron/`, `sql/`, `storage/` presentes |
 
 La app requiere PHP 8.1+; producción tiene 8.4.x. `pdo_mysql`, `zip`, `json` y
 `session` deben confirmarse en cPanel → Select PHP Version; `mysqli` no alcanza
@@ -85,7 +85,7 @@ El acceso por SSH ya está configurado en la máquina local
 - **Fecha:** 2026-11-28.
 - **Origen:** `/tmp/opencode/tkt-mady-v3-app.zip` (bundle v3 de WP-86).
 - **Destino:** raíz FTP = `/home/<account>/public_html/tkt`.
-- **Archivos:** 89 (incluye `assets/fonts/*.woff2`, `assets/img/mark.svg`,
+- **Archivos:** 90 (incluye `assets/fonts/*.woff2`, `assets/img/mark.svg`,
   `api/`, `cron/`, `inc/`, `sql/`, `storage/`, `views/`, `.htaccess`).
 - **Verificación:** comparación byte a byte de `.htaccess`, `dashboard.php`,
   `index.php`, `assets/css/style.css`, `inc/layout_header.php` y `tickets.php`

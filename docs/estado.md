@@ -146,7 +146,7 @@ Agregar una línea por WP aceptado:
 2026-11-28 · WP-85 · OK · commit 9153d7e · QA v3; F-032/F-033
 2026-11-28 · WP-86 · OK · docs deploy/README · bundle tkt-mady-v3-app.zip
 2026-11-28 · v3 local · COMPLETA · dashboard/tickets/header/páginas; WP-61 pendiente usuario
-2026-11-28 · Deploy v3 · PARCIAL · GitHub `main` `edb3cdc` · FTP 89 archivos en `public_html/tkt` · falta `config.local.php`/DB
+2026-11-28 · Deploy v3 · PARCIAL · GitHub `main` `edb3cdc` · FTP 90 archivos en `public_html/tkt` · falta `config.local.php`/DB
 2026-11-28 · Plan v4 · LISTO · dashboard/carga rápida/apariencia/bugs · WP-90..95 PENDIENTE
 ```
 
