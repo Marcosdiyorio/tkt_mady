@@ -5,28 +5,35 @@ Gestor de tickets de soporte en PHP 8 + MariaDB/MySQL, sin frameworks. Reemplaza
 - **Producto:** tkt Mady
 - **Producción prevista:** https://tkt.diyorio.com.ar
 - **Roles:** `admin` (admin) y `viewer` (viewer)
-- **Pantallas:** Dashboard, Carga rápida (IA), Carga completa (admin), Configuración (admin)
+- **Pantallas:** Dashboard, Tickets (ABM), Carga rápida (IA), Carga completa (admin), Configuración (admin)
 - **IA:** Groq, configurada exclusivamente desde Configuración y guardada en la base
 - **Export:** Excel `.xlsx` (con fallback CSV UTF-8 BOM)
-- **Datos:** 752 tickets históricos importados; 3 pendientes (`T0750–T0752`)
+- **Datos:** 752 tickets históricos + altas locales. Local: 755 tickets, 749 Cerrado, 6 Pendiente. Histórico de deploy: 752 tickets, 749 Cerrado, 3 Pendiente.
+- **Cierre automático:** Resuelto → Cerrado a las 00:00 del tercer día hábil (lun-vie).
 
 ## Estado
 
-- **WP-00 a WP-60 completados** en local.
+- **WP-00 a WP-76 completados** en local (incluye Tickets/ABM y cierre automático v2).
 - **WP-61 (smoke productivo) pendiente** de FTP/acceso a cPanel.
-- Suite integral: **13 suites, 0 fallas** (`13 suites, 0 fail`).
+- Suite integral: **23 suites, 0 fallas** (`23 suites, 0 fail`).
 - QA visual: 68 mediciones, sin overflow horizontal.
 - Seguridad: sin hallazgos críticos/altos abiertos (`docs/security-review.md`).
 
 ## Funcionalidad
 
 - Login con sesiones PHP, roles admin/viewer, CSRF, throttle 5/15 min.
-- Dashboard con filtros, pendientes primero, KPIs, gráficos CSS, tabla paginada y export.
+- Dashboard con filtros, KPIs, gráficos CSS y CTA a Tickets. Sin tabla de tickets.
+- **Tickets:** lista priorizada (abiertos → Resuelto → Cerrado → Cancelado),
+  filtros/búsqueda, export y modal ABM.
+- **Modal ABM:** edición admin, comentarios, resolver con comentario obligatorio,
+  cierre manual, reapertura con comentario y cancelación lógica.
+- **Cierre automático:** cron diario + fallback al login, tercer día hábil.
 - Carga rápida: cliente, texto libre, Groq server-side, revisión editable y guardado.
-- Carga completa admin: alta/edición de tickets con historial.
-- Configuración: IA (key/modelo/prompt/temperatura + consulta de modelos), catálogos ABM,
-  usuarios y panel Sistema.
-- Importador de `tickets_final.csv` con `--dry-run`, import real y `--emit-sql`.
+- Carga completa admin: alta de tickets en estados abiertos.
+- Configuración: IA (key/modelo/prompt/temperatura + consulta de modelos), catálogos ABM
+  (estados con orden/bloqueo), usuarios y panel Sistema.
+- Importador de `tickets_final.csv` con `--dry-run`, import real y `--emit-sql`
+  (`--resueltos-a-cerrados` para el histórico).
 - Export XLSX real y CSV con BOM, `;`, anti-inyección.
 
 ## Inicio rápido (Docker aislado)
@@ -59,7 +66,8 @@ docker compose exec -T web bash tests/run_all.sh
 ```
 
 Incluye lint de toda la app, schema, core, layout, login, client picker, tickets,
-Groq fake, XLSX, import, export, health y smoke HTTP.
+filtros, workflow, acciones del modal, cron, Groq fake, XLSX, import, export,
+migración, health y smoke HTTP.
 
 ## IA / Groq
 
@@ -77,12 +85,13 @@ una nueva.
 Ver `docs/deploy.md` (cPanel + FTP + phpMyAdmin, sin asumir SSH).
 
 Resumen:
-1. Generar `storage/tickets_import.sql` con `sql/import_csv.php --emit-sql`.
+1. Generar `storage/tickets_import.sql` con `--emit-sql --resueltos-a-cerrados`.
 2. Subir la app (sin `inferencia de datos/`, CSV, docs, tests, docker, `.env`).
 3. Crear `inc/config.local.php` con producción (`debug=false`).
 4. Importar `schema.sql` → `seed.sql` → `tickets_import.sql`.
 5. Cambiar contraseñas, cargar key de Groq, activar HTTPS y backup.
-6. Ejecutar el smoke de `docs/deploy.md`.
+6. Programar el cron de cierre automático (00:05) y probar el fallback al login.
+7. Ejecutar el smoke de `docs/deploy.md` (incluye Tickets, modal y cron).
 
 ## Estructura
 

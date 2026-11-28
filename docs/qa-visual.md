@@ -150,3 +150,127 @@ y este documento Markdown; `run_all.sh` ya incluye `php -l` de toda la app
 acciones y badges se muestran completos. Los 3 fixes del intento 1 son válidos
 y se conservaron. Único pendiente no bloqueante: el scroll horizontal
 intencional de `.tabs` en móvil, que requiere cambio global para eliminarse.
+
+---
+
+## 8. v2 — Tickets/ABM (WP-76, reintento 2)
+
+**Fecha:** 2026-11-28. **Alcance:** revisión visual de la oleada 7 (pestaña
+Tickets, modal ABM, dashboard sin tabla y ABM de estados). **Solo
+documentación**: en este intento no se editó CSS, PHP, JS ni tests. El único
+cambio de CSS de v2 (`assets/css/pages/tickets.css`) ya estaba aplicado y
+commiteado por el orquestador antes de esta revisión y se verifica acá.
+
+### 8.1 Metodología
+
+- Igual que en v1: HTML autenticado obtenido por HTTP con cookie de
+  `admin` y de `viewer`, guardado en `/tmp/opencode/qa76/` con
+  `<base href="http://127.0.0.1:8090/">` inyectado, y medido con Chromium
+  headless 153 (`--dump-dom`).
+- Para 360/390 se usó el wrapper con `<iframe>` del ancho exacto (Chromium
+  impone un mínimo de 500 px de ventana; `window.innerWidth` verificado en cada
+  medición).
+- Tema claro/oscuro aplicado tras `load` mediante `data-theme`; el ancho medido
+  no difiere entre temas.
+- Criterio: `document.documentElement.scrollWidth <= clientWidth` y lo mismo en
+  `body` y en `.table-wrap` / `.config-table-wrap`. Se registraron además los
+  elementos que exceden el viewport (`offenders`).
+- El modal se ejerció con un harness de fetch stub
+  (`/tmp/opencode/qa76/modal_harness.py`), inyectando el HTML devuelto por
+  `api/ticket_detail.php` para cada combinación de rol, estado, ancho y tema.
+  No se crearon ni modificaron tickets durante la medición.
+- Datos crudos: `/tmp/opencode/qa76/metrics_v2.json` (30 mediciones de página) y
+  `/tmp/opencode/qa76/modal_metrics.json` (20 del modal). No se commitean.
+
+### 8.2 Matriz resumida
+
+`OK` = sin overflow de documento ni de contenedor de tabla. Las 3 pantallas
+afectadas por v2 × 5 anchos × 2 temas dan **30 mediciones, 0 con overflow**.
+Login y UI kit se revisaron además como regresión (sin cambios de layout en
+v2; ver §2).
+
+| Página | 360 | 390 | 768 | 1024 | 1440 |
+|---|---|---|---|---|---|
+| Tickets (`tickets.php`) | OK L/D | OK L/D | OK L/D | OK L/D | OK L/D |
+| Dashboard (sin tabla ni export; KPI Finalizados) | OK L/D | OK L/D | OK L/D | OK L/D | OK L/D |
+| Configuración → Catálogos → Estados | OK L/D | OK L/D | OK L/D | OK L/D | OK L/D |
+
+Detalle de los contenedores de tabla (`scrollWidth` = `clientWidth` en todos
+los casos): en Tickets, 312 px a 360, 342 px a 390, 690 px a 768, 982 px a
+1024 y 1238 px a 1440; en Estados, 308 / 338 / 690 / 946 / 1202 px en los
+mismos anchos. El dashboard ya no contiene `.table-wrap`. `tableMinWidth` es
+`0px` en las 30 mediciones.
+
+Los `offenders` registrados a 360/390 son los `<a>` de la barra `.tabs`
+(`left` 256–469): es el desplazamiento horizontal intencional ya documentado
+en §5. El documento y el `body` miden exactamente el ancho del viewport
+(360/390), por lo que **no hay overflow de página**. A 768/1024/1440 no hay
+`offenders`.
+
+### 8.3 Modal ABM
+
+20 mediciones = 5 escenarios × 2 anchos (390/1440) × 2 temas: administrador
+con ticket abierto, resuelto y cerrado; viewer con ticket abierto y cerrado.
+Documento y panel: `scrollWidth == clientWidth` en las 20 (panel 390/390 en
+móvil, 938/938 en escritorio, con `overflow-x: hidden`). Los `offenders`
+puntuales a 1440 son elementos de tamaño cero (`<option>` y contenedores
+`.tm-field-error` vacíos), no desbordes reales.
+
+Acciones visibles por rol y estado (flags medidos):
+
+| Escenario | Formulario | Guardar | Caja de comentario | Resolver | Cerrar ahora | Reabrir | Cancelar |
+|---|---|---|---|---|---|---|---|
+| Admin / abierto | sí | sí | sí | sí | no | no | sí |
+| Admin / resuelto | sí (campos) | sí | sí | no | sí | no | no |
+| Admin / cerrado | sí | no | no | no | no | sí | no |
+| Viewer / abierto | sí (solo lectura) | no | sí | sí | no | no | no |
+| Viewer / cerrado | sí (solo lectura) | no | no | no | no | no | no |
+
+En Cerrado el modal queda en lectura total: sin guardar, sin caja de comentario
+y sin acciones de estado, salvo “Reabrir” para el administrador. El timeline de
+comentarios está presente en los 5 escenarios. El payload `<script>` inyectado
+en un comentario se renderiza como texto (`xssLiteral: true` y
+`scriptInjected: false` en las 20 mediciones): el modal usa `textContent`, sin
+`innerHTML` con datos del servidor.
+
+Supuesto conservador: no se midió la combinación viewer/resuelto por separado.
+Los permisos de viewer para resolver ya quedan cubiertos por viewer/abierto y
+el estado Resuelto por admin/resuelto; no se infiere un resultado adicional.
+
+### 8.4 Fix CSS aplicado (v2)
+
+| Archivo | Media query | Cambio | Evidencia |
+|---|---|---|---|
+| `assets/css/pages/tickets.css` | `(min-width:961px) and (max-width:1180px)` | `white-space: normal` y `overflow-wrap: anywhere` en `th`; padding `8px 5px`; `.tickets-title{min-width:140px}` | A 1024 el `.table-wrap` quedó 982/982 (`scrollWidth == clientWidth`); tabla 946/946 |
+
+Motivo: las 11 columnas de la tabla de Tickets no cabían sin comprimir en la
+franja de tablet ancha. Por debajo de 960 px se usan tarjetas con `data-label`
+y por encima de 1180 px hay espacio para la tabla completa. El fix ya estaba
+aplicado y commiteado antes de este intento; **no se editó CSS en este WP**.
+
+### 8.5 Capturas
+
+En `/tmp/opencode/qa76/shots/` (no se commitean), 20 capturas del modal:
+
+```text
+modal_admin_abierto_390_light.png      modal_admin_abierto_390_dark.png
+modal_admin_abierto_1440_light.png     modal_admin_abierto_1440_dark.png
+modal_admin_resuelto_390_light.png     modal_admin_resuelto_390_dark.png
+modal_admin_resuelto_1440_light.png    modal_admin_resuelto_1440_dark.png
+modal_admin_cerrado_390_light.png      modal_admin_cerrado_390_dark.png
+modal_admin_cerrado_1440_light.png     modal_admin_cerrado_1440_dark.png
+modal_viewer_abierto_390_light.png     modal_viewer_abierto_390_dark.png
+modal_viewer_abierto_1440_light.png    modal_viewer_abierto_1440_dark.png
+modal_viewer_cerrado_390_light.png     modal_viewer_cerrado_390_dark.png
+modal_viewer_cerrado_1440_light.png    modal_viewer_cerrado_1440_dark.png
+```
+
+### 8.6 Conclusión v2
+
+**Sin overflow horizontal de página** en las 30 mediciones de v2 ni en las 20
+del modal ABM. La tabla de Tickets, la de estados y el modal se muestran
+completos en 360/390/768/1024/1440, en claro y oscuro. Las acciones visibles
+respetan roles y el bloqueo de Cerrado, y el contenido inyectado se escapa como
+texto. Único comportamiento intencional pendiente (heredado de v1): el scroll
+horizontal de `.tabs` en móvil, que requeriría un cambio global fuera de
+alcance de este WP.

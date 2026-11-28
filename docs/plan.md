@@ -375,7 +375,7 @@ queda pendiente de FTP/acceso a cPanel. Ver `docs/estado.md`, `docs/fallas.md`,
 
 ## 9. Oleada 7 — Tickets, ABM y cierre automático (v2)
 
-**Fecha:** 2026-11-28. **Estado:** planificada, no ejecutada.
+**Fecha:** 2026-11-28. **Estado:** completada en local; WP-61 (deploy) pendiente.
 **Contrato detallado:** `docs/contratos.md` § 12.
 
 ### 9.1 Decisiones cerradas

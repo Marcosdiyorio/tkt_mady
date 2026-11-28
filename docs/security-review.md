@@ -173,3 +173,116 @@ X-Robots-Tag: noindex, nofollow
 
 No se modificaron archivos de aplicación. Este documento no contiene API keys,
 tokens, contraseñas ni datos de clientes.
+
+---
+
+## 7. v2 — endpoints y cierre automático (WP-76, reintento 2)
+
+**Fecha:** 2026-11-28. **Alcance:** superficie nueva de la oleada 7 — endpoints
+de detalle y acciones de tickets, permisos viewer/admin, bloqueo de Cerrado,
+CSRF, SQLi/XSS y cron de cierre automático. **Solo documentación**: no se editó
+código, `.htaccess`, tests ni datos de la app (salvo la restauración del
+incidente §7.4, realizada por el harness antes de esta revisión).
+
+### 7.1 Alcance v2
+
+- Endpoints revisados: `GET api/ticket_detail.php` y los cinco POST
+  `api/ticket_comment.php`, `api/ticket_resolve.php`, `api/ticket_close.php`,
+  `api/ticket_reopen.php` y `api/ticket_cancel.php`; además
+  `api/update_ticket.php` (admin).
+- Guardas de sesión y rol, CSRF en todos los POST, bloqueo de Cerrado y
+  Cancelado, validaciones de resolver/reabrir, y exposición del cron por HTTP.
+- SQLi en el filtro `q`, XSS en comentarios y títulos, secretos, y exposición de
+  la key o el prompt de Groq en el detalle y en el modal.
+- Verificación con `curl` sobre `http://127.0.0.1:8090` con sesiones de
+  administrador y viewer. La key de Groq vive solo en la base y en
+  Configuración; no se manipuló ni se registró su valor.
+
+### 7.2 Hallazgos v2
+
+Todos los hallazgos de esta superficie son de tipo **INFO** y quedan
+**ACEPTADOS** porque describen controles que funcionan como dispone
+`docs/contratos.md` §12.3 y §12.9.
+
+| ID | Sev. | Control verificado | Evidencia | Estado |
+|---|---|---|---|---|
+| V-01 | INFO | Guard de sesión y método HTTP | Sin sesión: **401** en `ticket_detail.php` y en los 5 POST; GET sobre endpoints POST-only → **405**. | ACEPTADO |
+| V-02 | INFO | CSRF en los 5 POST | Token ausente o inválido → **422** en los cinco endpoints. | ACEPTADO |
+| V-03 | INFO | Roles y permisos | Viewer → **403** en close/reopen/cancel y en `update_ticket.php` (admin); viewer sí puede comentar y resolver, según el contrato. | ACEPTADO |
+| V-04 | INFO | Estado Cerrado (bloqueo) | Cerrado → **403** al comentar, editar y resolver; queda read-only. | ACEPTADO |
+| V-05 | INFO | Validaciones de workflow | Resolver sin checkbox o sin comentario → **422**; reabrir sin comentario → **422**. | ACEPTADO |
+| V-06 | INFO | Cron de cierre automático | `/cron/` y `/cron/auto_close_tickets.php` → **403** por web; el script es solo CLI con `--dry-run`. | ACEPTADO |
+| V-07 | INFO | Archivos internos | `.htaccess` devuelve **403** en `docs/`, `tests/`, `inc/`, `sql/`, `storage/`, CSV, `cron/` y `.env`. | ACEPTADO |
+| V-08 | INFO | Inyección SQL en `q` | Payloads `' OR 1=1 --` y `UNION SELECT` → **200** sin errores SQL ni bypass; la tabla sigue en 755 tickets. | ACEPTADO |
+| V-09 | INFO | XSS en comentarios y títulos | Contenido escapado; el modal usa `textContent` y no `innerHTML` con datos del servidor (ver `docs/qa-visual.md` §8.3). | ACEPTADO |
+| V-10 | INFO | Secretos y key de Groq | Sin secretos nuevos; la key solo está en la DB; `ticket_detail` no devuelve key ni prompt y el modal no los expone. | ACEPTADO |
+
+**Resultado v2: 0 CRÍTICOS, 0 ALTOS, 0 hallazgos abiertos.** Los riesgos
+ACEPTADOS de la revisión v1 (§5) se mantienen sin cambios: key en texto plano en
+la DB (requisito del brief), contraseñas default del seed a cambiar en el
+deploy, `storage/` con 0777 en local (775 en producción) y la key histórica a
+revocar por el usuario. Ninguno es nuevo ni bloquea la aceptación de WP-76.
+
+### 7.3 Checklist de endpoints, roles, CSRF, Cerrado y cron
+
+| # | Control | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | `ticket_detail.php` sin sesión | OK | 401; con sesión devuelve ticket, comentarios, catálogos y `permisos`, sin key ni prompt. |
+| 2 | Métodos HTTP de las 5 acciones | OK | POST requerido; GET → 405. |
+| 3 | CSRF en las 5 acciones | OK | Token ausente/inválido → 422; las peticiones legítimas con token válido funcionan. |
+| 4 | Viewer: permisos permitidos | OK | Puede comentar y resolver (con comentario + checkbox), según §12.3. |
+| 5 | Viewer: permisos denegados | OK | 403 en close, reopen, cancel y en `update_ticket.php`. |
+| 6 | Admin: acciones de estado | OK | Cerrar desde Resuelto, reabrir desde Cerrado con comentario, cancelar sin borrado físico. |
+| 7 | Resolver incompleto | OK | Sin checkbox o sin comentario → 422; sin cambiar el estado del ticket. |
+| 8 | Reabrir sin comentario | OK | 422; el ticket permanece Cerrado. |
+| 9 | Ticket Cerrado | OK | 403 al comentar, editar y resolver; sin formulario editable ni caja de comentario en el modal. |
+| 10 | `update_ticket.php` | OK | Guard admin + CSRF; rechaza `bloquea_edicion=1` y el paso a Resuelto/Cerrado/Cancelado. |
+| 11 | Cron por HTTP | OK | 403 en `/cron/` y en `auto_close_tickets.php`; solo CLI, idempotente y con lock diario. |
+| 12 | `.htaccess` v2 | OK | 403 en `docs/`, `tests/`, `inc/`, `sql/`, `storage/`, CSV, `cron/` y `.env`. |
+| 13 | SQLi en filtros | OK | Consultas preparadas; los payloads en `q` no alteran los resultados ni los conteos. |
+| 14 | XSS en comentarios/títulos | OK | Escape en servidor y `textContent` en el modal; el payload `<script>` se ve como texto. |
+| 15 | Secretos en respuestas | OK | Sin key/prompt/raw de Groq en `ticket_detail` ni en el frontend. |
+| 16 | Suite y tests del WP | OK | `ticket_actions_test.php` 77/77, `cron_test.php` 25/25, `workflow_test.php` 63/63; `run_all.sh` 23 suites, 0 fail. |
+
+### 7.4 Incidente del harness de prueba (no vulnerabilidad)
+
+Durante el barrido de CSRF, un bucle del **harness de prueba** mutó el ticket
+`T0750`, dejándolo fuera de su estado original y con comentarios e historial
+agregados. Se restauró a **Pendiente** con `fecha_resolucion`,
+`fecha_cierre_programado` y `fecha_cierre` en `NULL`; se eliminaron los
+**4 comentarios** y las **11 filas** de `historial_tickets` generadas por esa
+prueba. Verificación final de la base de desarrollo: **755 tickets · 749
+Cerrado · 6 Pendiente · 0 Resuelto · 0 comentarios**, sin artefactos
+residuales.
+
+**Clasificación:** incidente del harness de prueba, **no una vulnerabilidad de
+la aplicación**: los endpoints respondieron según el token y los permisos con
+los que se los invocó. No quedaron datos de prueba en la base de desarrollo y
+no se expusieron secretos ni datos de clientes. Se reporta al orquestador para
+su registro en `docs/fallas.md`.
+
+### 7.5 Verificación y conclusión
+
+```text
+$ docker compose exec -T web php tests/health.php
+{ "php_version": "8.3.37", ..., "db": true, "db_error": null, "storage_writable": true }
+
+$ docker compose exec -T web bash tests/run_all.sh
+=== RESUMEN ===
+OK: 23  FAIL: 0
+SUITE VERDE
+```
+
+`tests/health.php` y `tests/run_all.sh` se ejecutaron en este intento: el
+primero devolvió `db: true`, `db_error: null` y `storage_writable: true`, y el
+segundo terminó con 23 suites OK y 0 fail (incluye `ticket_actions_test.php`
+77/77, `cron_test.php` 25/25, `workflow_test.php` 63/63 y el smoke HTTP 53/53,
+sin falsos positivos del scan de secretos). No se corrió `php -l` sobre archivos
+propios: los únicos tocados son Markdown.
+
+**Conclusión v2:** la superficie nueva cumple los criterios de seguridad del
+plan y del contrato §12.9. No hay hallazgos críticos ni altos, abiertos o
+cerrados; los controles de sesión, CSRF, roles, bloqueo de Cerrado, cron y
+escapado funcionan. Quedan únicamente los riesgos ACEPTADOS heredados de v1 y
+el deploy productivo (WP-61), pendiente de credenciales del usuario. Este
+documento no contiene API keys, tokens, contraseñas ni datos de clientes.

@@ -1,9 +1,9 @@
 # Estado de ejecución — tkt Mady
 
-**Última actualización:** 2026-11-28 (WP-74 completado)
-**Gate actual:** Gates 9, 10 y 11 — **DONE**; Gate 12 en curso (WP-76)
-**Próximo WP:** WP-76 (tests, QA, seguridad y regresión v2)
-**Deploy productivo:** WP-61, pendiente de FTP/acceso del usuario
+**Última actualización:** 2026-11-28 (v2 completa en local)
+**Gate actual:** Gates 9–12 — **DONE**
+**Próximo paso:** deploy productivo WP-61 (requiere FTP/acceso del usuario)
+**Estado local:** 755 tickets · 749 Cerrado · 6 Pendiente · 0 Resuelto; suite 23/0
 
 ## Leyenda
 
@@ -48,17 +48,19 @@
 | WP-73 | APIs detalle/comentar/resolver/cerrar/reabrir | OK | 1 | ebb29f8 | 77/77; F-016/F-017 |
 | WP-74 | Modal ABM | OK | 1 | a785f13 | + fix e2a5802; F-019 |
 | WP-75 | Cron + fallback login + deploy | OK | 1 | ed15334 | 25/25; F-018 |
-| WP-76 | Tests, QA, seguridad y regresión v2 | PENDIENTE | 0 | — | Depende WP-70..75 |
+| WP-76a | Tests, suite v2 y regresión | OK | 1 | 5dc3da2 + fixes | 23 suites, 0 fail; F-020 |
+| WP-76b | QA visual y seguridad v2 | OK | 2 | — | Docs §8/§7; F-021..F-023 |
 | WP-61 | Smoke productivo | PENDIENTE-USUARIO | 0 | — | Requiere FTP/acceso |
 
 ## Entorno verificado
 
 - `docker compose ps`: `tktmady-web-1` y `tktmady-db-1` healthy.
 - Web: `http://127.0.0.1:8090` login 200; dashboard 200; admin 200; viewer 403 en admin.
-- DB: MariaDB 11.4.13, `tkt_mady` y `tkt_mady_test`; 752 tickets, 3 pendientes, contador 752.
-- Suite: `bash tests/run_all.sh` → 13 suites, 0 fail; smoke 38 OK.
-- QA visual: 68 mediciones, 0 overflow horizontal.
-- Seguridad: sin críticos/altos abiertos.
+- DB: MariaDB 11.4.13, `tkt_mady` y `tkt_mady_test`; **755 tickets, 749 Cerrado, 6 Pendiente, 0 Resuelto**, contador 755.
+- Deploy histórico (CSV): 752 tickets, 749 Cerrado, 3 Pendiente, contador 752.
+- Suite: `bash tests/run_all.sh` → **23 suites, 0 fail**; smoke 53 OK.
+- QA visual: v1 68 mediciones + v2 30 página/ancho/tema + 20 modal, 0 overflow.
+- Seguridad: sin críticos/altos abiertos; v2 documentada en `docs/security-review.md` §7.
 - Extensiones: `pdo_mysql`, `curl`, `mbstring`, `zip`, `json`, `session`.
 - `tests/health.php`: DB OK, storage escribible, extensiones OK.
 - `.htaccess`: 403 en `docs/`, `tickets_final.csv`, `inc/`, `tests/`,
@@ -108,6 +110,9 @@ Agregar una línea por WP aceptado:
 2026-11-28 · WP-73 · OK · commit ebb29f8 · APIs modal; 77/77; F-016/F-017
 2026-11-28 · WP-75 · OK · commit ed15334 · cron/fallback/deploy; 25/25; F-018
 2026-11-28 · WP-74 · OK · commit a785f13 + e2a5802 · modal ABM; F-019
+2026-11-28 · WP-76a · OK · commits 5dc3da2/6870a93/1fd26bd · suite 23/0; F-020
+2026-11-28 · WP-76b · OK · docs QA/seguridad v2; F-021/F-022/F-023
+2026-11-28 · v2 local · COMPLETA · 755/749/6/0 · suite 23/0 · WP-61 pendiente usuario
 ```
 
 ## Pendientes del usuario

@@ -253,3 +253,47 @@ para revisar después.
 - **Acción:** agregar `clientes` a `catalogos`; actualizar el test a 7 catálogos y el contrato.
 - **Estado:** CORREGIDO. `tests/ticket_actions_test.php` 77/77; el modal ya puede cambiar cliente.
 
+### F-020 · WP-76a · Intento 1 · 2026-11-28 13:10
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_ddd3f005bffesydQTHX4xnbaID
+- **Síntoma:** `run_all.sh` quedó en `OK: 21 / FAIL: 2` por tests v1 fuera del paquete: `core_test` esperaba 13 proveedores y hay 14; `layout_test` esperaba 4/2 tabs y ahora hay 5/3.
+- **Comando:** `docker compose exec -T web bash tests/run_all.sh`
+- **Error:** expectativas obsoletas, no bugs de app.
+- **Archivos:** `tests/core_test.php`, `tests/layout_test.php`.
+- **Acción:** el orquestador cambió proveedores a mínimo `>=13` y tabs a 5/3.
+- **Estado:** CORREGIDO. `run_all.sh` 23 suites, 0 fail.
+
+### F-021 · WP-76b · Intento 1 · 2026-11-28 13:10
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_ddd3f005affePOgMIoB7wZpze0
+- **Síntoma:** el agente alcanzó el máximo de pasos (472/472) y no escribió las secciones v2 de QA/seguridad.
+- **Comando:** máxima de pasos del subagente.
+- **Error:** límite de pasos, no problema técnico.
+- **Archivos:** `assets/css/pages/tickets.css` (fix aplicado), docs pendientes.
+- **Acción:** reintento enfocado solo documentación (intento 2), con la evidencia ya recolectada.
+- **Estado:** CORREGIDO. `docs/qa-visual.md` §8 y `docs/security-review.md` §7 agregados.
+
+### F-022 · WP-76b · Incidente de harness · 2026-11-28 13:10
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_ddd3f005affePOgMIoB7wZpze0
+- **Síntoma:** un loop de prueba con CSRF válido mutó el ticket real `T0750` (resolver/cerrar/reabrir/cancelar).
+- **Comando:** harness HTTP de seguridad.
+- **Error:** el harness usó un token válido y apuntó a un ticket real.
+- **Archivos:** DB `tkt_mady` (ticket T0750, comentarios/historial).
+- **Acción:** restaurado T0750 a Pendiente con fechas NULL; borrados 4 comentarios y 11 filas de historial propias; verificado 755/749/6/0 y 0 comentarios.
+- **Estado:** CORREGIDO. No es vulnerabilidad de la app; incidente de prueba documentado en `docs/security-review.md` §7.4.
+
+### F-023 · WP-76b · Intento 1 · 2026-11-28 13:10
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_ddd3f005affePOgMIoB7wZpze0
+- **Síntoma:** primeras corridas de `cron_test`/`workflow_test` fallaron por interferencia con WP-76a en paralelo.
+- **Comando:** `docker compose exec -T web php tests/cron_test.php` / `workflow_test.php`.
+- **Error:** pruebas concurrentes sobre la misma DB; no código.
+- **Archivos:** ninguno de la app.
+- **Acción:** se re-ejecutaron en serie; 25/25 y 63/63.
+- **Estado:** CORREGIDO. La suite final 23/0 se corre en serie.
+
