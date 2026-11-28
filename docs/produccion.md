@@ -96,6 +96,10 @@ El acceso por SSH ya está configurado en la máquina local
   `docs/`, `tests/`, `docker/`, `.git/`.
 - **Estado HTTP:** `https://diyorio.com.ar/tkt/` → **500** por falta de
   `inc/config.local.php`; los assets estáticos responden 200.
+- **v4:** bundle `/tmp/opencode/tkt-mady-v4-app.zip` (346K) generado y
+  verificado en local; **no se subió a producción**. Requiere
+  `sql/migrations/2026_11_28_apariencia.sql` en bases existentes y el mismo
+  `inc/config.local.php` pendiente.
 
 ---
 

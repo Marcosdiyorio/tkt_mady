@@ -393,3 +393,67 @@ para revisar después.
 - **Acción:** `--muted` → `#55655A` (5.37:1); pills tintados con `color-mix` + `var(--ink)`; UI kit a 768 comprime tabla.
 - **Estado:** CORREGIDO. 5.37:1; pills ≥10:1; UI kit 710/710.
 
+
+### F-034 · WP-90 · Intento 1 · 2026-11-28 17:30
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_ddc2e5873ffebrmf8sBFTQ96aH
+- **Síntoma:** la primera corrida de `tests/dashboard_view_test.php` falló con `TypeError: rawurlencode(): Argument #1 ($string) must be of type string, int given` al recorrer el preset `7` (PHP convierte la clave a int).
+- **Comando:** `docker compose exec -T web php tests/dashboard_view_test.php`
+- **Error:** tipo de la clave del array de presets.
+- **Archivos:** `tests/dashboard_view_test.php`.
+- **Acción:** castear a `(string) $preset` antes de `rawurlencode`. Corrida final 30/30.
+- **Estado:** CORREGIDO.
+
+### F-035 · WP-92 · Intento 1 · 2026-11-28 17:32
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_ddc2e586cffePAB1MkFIZNRE2Q
+- **Síntoma:** `tests/schema_test.php` quedó 63/65 por dos aserciones históricas (`Pendiente >= 3`, `Resuelto = 0`) incompatibles con los datos reales preservados (F-024).
+- **Comando:** `docker compose exec -T web php tests/schema_test.php`
+- **Error:** expectativas de datos, no de esquema.
+- **Archivos:** `tests/schema_test.php`.
+- **Acción:** el orquestador reemplazó esas dos aserciones por baseline (`Cerrado >= 749`, `total >= 752`, suma por estado = total) y documentó que los tickets pueden moverse de estado.
+- **Estado:** CORREGIDO. 63/63.
+
+### F-036 · WP-94 · QA de contraste · 2026-11-28 17:40
+
+- **Agente/modelo:** implementador / hy4-flash-free#high + orquestador
+- **Sesión:** ses_ddc2623c8ffen5cf5ATIeJA2sy
+- **Síntoma:** el botón danger de Verde claro medía 4.30:1 con texto blanco (bajo AA).
+- **Comando:** medición CDP de `.btn.danger` en el UI kit.
+- **Error:** contraste AA.
+- **Archivos:** `assets/css/style.css`, `docs/paletas.md`.
+- **Acción:** solo el botón en temas claros usa `color-mix(in srgb, var(--high) 88%, #000)` → `#B14B40`, contraste **5.32**. El token `--high` no se cambió.
+- **Estado:** CORREGIDO.
+
+### F-037 · WP-91 · QA posterior · 2026-11-28 17:41
+
+- **Agente/modelo:** orquestador (revisión de captura)
+- **Síntoma:** tras el primer fix, Carga rápida seguía mostrando un hueco grande entre Cliente y Texto libre. El `.field` global (`flex:1 1 140px`) hacía crecer el campo Cliente dentro de la columna; la medición de “gap” daba 12 px pero el hueco estaba dentro del field.
+- **Comando:** captura CDP `/tmp/opencode/v4-qa/shots/qr_fix_*`.
+- **Error:** crecimiento vertical del field.
+- **Archivos:** `assets/css/pages/carga-rapida.css`.
+- **Acción:** `.qr-page .qr-left .field { flex: 0 0 auto; }`. Post-fix: 1440×900 → 900/900, 1280×800 → 800/800, field 62 px, label siguiente 12 px abajo.
+- **Estado:** CORREGIDO.
+
+### F-038 · WP-94/WP-95 · Intento 1 · 2026-11-28 17:50
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesiones:** ses_ddc2623c8ffen5cf5ATIeJA2sy (94) y ses_ddc18e1f8ffekKCk7tDKEuAmb6 (95)
+- **Síntoma:** ambos subagentes terminaron sin texto de reporte (límite de pasos), aunque dejaron métricas/capturas y docs/bundle.
+- **Comando:** límite de pasos del subagente.
+- **Error:** no técnico.
+- **Archivos:** WP-94 (`docs/qa-visual.md`, `docs/ui-kit.html`) y WP-95 (`docs/deploy.md`, `README.md`, bundle).
+- **Acción:** el orquestador extrajo las métricas, verificó capturas y bundle, completó la sección QA y el cableado del selector, y commiteó.
+- **Estado:** ACEPTADO. WP-94 24/24 + 5/5; bundle 346K verificado.
+
+### F-039 · WP-94 · QA de apariencia · 2026-11-28 17:50
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Síntoma:** la DB local quedó con `config_apariencia.paleta='mady'` después de las pruebas de apariencia.
+- **Comando:** `SELECT id,paleta FROM config_apariencia`.
+- **Error:** efecto secundario de QA.
+- **Archivos:** DB `tkt_mady.config_apariencia`.
+- **Acción:** el orquestador restauró `paleta='verde'` (default) y verificó `data-palette="verde"` en la app.
+- **Estado:** CORREGIDO.
