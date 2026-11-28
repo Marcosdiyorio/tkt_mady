@@ -109,7 +109,7 @@ layout_check('usuario y rol en header', str_contains($adminHtml, '<b>admin</b> �
 layout_check('avatar con inicial', str_contains($adminHtml, '<div class="avatar" aria-hidden="true">M</div>'));
 
 $adminNav = layout_nav_html($adminHtml);
-layout_check('admin: 4 tabs', layout_link_count($adminNav) === 4, 'obtenidos ' . layout_link_count($adminNav));
+layout_check('admin: 5 tabs', layout_link_count($adminNav) === 5, 'obtenidos ' . layout_link_count($adminNav));
 layout_check('admin: tabs de administración', str_contains($adminNav, 'carga_completa.php')
     && str_contains($adminNav, 'configuracion.php'));
 layout_check('tabs sin disabled', !str_contains($adminNav, 'disabled'));
@@ -123,7 +123,7 @@ flash('error', 'Falla de prueba & <b>');
 $viewerHtml = render_layout(2, 'Panel viewer', 'carga_rapida');
 
 $viewerNav = layout_nav_html($viewerHtml);
-layout_check('viewer: 2 tabs', layout_link_count($viewerNav) === 2, 'obtenidos ' . layout_link_count($viewerNav));
+layout_check('viewer: 3 tabs', layout_link_count($viewerNav) === 3, 'obtenidos ' . layout_link_count($viewerNav));
 layout_check('viewer: sin tabs admin', !str_contains($viewerNav, 'carga_completa.php')
     && !str_contains($viewerNav, 'configuracion.php'));
 layout_check('viewer: tab carga rápida activo', preg_match(

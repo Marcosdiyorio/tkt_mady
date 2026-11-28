@@ -68,13 +68,14 @@ try {
 }
 
 // --- Catálogos --------------------------------------------------------------
+// Mínimos: la base local puede tener altas legítimas (p. ej. proveedores).
 $expected = ['clientes' => 27, 'categorias' => 10, 'subtipos' => 30, 'proveedores' => 13, 'canales' => 5, 'prioridades' => 3, 'estados' => 7];
 foreach ($expected as $name => $count) {
     try {
         $actual = count(get_catalogo($name));
-        core_check('catálogo ' . $name . ' = ' . $count, $actual === $count, 'obtenido ' . $actual);
+        core_check('catálogo ' . $name . ' >= ' . $count, $actual >= $count, 'obtenido ' . $actual);
     } catch (Throwable $ex) {
-        core_check('catálogo ' . $name . ' = ' . $count, false, $ex->getMessage());
+        core_check('catálogo ' . $name . ' >= ' . $count, false, $ex->getMessage());
     }
 }
 try {
