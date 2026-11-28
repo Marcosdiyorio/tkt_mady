@@ -1,7 +1,11 @@
 <?php
 /**
- * tkt Mady — verificación de la importación de tickets.
+ * tkt Mady — verificación de la importación de tickets (WP-50 / WP-76a v2).
  * Uso: docker compose exec -T web php tests/import_test.php
+ *
+ * El CSV histórico tiene 752 filas; la base local puede tener altas (755).
+ * Los conteos se verifican con mínimos y se compara contra el estado previo
+ * para detectar duplicados. No se tocan T0753–T0755 (altas locales).
  */
 declare(strict_types=1);
 
@@ -37,6 +41,20 @@ function addCheck(array &$results, string $name, mixed $expected, mixed $actual)
     );
 }
 
+/** @param list<bool> $results */
+function addAtLeast(array &$results, string $name, int $minimum, int $actual): void
+{
+    $ok = $actual >= $minimum;
+    $results[] = $ok;
+    printf(
+        '[%s] %s: mínimo %d, obtenido %d' . PHP_EOL,
+        $ok ? 'OK' : 'FALLO',
+        $name,
+        $minimum,
+        $actual
+    );
+}
+
 $dsn = sprintf(
     'mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4',
     getenv('DB_HOST') ?: 'db',
@@ -57,42 +75,42 @@ try {
 $results = [];
 $count = static fn(string $sql): int => (int)$pdo->query($sql)->fetchColumn();
 
-addCheck($results, 'tickets importados', 752, $count('SELECT COUNT(*) FROM tickets'));
-addCheck(
-    $results,
-    'tickets pendientes',
-    3,
-    $count("SELECT COUNT(*) FROM tickets t JOIN estados e ON e.id = t.estado_id WHERE e.nombre = 'Pendiente'")
+// Estado previo: el importador nunca debe duplicar ni alterar lo ya presente.
+$totalAntes = $count('SELECT COUNT(*) FROM tickets');
+$ultimoAntes = $count('SELECT ultimo FROM contador_tickets WHERE id = 1');
+$cerradosAntes = $count(
+    "SELECT COUNT(*) FROM tickets t JOIN estados e ON e.id = t.estado_id WHERE e.nombre = 'Cerrado'"
 );
-$ultimo = $count('SELECT ultimo FROM contador_tickets WHERE id = 1');
-addCheck($results, 'contador_tickets.ultimo', 752, $ultimo);
-addCheck(
-    $results,
-    'próximo ID',
-    'T0753',
-    'T' . str_pad((string)($ultimo + 1), 4, '0', STR_PAD_LEFT)
+$pendientesAntes = $count(
+    "SELECT COUNT(*) FROM tickets t JOIN estados e ON e.id = t.estado_id WHERE e.nombre = 'Pendiente'"
 );
-addCheck($results, 'T0753 no existe aún', 0, $count("SELECT COUNT(*) FROM tickets WHERE id = 'T0753'"));
-addCheck($results, 'clientes canónicos', 27, $count('SELECT COUNT(*) FROM clientes'));
-addCheck($results, 'proveedores', 13, $count('SELECT COUNT(*) FROM proveedores'));
-addCheck($results, 'subtipos', 30, $count('SELECT COUNT(*) FROM subtipos'));
-addCheck($results, 'categorías', 10, $count('SELECT COUNT(*) FROM categorias'));
 
-// Coherent con el contrato de mapeo del CSV.
-addCheck(
-    $results,
-    'tickets con canal Web',
-    752,
-    $count("SELECT COUNT(*) FROM tickets t JOIN canales c ON c.id = t.canal_id WHERE c.nombre = 'Web'")
-);
-addCheck($results, 'tickets sin carga por IA', 0, $count('SELECT COUNT(*) FROM tickets WHERE cargado_por_ia = 1'));
-addCheck(
-    $results,
-    'tickets creados por admin',
-    752,
-    $count("SELECT COUNT(*) FROM tickets t JOIN usuarios u ON u.id = t.creado_por WHERE u.username = 'admin'")
-);
-addCheck($results, 'tickets sin proveedor (canal vacío)', 570, $count('SELECT COUNT(*) FROM tickets WHERE proveedor_id IS NULL'));
+addAtLeast($results, 'tickets importados (CSV)', 752, $totalAntes);
+addAtLeast($results, 'tickets pendientes (CSV)', 3, $pendientesAntes);
+addCheck($results, 'tickets cerrados (migración >= 749)', true, $cerradosAntes >= 749);
+addAtLeast($results, 'contador_tickets.ultimo', 752, $ultimoAntes);
+addCheck($results, 'contador coherente con el total', $totalAntes, $ultimoAntes);
+
+$maxId = (string) $pdo->query('SELECT MAX(id) FROM tickets')->fetchColumn();
+$nextId = 'T' . str_pad((string)($ultimoAntes + 1), 4, '0', STR_PAD_LEFT);
+addCheck($results, 'próximo ID detrás del contador', true, $nextId > $maxId);
+addCheck($results, 'T0753–T0755 locales intactos', 3,
+    $count("SELECT COUNT(*) FROM tickets WHERE id IN ('T0753','T0754','T0755')"));
+
+addAtLeast($results, 'clientes canónicos', 27, $count('SELECT COUNT(*) FROM clientes'));
+addAtLeast($results, 'proveedores', 13, $count('SELECT COUNT(*) FROM proveedores'));
+addAtLeast($results, 'subtipos', 30, $count('SELECT COUNT(*) FROM subtipos'));
+addAtLeast($results, 'categorías', 10, $count('SELECT COUNT(*) FROM categorias'));
+
+// Coherente con el contrato de mapeo del CSV.
+addAtLeast($results, 'tickets con canal Web', 752,
+    $count("SELECT COUNT(*) FROM tickets t JOIN canales c ON c.id = t.canal_id WHERE c.nombre = 'Web'"));
+addAtLeast($results, 'tickets sin carga por IA', 752,
+    $count('SELECT COUNT(*) FROM tickets WHERE cargado_por_ia = 0'));
+addAtLeast($results, 'tickets creados por admin', 752,
+    $count("SELECT COUNT(*) FROM tickets t JOIN usuarios u ON u.id = t.creado_por WHERE u.username = 'admin'"));
+addAtLeast($results, 'tickets sin proveedor (canal vacío)', 570,
+    $count('SELECT COUNT(*) FROM tickets WHERE proveedor_id IS NULL'));
 
 // Idempotencia: dos corridas sobre una base ya importada no deben duplicar.
 $csv = __DIR__ . '/../tickets_final.csv';
@@ -100,28 +118,35 @@ $csv = __DIR__ . '/../tickets_final.csv';
 [$secondCode, $secondOut] = runImporter(['--file=' . $csv]);
 addCheck($results, 'primera corrida del importador (código)', 0, $firstCode);
 addCheck($results, 'segunda corrida del importador (código)', 0, $secondCode);
-addCheck(
-    $results,
-    'primera corrida: sin inserciones',
-    true,
-    preg_match('/insertados:\s*0\b/i', $firstOut) === 1
-);
-addCheck(
-    $results,
-    'segunda corrida: sin inserciones',
-    true,
-    preg_match('/insertados:\s*0\b/i', $secondOut) === 1
-);
-addCheck(
-    $results,
-    'segunda corrida: 752 omitidas',
-    true,
-    preg_match('/omitidos[^\n]*:\s*752\b/i', $secondOut) === 1
-);
-addCheck($results, 'tickets tras dos corridas', 752, $count('SELECT COUNT(*) FROM tickets'));
-addCheck($results, 'contador tras dos corridas', 752, $count('SELECT ultimo FROM contador_tickets WHERE id = 1'));
 
-// SQL para phpMyAdmin: se genera si no existe y debe traer 752 inserts de tickets.
+preg_match('/Filas leídas:\s*(\d+)/i', $firstOut, $filasMatch);
+$filasCsv = (int) ($filasMatch[1] ?? 752);
+addCheck($results, 'filas leídas del CSV', true, preg_match('/Filas leídas:\s*752\b/i', $firstOut) === 1);
+addCheck($results, 'primera corrida: sin inserciones',
+    true, preg_match('/insertados:\s*0\b/i', $firstOut) === 1);
+addCheck($results, 'segunda corrida: sin inserciones',
+    true, preg_match('/insertados:\s*0\b/i', $secondOut) === 1);
+addCheck($results, 'primera corrida: omite las filas ya existentes',
+    true, preg_match('/omitidos[^\n]*:\s*' . $filasCsv . '\b/i', $firstOut) === 1);
+addCheck($results, 'segunda corrida: omite las filas ya existentes',
+    true, preg_match('/omitidos[^\n]*:\s*' . $filasCsv . '\b/i', $secondOut) === 1);
+addCheck($results, 'tickets tras dos corridas (sin duplicados)', $totalAntes,
+    $count('SELECT COUNT(*) FROM tickets'));
+addCheck($results, 'contador tras dos corridas', $ultimoAntes,
+    $count('SELECT ultimo FROM contador_tickets WHERE id = 1'));
+addCheck($results, 'Cerrado tras dos corridas (sin cambios)', $cerradosAntes,
+    $count("SELECT COUNT(*) FROM tickets t JOIN estados e ON e.id = t.estado_id WHERE e.nombre = 'Cerrado'"));
+
+// Flag v2: el SQL histórico de deploy mapea Resuelto a Cerrado (sólo simulación).
+[$flagCode, $flagOut] = runImporter([
+    '--file=' . $csv, '--resueltos-a-cerrados', '--dry-run',
+]);
+addCheck($results, 'dry-run con --resueltos-a-cerrados (código)', 0, $flagCode);
+addCheck($results, 'flag --resueltos-a-cerrados activo',
+    true, preg_match('/--resueltos-a-cerrados:\s*activo\b/i', $flagOut) === 1);
+addCheck($results, 'dry-run no inserta', true, preg_match('/insertados:\s*0\b/i', $flagOut) === 1);
+
+// SQL para phpMyAdmin: se genera si no existe y debe traer un INSERT por fila del CSV.
 $sqlPath = __DIR__ . '/../storage/tickets_import.sql';
 if (!is_file($sqlPath)) {
     [$sqlCode] = runImporter(['--file=' . $csv, '--emit-sql=' . $sqlPath]);

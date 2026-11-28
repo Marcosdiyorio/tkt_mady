@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# tkt Mady — suite integral de tests (WP-51).
+# tkt Mady — suite integral de tests (WP-51 / WP-76a v2).
 # Uso (dentro del contenedor): bash tests/run_all.sh
 #
-# Ejecuta php -l sobre toda la app, luego cada test PHP de tests/ y por último
-# el smoke HTTP. No usa docker compose: se supone que ya estamos dentro del
-# contenedor web. Sale 0 sólo si todo pasa.
+# Ejecuta php -l sobre toda la app, luego todos los tests PHP de tests/
+# (incluidas las suites v2: migration, workflow, filters, ticket_actions y
+# cron) y por último el smoke HTTP. No usa docker compose: se supone que ya
+# estamos dentro del contenedor web. Sale 0 sólo si todo pasa.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -17,7 +18,7 @@ trap 'rm -rf "$LOG_DIR"' EXIT
 passed=0
 failed=0
 
-echo '== tkt Mady · suite integral =='
+echo '== tkt Mady · suite integral v2 =='
 
 # --- php -l de toda la app (excluye trabajo previo no versionado) -------------
 echo '-- php -l (toda la app; excluye "inferencia de datos/") --'
@@ -45,9 +46,36 @@ else
     failed=$((failed + 1))
 fi
 
+# --- Descubrir y verificar las suites obligatorias ----------------------------
+mapfile -d '' TESTS < <(find ./tests -maxdepth 1 -type f -name '*.php' -print0 | sort -z)
+required=(
+    './tests/migration_test.php'
+    './tests/workflow_test.php'
+    './tests/filters_test.php'
+    './tests/ticket_actions_test.php'
+    './tests/cron_test.php'
+)
+for suite in "${required[@]}"; do
+    found=0
+    for discovered in "${TESTS[@]}"; do
+        if [[ "$discovered" == "$suite" ]]; then
+            found=1
+            break
+        fi
+    done
+    if (( found == 1 )); then
+        printf '[OK] suite v2 incluida: %s\n' "${suite#./}"
+        passed=$((passed + 1))
+    else
+        printf '[FAIL] suite v2 faltante: %s\n' "${suite#./}"
+        failed=$((failed + 1))
+    fi
+done
+printf 'suites PHP descubiertas: %d\n' "${#TESTS[@]}"
+
 # --- Cada test PHP ------------------------------------------------------------
 echo '-- tests PHP --'
-while IFS= read -r -d '' test; do
+for test in "${TESTS[@]}"; do
     name="${test#./}"
     if "$PHP_BIN" "$test" >"$LOG_DIR/test.out" 2>&1; then
         tail -n 2 "$LOG_DIR/test.out"
@@ -58,7 +86,7 @@ while IFS= read -r -d '' test; do
         cat "$LOG_DIR/test.out"
         failed=$((failed + 1))
     fi
-done < <(find ./tests -maxdepth 1 -type f -name '*.php' -print0 | sort -z)
+done
 
 # --- Smoke HTTP ---------------------------------------------------------------
 echo '-- smoke HTTP --'

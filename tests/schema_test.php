@@ -1,11 +1,15 @@
 <?php
 /**
- * tkt Mady — verificación del esquema y los datos semilla (WP-51).
+ * tkt Mady — verificación del esquema y los datos semilla (WP-51 / WP-76a v2).
  * Uso: docker compose exec -T web php tests/schema_test.php
  *
  * Solo lectura: information_schema + COUNT(*). No inserta, actualiza ni borra
  * nada; imprimir "api_key" o hashes está fuera de alcance.
- * Contrato: docs/contratos.md § 2.
+ * Contrato: docs/contratos.md § 2 y § 12.2 (schema v2).
+ *
+ * Los conteos de tickets son dinámicos: el dataset histórico del CSV tiene
+ * 752 filas y la base local puede tener altas posteriores (755 en el estado
+ * de referencia). Se verifican mínimos y coherencia, no números fijos.
  */
 
 declare(strict_types=1);
@@ -86,17 +90,29 @@ function st_count(PDO $pdo, string $table): int
     return (int) $stmt->fetchColumn();
 }
 
+/** Verifica que una columna exista con el tipo SQL esperado. */
+function st_column_type(PDO $pdo, string $table, string $column, string $expectedType): void
+{
+    $meta = st_column_meta($pdo, $table, $column);
+    st_check(
+        $table . '.' . $column . ' ' . strtoupper($expectedType),
+        is_array($meta) && strtolower((string) ($meta['DATA_TYPE'] ?? '')) === strtolower($expectedType),
+        is_array($meta) ? 'tipo=' . $meta['DATA_TYPE'] : 'columna ausente'
+    );
+}
+
 // --- 1. Tablas ---------------------------------------------------------------
 $expectedTables = [
     'canales', 'categorias', 'clientes', 'config_ia', 'contador_tickets', 'estados',
-    'historial_tickets', 'prioridades', 'proveedores', 'subtipos', 'tickets', 'usuarios',
+    'historial_tickets', 'prioridades', 'proveedores', 'subtipos',
+    'ticket_comentarios', 'tickets', 'usuarios',
 ];
 $stmt = $pdo->query(
     "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()"
 );
 $actualTables = array_map('strval', $stmt->fetchAll(PDO::FETCH_COLUMN));
 sort($actualTables);
-st_check('12 tablas del contrato', $actualTables === $expectedTables,
+st_check('13 tablas del contrato v2', $actualTables === $expectedTables,
     'tablas=' . implode(', ', $actualTables));
 
 // --- 2. Columnas clave (conjunto exacto por tabla) ---------------------------
@@ -109,11 +125,15 @@ $expectedColumns = [
     'proveedores' => ['id', 'nombre', 'activo'],
     'canales' => ['id', 'nombre', 'activo'],
     'prioridades' => ['id', 'nombre', 'color_hex'],
-    'estados' => ['id', 'nombre', 'es_final', 'color_hex'],
+    'estados' => ['id', 'nombre', 'orden', 'es_final', 'bloquea_edicion', 'color_hex'],
     'tickets' => [
         'id', 'fecha', 'hora', 'cliente_id', 'categoria_id', 'subtipo_id',
         'proveedor_id', 'canal_id', 'prioridad_id', 'estado_id', 'titulo', 'detalle',
-        'fecha_resolucion', 'cargado_por_ia', 'ia_confianza', 'ia_razon', 'creado_por',
+        'fecha_resolucion', 'fecha_cierre_programado', 'fecha_cierre',
+        'cargado_por_ia', 'ia_confianza', 'ia_razon', 'creado_por',
+    ],
+    'ticket_comentarios' => [
+        'id', 'ticket_id', 'usuario_id', 'tipo', 'comentario', 'creado_en',
     ],
     'historial_tickets' => [
         'id', 'ticket_id', 'usuario_id', 'campo_modificado', 'valor_anterior',
@@ -145,11 +165,25 @@ st_check('config_ia.id TINYINT PRIMARY KEY',
     && strtolower((string) ($configIaId['DATA_TYPE'] ?? '')) === 'tinyint'
     && ($configIaId['COLUMN_KEY'] ?? '') === 'PRI');
 
+// Columnas nuevas de v2 (contrato § 12.2).
+st_column_type($pdo, 'estados', 'orden', 'tinyint');
+st_column_type($pdo, 'estados', 'bloquea_edicion', 'tinyint');
+st_column_type($pdo, 'tickets', 'fecha_cierre_programado', 'date');
+st_column_type($pdo, 'tickets', 'fecha_cierre', 'date');
+st_column_type($pdo, 'ticket_comentarios', 'tipo', 'enum');
+$comentarioId = st_column_meta($pdo, 'ticket_comentarios', 'id');
+st_check('ticket_comentarios.id INT PRIMARY KEY',
+    is_array($comentarioId)
+    && strtolower((string) ($comentarioId['DATA_TYPE'] ?? '')) === 'int'
+    && ($comentarioId['COLUMN_KEY'] ?? '') === 'PRI');
+
 // --- 4. Foreign keys (tabla, columna, referencia, acción ON DELETE) ----------
 $expectedFks = [
     'historial_tickets.ticket_id>tickets.id:CASCADE',
     'historial_tickets.usuario_id>usuarios.id:SET NULL',
     'subtipos.categoria_id>categorias.id:RESTRICT',
+    'ticket_comentarios.ticket_id>tickets.id:CASCADE',
+    'ticket_comentarios.usuario_id>usuarios.id:SET NULL',
     'tickets.canal_id>canales.id:RESTRICT',
     'tickets.categoria_id>categorias.id:RESTRICT',
     'tickets.cliente_id>clientes.id:RESTRICT',
@@ -180,7 +214,7 @@ foreach ($stmt->fetchAll() as $row) {
     );
 }
 sort($actualFks);
-st_check('11 foreign keys con su ON DELETE', $actualFks === $expectedFks,
+st_check('13 foreign keys con su ON DELETE', $actualFks === $expectedFks,
     'obtenidas=' . implode(', ', $actualFks));
 
 // --- 5. Índices --------------------------------------------------------------
@@ -190,7 +224,10 @@ $expectedIndexes = [
     'tickets.idx_tickets_categoria' => ['categoria_id'],
     'tickets.idx_tickets_prioridad' => ['prioridad_id'],
     'tickets.idx_tickets_estado' => ['estado_id'],
+    'tickets.idx_tickets_cierre' => ['estado_id', 'fecha_cierre_programado'],
     'tickets.PRIMARY' => ['id'],
+    'ticket_comentarios.idx_comentarios_ticket' => ['ticket_id', 'creado_en'],
+    'ticket_comentarios.PRIMARY' => ['id'],
     'subtipos.uq_subtipo_categoria' => ['categoria_id', 'nombre'],
 ];
 $stmt = $pdo->query(
@@ -198,7 +235,9 @@ $stmt = $pdo->query(
     . "FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() "
     . "AND ((TABLE_NAME = 'tickets' AND INDEX_NAME IN ("
     . "'PRIMARY','idx_tickets_fecha','idx_tickets_cliente','idx_tickets_categoria',"
-    . "'idx_tickets_prioridad','idx_tickets_estado')) "
+    . "'idx_tickets_prioridad','idx_tickets_estado','idx_tickets_cierre')) "
+    . "OR (TABLE_NAME = 'ticket_comentarios' AND INDEX_NAME IN "
+    . "('PRIMARY','idx_comentarios_ticket')) "
     . "OR (TABLE_NAME = 'subtipos' AND INDEX_NAME = 'uq_subtipo_categoria')) "
     . "ORDER BY TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX"
 );
@@ -217,7 +256,7 @@ st_check('tickets.PRIMARY es UNIQUE', ($indexes['tickets.PRIMARY']['unique'] ?? 
 st_check('uq_subtipo_categoria es UNIQUE',
     ($indexes['subtipos.uq_subtipo_categoria']['unique'] ?? false) === true);
 
-// --- 6. Conteos del contrato -------------------------------------------------
+// --- 6. Conteos del contrato (dinámicos: CSV 752 + altas locales) ------------
 $expectedCounts = [
     'usuarios' => 2,
     'clientes' => 27,
@@ -227,28 +266,90 @@ $expectedCounts = [
     'canales' => 5,
     'prioridades' => 3,
     'estados' => 7,
-    'tickets' => 752,
 ];
 foreach ($expectedCounts as $table => $expected) {
     $actual = st_count($pdo, (string) $table);
-    st_check((string) $table . ' = ' . $expected, $actual === $expected, 'obtenido=' . $actual);
+    st_check((string) $table . ' >= ' . $expected, $actual >= $expected, 'obtenido=' . $actual);
 }
 
-$stmt = $pdo->query(
-    "SELECT COUNT(*) FROM tickets t JOIN estados e ON e.id = t.estado_id "
-    . "WHERE e.nombre = 'Pendiente'"
-);
-$pendientes = (int) $stmt->fetchColumn();
-st_check('tickets pendientes = 3', $pendientes === 3, 'obtenido=' . $pendientes);
+$totalTickets = st_count($pdo, 'tickets');
+st_check('tickets >= 752 del CSV', $totalTickets >= 752, 'obtenido=' . $totalTickets);
 
-$stmt = $pdo->query('SELECT ultimo FROM contador_tickets WHERE id = 1');
-$contador = (int) $stmt->fetchColumn();
-st_check('contador_tickets.ultimo = 752', $contador === 752, 'obtenido=' . $contador);
+$conteosEstado = [];
+foreach ($pdo->query(
+    'SELECT e.nombre, COUNT(*) AS n FROM tickets t JOIN estados e ON e.id = t.estado_id '
+    . 'GROUP BY e.nombre'
+) as $row) {
+    $conteosEstado[(string) $row['nombre']] = (int) $row['n'];
+}
+$cerrados = (int) ($conteosEstado['Cerrado'] ?? 0);
+$pendientes = (int) ($conteosEstado['Pendiente'] ?? 0);
+$resueltos = (int) ($conteosEstado['Resuelto'] ?? 0);
+st_check('tickets Cerrado >= 749 de la migración', $cerrados >= 749, 'obtenido=' . $cerrados);
+st_check('tickets Pendiente >= 3 del CSV', $pendientes >= 3, 'obtenido=' . $pendientes);
+st_check('tickets Resuelto = 0 tras la migración', $resueltos === 0, 'obtenido=' . $resueltos);
+st_check('conteos por estado cuadran con el total',
+    array_sum($conteosEstado) === $totalTickets,
+    'suma=' . array_sum($conteosEstado) . ' total=' . $totalTickets);
+
+// Fechas de cierre de la migración (contrato § 12.8).
+$conCierre = (int) $pdo->query(
+    "SELECT COUNT(*) FROM tickets t JOIN estados e ON e.id = t.estado_id "
+    . "WHERE e.nombre = 'Cerrado' AND t.fecha_cierre IS NOT NULL"
+)->fetchColumn();
+st_check('todo Cerrado tiene fecha_cierre', $conCierre === $cerrados,
+    'con fecha=' . $conCierre . ' cerrados=' . $cerrados);
+$conProgramadoEnCerrados = (int) $pdo->query(
+    "SELECT COUNT(*) FROM tickets t JOIN estados e ON e.id = t.estado_id "
+    . "WHERE e.nombre = 'Cerrado' AND t.fecha_cierre_programado IS NOT NULL"
+)->fetchColumn();
+st_check('Cerrado sin fecha_cierre_programado', $conProgramadoEnCerrados === 0,
+    'obtenido=' . $conProgramadoEnCerrados);
+
+// Semilla de estados v2 (contrato § 12.2).
+$expectedEstados = [
+    'Pendiente' => [10, 0, 0],
+    'Planificado' => [20, 0, 0],
+    'En curso' => [30, 0, 0],
+    'En espera' => [40, 0, 0],
+    'Resuelto' => [50, 1, 0],
+    'Cerrado' => [60, 1, 1],
+    'Cancelado' => [70, 1, 1],
+];
+$actualEstados = [];
+foreach ($pdo->query('SELECT nombre, orden, es_final, bloquea_edicion FROM estados') as $row) {
+    $actualEstados[(string) $row['nombre']] = [
+        (int) $row['orden'],
+        (int) $row['es_final'],
+        (int) $row['bloquea_edicion'],
+    ];
+}
+ksort($expectedEstados);
+ksort($actualEstados);
+st_check('semilla de estados (orden/es_final/bloquea_edicion)',
+    $actualEstados === $expectedEstados,
+    'obtenido=' . json_encode($actualEstados, JSON_UNESCAPED_UNICODE));
+
+$contador = (int) $pdo->query('SELECT ultimo FROM contador_tickets WHERE id = 1')->fetchColumn();
+st_check('contador_tickets.ultimo >= 752', $contador >= 752, 'obtenido=' . $contador);
+st_check('contador_tickets coherente con los tickets', $contador >= $totalTickets,
+    'contador=' . $contador . ' tickets=' . $totalTickets);
 st_check('contador_tickets tiene una sola fila', st_count($pdo, 'contador_tickets') === 1);
 
 $stmt = $pdo->query('SELECT COUNT(*) FROM config_ia WHERE id = 1');
 st_check('config_ia id=1 existe', (int) $stmt->fetchColumn() === 1);
 st_check('config_ia tiene una sola fila', st_count($pdo, 'config_ia') === 1);
+
+// La tabla de comentarios puede tener filas de los tests de workflow: sólo se
+// verifica que sea consultable y que sus tipos estén dentro del contrato.
+$tiposComentario = [];
+foreach ($pdo->query('SELECT DISTINCT tipo FROM ticket_comentarios') as $row) {
+    $tiposComentario[] = (string) $row['tipo'];
+}
+$tiposValidos = ['comentario', 'resolucion', 'cierre_automatico', 'reapertura'];
+st_check('tipos de ticket_comentarios válidos',
+    array_diff($tiposComentario, $tiposValidos) === [],
+    'tipos=' . implode(', ', $tiposComentario));
 
 // --- 7. Usuarios semilla (sin imprimir hashes) -------------------------------
 $stmt = $pdo->query("SELECT username, rol, activo FROM usuarios WHERE username IN ('admin','viewer')");

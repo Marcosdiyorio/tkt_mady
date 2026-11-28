@@ -1,12 +1,13 @@
 <?php
 /**
- * tkt Mady — test end-to-end de la exportación (WP-43b).
+ * tkt Mady — test end-to-end de la exportación (WP-43b / WP-76a v2).
  * Uso: docker compose exec -T web php tests/export_test.php
  *
  * Hace login real de admin por HTTP (curl + cookie jar) y descarga los
- * archivos desde export.php. Verifica XLSX (ZIP, 6 partes OOXML, 752 filas),
- * CSV (BOM, ';', CRLF, 752 filas, fechas dd/mm/yyyy), el filtro
- * year=2026&tab=pendientes (3 filas) y el guard de sesión (302 a login).
+ * archivos desde export.php. Verifica XLSX (ZIP, 6 partes OOXML) y CSV
+ * (BOM, ';', CRLF, fechas dd/mm/yyyy) con 19 columnas y el total dinámico
+ * de la base local (755 en el estado de referencia). El filtro usa los tabs
+ * v2: year=2026&tab=abiertos, con conteo/IDs leídos de la DB.
  * Sale 0 si todo pasa, 1 si hay fallas. Limpia sus temporales.
  */
 
@@ -189,8 +190,9 @@ function et_sheet_xpath(string $sheetXml): ?DOMXPath
 
 $expectedHeaders = [
     'ID', 'Fecha', 'Hora', 'Cliente', 'Categoría', 'Subtipo', 'Proveedor', 'Canal',
-    'Prioridad', 'Estado', 'Título', 'Detalle', 'Fecha resolución', 'Cargado por IA',
-    'Confianza IA', 'Razón IA', 'Creado por',
+    'Prioridad', 'Estado', 'Título', 'Detalle', 'Fecha resolución',
+    'Cierre programado', 'Fecha cierre',
+    'Cargado por IA', 'Confianza IA', 'Razón IA', 'Creado por',
 ];
 $expectedParts = [
     '[Content_Types].xml',
@@ -200,6 +202,15 @@ $expectedParts = [
     'xl/styles.xml',
     'xl/worksheets/sheet1.xml',
 ];
+
+// Conteos dinámicos: la base local tiene altas posteriores al CSV histórico.
+$expectedTotal = (int) db()->query('SELECT COUNT(*) FROM tickets')->fetchColumn();
+$expectedAbiertosIds = array_map('strval', db()->query(
+    "SELECT t.id FROM tickets t JOIN estados e ON e.id = t.estado_id "
+    . "WHERE e.es_final = 0 AND YEAR(t.fecha) = 2026 ORDER BY t.id"
+)->fetchAll(PDO::FETCH_COLUMN));
+sort($expectedAbiertosIds);
+et_check('base con tickets para exportar', $expectedTotal >= 752, 'total=' . $expectedTotal);
 
 // --- Descubrir la base URL (dentro del contenedor Apache escucha en :80) -----
 $candidates = ['http://127.0.0.1', 'http://localhost'];
@@ -292,15 +303,18 @@ if ($zip !== null) {
     if ($xpath !== null) {
         $sheetRows = et_sheet_rows($xpath);
         $dataRows = max(0, count($sheetRows) - 1);
-        et_check('752 filas de datos en XLSX', $dataRows === 752, 'filas=' . $dataRows);
-        et_check('encabezados XLSX exactos', ($sheetRows[0] ?? []) === $expectedHeaders,
+        et_check('filas de datos en XLSX = total local', $dataRows === $expectedTotal,
+            'filas=' . $dataRows . ' esperado=' . $expectedTotal);
+        et_check('encabezados XLSX exactos (19)', ($sheetRows[0] ?? []) === $expectedHeaders,
             implode('|', $sheetRows[0] ?? []));
         $ids = [];
         foreach (array_slice($sheetRows, 1) as $row) {
             $ids[] = $row[0] ?? '';
         }
-        et_check('IDs presentes T0750–T0752',
-            in_array('T0750', $ids, true) && in_array('T0751', $ids, true) && in_array('T0752', $ids, true));
+        et_check('IDs presentes T0750–T0755',
+            in_array('T0750', $ids, true) && in_array('T0751', $ids, true)
+            && in_array('T0752', $ids, true) && in_array('T0753', $ids, true)
+            && in_array('T0754', $ids, true) && in_array('T0755', $ids, true));
     }
 }
 
@@ -325,8 +339,9 @@ et_check('saltos de línea CRLF',
     && !str_contains(str_replace("\r\n", '', $withoutBom), "\n"));
 
 $csvRows = et_csv_rows($csv['body']);
-et_check('752 filas de datos en CSV', count($csvRows) === 753, 'filas=' . count($csvRows));
-et_check('encabezados CSV exactos', ($csvRows[0] ?? []) === $expectedHeaders,
+et_check('filas de datos en CSV = total local', count($csvRows) === $expectedTotal + 1,
+    'filas=' . (count($csvRows) - 1) . ' esperado=' . $expectedTotal);
+et_check('encabezados CSV exactos (19)', ($csvRows[0] ?? []) === $expectedHeaders,
     implode('|', $csvRows[0] ?? []));
 $badWidth = 0;
 $badDate = 0;
@@ -337,26 +352,27 @@ foreach (array_slice($csvRows, 1) as $row) {
         $badWidth++;
         continue;
     }
-    if (preg_match('/^\d{2}\/\d{2}\/\d{4}$/', $row[1]) !== 1) {
-        $badDate++;
-    }
-    if (($row[12] ?? '') !== '' && preg_match('/^\d{2}\/\d{2}\/\d{4}$/', $row[12]) !== 1) {
-        $badDate++;
+    // Fecha de carga (1), resolución (12), cierre programado (13) y cierre (14).
+    foreach ([1, 12, 13, 14] as $dateIndex) {
+        $value = $row[$dateIndex] ?? '';
+        if ($value !== '' && preg_match('/^\d{2}\/\d{2}\/\d{4}$/', $value) !== 1) {
+            $badDate++;
+        }
     }
     if (preg_match('/^\d{2}:\d{2}$/', $row[2]) !== 1) {
         $badTime++;
     }
-    if (!in_array($row[13] ?? null, ['Sí', 'No'], true)) {
+    if (!in_array($row[15] ?? null, ['Sí', 'No'], true)) {
         $badIa++;
     }
 }
-et_check('todas las filas CSV tienen 17 columnas', $badWidth === 0, 'malas=' . $badWidth);
+et_check('todas las filas CSV tienen 19 columnas', $badWidth === 0, 'malas=' . $badWidth);
 et_check('fechas CSV en dd/mm/yyyy', $badDate === 0, 'malas=' . $badDate);
 et_check('horas CSV en HH:MM', $badTime === 0, 'malas=' . $badTime);
 et_check('Cargado por IA = Sí/No', $badIa === 0, 'malas=' . $badIa);
 
-// --- 3. Filtro year=2026&tab=pendientes --------------------------------------
-$filteredXlsx = et_request($base . '/export.php?year=2026&tab=pendientes', $cookieJar);
+// --- 3. Filtro year=2026&tab=abiertos (tabs v2) ------------------------------
+$filteredXlsx = et_request($base . '/export.php?year=2026&tab=abiertos', $cookieJar);
 et_check('GET export.php filtrado status 200', $filteredXlsx['status'] === 200,
     'status=' . $filteredXlsx['status']);
 $filteredPath = et_temp('tkt_exp_filter_');
@@ -379,23 +395,27 @@ if ($filteredZip !== null) {
     }
 }
 sort($filteredIds);
-et_check('filtro XLSX devuelve 3 filas', count($filteredIds) === 3,
-    'filas=' . count($filteredIds) . ' ids=' . implode(',', $filteredIds));
+et_check('filtro XLSX filas = abiertos 2026 de la DB',
+    count($filteredIds) === count($expectedAbiertosIds),
+    'filas=' . count($filteredIds) . ' esperado=' . count($expectedAbiertosIds)
+    . ' ids=' . implode(',', $filteredIds));
 et_check('filtro respeta year=2026', $filteredDatesOk);
-et_check('filtro respeta tab=pendientes',
-    $filteredIds === ['T0750', 'T0751', 'T0752'], 'ids=' . implode(',', $filteredIds));
+et_check('filtro respeta tab=abiertos',
+    $filteredIds === $expectedAbiertosIds,
+    'ids=' . implode(',', $filteredIds) . ' esperado=' . implode(',', $expectedAbiertosIds));
 
-$filteredCsv = et_request($base . '/export.php?year=2026&tab=pendientes&formato=csv', $cookieJar);
+$filteredCsv = et_request($base . '/export.php?year=2026&tab=abiertos&formato=csv', $cookieJar);
 $filteredCsvRows = et_csv_rows($filteredCsv['body']);
-et_check('filtro CSV devuelve 3 filas', count($filteredCsvRows) === 4,
-    'filas=' . (count($filteredCsvRows) - 1));
+et_check('filtro CSV filas = abiertos 2026 de la DB',
+    count($filteredCsvRows) === count($expectedAbiertosIds) + 1,
+    'filas=' . (count($filteredCsvRows) - 1) . ' esperado=' . count($expectedAbiertosIds));
 $filteredCsvIds = [];
 foreach (array_slice($filteredCsvRows, 1) as $row) {
     $filteredCsvIds[] = $row[0] ?? '';
 }
 sort($filteredCsvIds);
 et_check('filtro CSV coincide con XLSX',
-    $filteredCsvIds === ['T0750', 'T0751', 'T0752'], 'ids=' . implode(',', $filteredCsvIds));
+    $filteredCsvIds === $expectedAbiertosIds, 'ids=' . implode(',', $filteredCsvIds));
 
 // --- 4. Acceso sin sesión ----------------------------------------------------
 $anon = et_request($base . '/export.php');

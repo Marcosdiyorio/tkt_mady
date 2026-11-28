@@ -1,9 +1,12 @@
 <?php
 /**
- * tkt Mady — test del servicio de tickets (WP-30).
+ * tkt Mady — test del servicio de tickets (WP-30 / WP-76a v2).
  * Uso: docker compose exec -T web php tests/tickets_test.php
  *
- * Trabaja sobre tkt_mady (752 tickets, contador 752) y limpia todo lo creado.
+ * Trabaja sobre tkt_mady con conteos dinámicos (estado de referencia:
+ * 755 tickets, contador 755, 749 Cerrado). Capta el estado inicial, crea
+ * tickets en estado abierto, verifica y limpia todo lo creado, restaurando
+ * el contador y los catálogos. No modifica los tickets Cerrado ni T0750–T0755.
  */
 
 declare(strict_types=1);
@@ -31,21 +34,27 @@ function tt_check(string $label, bool $ok, string $detail = ''): void
 $pdo = db();
 $count = static fn(string $sql): int => (int) $pdo->query($sql)->fetchColumn();
 
-// Preflight: no trabajar sobre una base con estado inesperado.
+// Preflight: trabajar sobre una base coherente, sin asumir el 752/752 de v1.
+// El dataset histórico tiene 752 filas; la base local puede tener altas (755).
 $initialTickets = $count('SELECT COUNT(*) FROM tickets');
 $initialCounter = $count('SELECT ultimo FROM contador_tickets WHERE id = 1');
-if ($initialTickets !== 752 || $initialCounter !== 752) {
+$initialCerrados = $count(
+    "SELECT COUNT(*) FROM tickets t JOIN estados e ON e.id = t.estado_id WHERE e.nombre = 'Cerrado'"
+);
+if ($initialTickets < 752 || $initialCounter < $initialTickets || $initialCerrados < 749) {
     fwrite(
         STDERR,
         sprintf(
-            "ERROR: estado inicial inesperado (tickets=%d, contador=%d). Se esperaban 752/752. "
-            . "No se creó nada; restaurá la base antes de repetir el test.\n",
+            "ERROR: estado inicial inesperado (tickets=%d, contador=%d, cerrados=%d). "
+            . "Se esperaban al menos 752/752/749. No se creó nada; restaurá la base antes de repetir el test.\n",
             $initialTickets,
-            $initialCounter
+            $initialCounter,
+            $initialCerrados
         )
     );
     exit(1);
 }
+$expectedFirstId = 'T' . str_pad((string) ($initialCounter + 1), 4, '0', STR_PAD_LEFT);
 
 $stmt = $pdo->prepare('SELECT ultima_vez_usado FROM clientes WHERE id = 1');
 $stmt->execute();
@@ -78,12 +87,19 @@ try {
     // 1) Alta válida como admin (modo rápido por defecto).
     $ticket = ticket_create($input, $admin, false);
     $createdIds[] = $ticket['id'];
-    tt_check('alta: ID T0753', $ticket['id'] === 'T0753', (string) $ticket['id']);
+    tt_check('alta: ID ' . $expectedFirstId, $ticket['id'] === $expectedFirstId, (string) $ticket['id']);
     tt_check('alta: cargado_por_ia=1', (int) $ticket['cargado_por_ia'] === 1);
     tt_check('alta: estado Pendiente', $ticket['estado'] === 'Pendiente' && (int) $ticket['es_final'] === 0);
     tt_check('alta: nombres resueltos', $ticket['cliente'] === 'Empresa 01' && $ticket['categoria'] === 'Logística'
         && $ticket['canal'] === 'Web' && $ticket['prioridad'] === 'Normal');
-    tt_check('alta: columnas del contrato', count($ticket) === 27 && array_key_exists('estado_color', $ticket));
+    // v2: ticket_fetch() devuelve 29 claves, incluidas las dos fechas de cierre.
+    tt_check('alta: columnas del contrato (29)', count($ticket) === 29
+        && array_key_exists('estado_color', $ticket)
+        && array_key_exists('fecha_cierre_programado', $ticket)
+        && array_key_exists('fecha_cierre', $ticket),
+        'claves=' . count($ticket));
+    tt_check('alta: fechas de cierre iniciales vacías',
+        $ticket['fecha_cierre_programado'] === null && $ticket['fecha_cierre'] === null);
     tt_check('alta: hora normalizada', preg_match('/^[0-2][0-9]:[0-5][0-9]:00$/', (string) $ticket['hora']) === 1);
 
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM historial_tickets WHERE ticket_id = ? AND campo_modificado = 'creado'");
@@ -95,7 +111,8 @@ try {
     $ultimaDespues = (string) $stmt->fetchColumn();
     tt_check('alta: ultima_vez_usado actualizado', $ultimaDespues !== $ultimaOriginal,
         $ultimaOriginal . ' -> ' . $ultimaDespues);
-    tt_check('alta: contador en 753', $count('SELECT ultimo FROM contador_tickets WHERE id = 1') === 753);
+    tt_check('alta: contador avanzó a ' . ($initialCounter + 1),
+        $count('SELECT ultimo FROM contador_tickets WHERE id = 1') === $initialCounter + 1);
 
     // 2) Validaciones: ninguna debe consumir ID ni escribir en la base.
     $invalidCases = [
@@ -114,7 +131,8 @@ try {
             tt_check('validación: ' . $label, false, get_class($e));
         }
     }
-    tt_check('validación: sin IDs consumidos', $count('SELECT ultimo FROM contador_tickets WHERE id = 1') === 753);
+    tt_check('validación: sin IDs consumidos',
+        $count('SELECT ultimo FROM contador_tickets WHERE id = 1') === $initialCounter + 1);
 
     // 3) Edición de título como admin y rechazo como viewer.
     $nuevoTitulo = 'Verificación WP-30 con título editado';
@@ -141,10 +159,14 @@ try {
         tt_check('update: viewer rechazado', false, get_class($e));
     }
 
-    // 4) Filtros y orden.
-    $pendientes = ticket_fetch_list(ticket_filters_from_request(['tab' => 'pendientes']), 25, 0);
-    tt_check('filtro: tab pendientes incluye el ticket',
+    // 4) Filtros y orden (tabs v2: "pendientes" sigue siendo alias de "abiertos").
+    $pendientes = ticket_fetch_list(ticket_filters_from_request(['tab' => 'abiertos']), 25, 0);
+    tt_check('filtro: tab abiertos incluye el ticket',
         in_array($ticket['id'], array_column($pendientes, 'id'), true));
+
+    $alias = ticket_fetch_list(ticket_filters_from_request(['tab' => 'pendientes']), 25, 0);
+    tt_check('filtro: alias pendientes equivale a abiertos',
+        count($alias) === count($pendientes));
 
     $todos = ticket_fetch_list(ticket_filters_from_request(['tab' => 'todos']), 25, 0);
     tt_check('filtro: tab todos incluye el ticket',
@@ -236,7 +258,7 @@ try {
     tt_check('concurrencia: al menos 5 altas OK', count($idsParallelos) >= 5,
         'obtenidas=' . count($idsParallelos));
     tt_check('concurrencia: IDs únicos', count(array_unique($idsParallelos)) === count($idsParallelos));
-    $esperado = 753 + count($idsParallelos);
+    $esperado = $initialCounter + 1 + count($idsParallelos);
     $contadorFinal = $count('SELECT ultimo FROM contador_tickets WHERE id = 1');
     tt_check('concurrencia: contador avanzado', $contadorFinal === $esperado,
         'esperado=' . $esperado . ' obtenido=' . $contadorFinal);
@@ -249,20 +271,31 @@ try {
 } catch (Throwable $e) {
     tt_check('sin excepciones inesperadas', false, get_class($e) . ': ' . $e->getMessage());
 } finally {
-    // 6) Limpieza total de lo creado por el test.
+    // 6) Limpieza total de lo creado por el test; no se tocan los tickets
+    //    históricos ni los locales T0750–T0755.
     foreach ($createdIds as $idCreado) {
+        $stmt = $pdo->prepare('DELETE FROM ticket_comentarios WHERE ticket_id = ?');
+        $stmt->execute([$idCreado]);
         $stmt = $pdo->prepare('DELETE FROM historial_tickets WHERE ticket_id = ?');
         $stmt->execute([$idCreado]);
         $stmt = $pdo->prepare('DELETE FROM tickets WHERE id = ?');
         $stmt->execute([$idCreado]);
     }
-    $pdo->exec('UPDATE contador_tickets SET ultimo = 752 WHERE id = 1');
+    $stmt = $pdo->prepare('UPDATE contador_tickets SET ultimo = ? WHERE id = 1');
+    $stmt->execute([$initialCounter]);
     $stmt = $pdo->prepare('UPDATE clientes SET ultima_vez_usado = ? WHERE id = 1');
     $stmt->execute([$ultimaOriginal]);
 }
 
-tt_check('limpieza: 752 tickets intactos', $count('SELECT COUNT(*) FROM tickets') === 752);
-tt_check('limpieza: contador restaurado', $count('SELECT ultimo FROM contador_tickets WHERE id = 1') === 752);
+tt_check('limpieza: tickets intactos', $count('SELECT COUNT(*) FROM tickets') === $initialTickets,
+    'inicial=' . $initialTickets . ' actual=' . $count('SELECT COUNT(*) FROM tickets'));
+tt_check('limpieza: contador restaurado',
+    $count('SELECT ultimo FROM contador_tickets WHERE id = 1') === $initialCounter);
+$cerradosFinales = $count(
+    "SELECT COUNT(*) FROM tickets t JOIN estados e ON e.id = t.estado_id WHERE e.nombre = 'Cerrado'"
+);
+tt_check('limpieza: tickets Cerrado intactos', $cerradosFinales === $initialCerrados,
+    'inicial=' . $initialCerrados . ' actual=' . $cerradosFinales);
 $stmt = $pdo->prepare('SELECT ultima_vez_usado FROM clientes WHERE id = 1');
 $stmt->execute();
 tt_check('limpieza: ultima_vez_usado restaurado', (string) $stmt->fetchColumn() === $ultimaOriginal);
