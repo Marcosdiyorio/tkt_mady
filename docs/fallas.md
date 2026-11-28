@@ -243,3 +243,13 @@ para revisar después.
 - **Acción:** el orquestador ejecutó `tests/cron_test.php` (25/25), cron `--dry-run` (0), 403 de `/cron/` y health.
 - **Estado:** CORREGIDO. WP-75 aceptado por verificación del orquestador.
 
+### F-019 · WP-74 · Revisión de integración · 2026-11-28 12:55
+
+- **Agente/modelo:** orquestador
+- **Síntoma:** el modal no podía cambiar el cliente porque `api/ticket_detail.php` no devolvía `catalogos.clientes` (el JS lo toleraba, pero dejaba el select deshabilitado).
+- **Comando:** revisión de `api/ticket_detail.php` y `ticket-modal.js`.
+- **Error:** gap funcional entre el contrato §12.5 y la necesidad del ABM.
+- **Archivos:** `api/ticket_detail.php`, `tests/ticket_actions_test.php`, `docs/contratos.md`.
+- **Acción:** agregar `clientes` a `catalogos`; actualizar el test a 7 catálogos y el contrato.
+- **Estado:** CORREGIDO. `tests/ticket_actions_test.php` 77/77; el modal ya puede cambiar cliente.
+

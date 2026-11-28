@@ -1,8 +1,8 @@
 # Estado de ejecución — tkt Mady
 
-**Última actualización:** 2026-11-28 (WP-72/73/75 completados)
-**Gate actual:** Gates 9, 10 y 11 — **DONE**
-**Próximo WP:** WP-74 (modal ABM)
+**Última actualización:** 2026-11-28 (WP-74 completado)
+**Gate actual:** Gates 9, 10 y 11 — **DONE**; Gate 12 en curso (WP-76)
+**Próximo WP:** WP-76 (tests, QA, seguridad y regresión v2)
 **Deploy productivo:** WP-61, pendiente de FTP/acceso del usuario
 
 ## Leyenda
@@ -46,7 +46,7 @@
 | WP-71b | Filtros/orden + update API | OK | 1 | 2076f7a | 60/60; orden/tabs/q |
 | WP-72 | Tickets + nav + dashboard sin tabla | OK | 1 | 9f45166 | 755/6; dashboard sin tabla |
 | WP-73 | APIs detalle/comentar/resolver/cerrar/reabrir | OK | 1 | ebb29f8 | 77/77; F-016/F-017 |
-| WP-74 | Modal ABM | PENDIENTE | 0 | — | Depende WP-72/73 |
+| WP-74 | Modal ABM | OK | 1 | a785f13 | + fix e2a5802; F-019 |
 | WP-75 | Cron + fallback login + deploy | OK | 1 | ed15334 | 25/25; F-018 |
 | WP-76 | Tests, QA, seguridad y regresión v2 | PENDIENTE | 0 | — | Depende WP-70..75 |
 | WP-61 | Smoke productivo | PENDIENTE-USUARIO | 0 | — | Requiere FTP/acceso |
@@ -107,6 +107,7 @@ Agregar una línea por WP aceptado:
 2026-11-28 · WP-72 · OK · commit 9f45166 · Tickets/nav/dashboard; 755/6
 2026-11-28 · WP-73 · OK · commit ebb29f8 · APIs modal; 77/77; F-016/F-017
 2026-11-28 · WP-75 · OK · commit ed15334 · cron/fallback/deploy; 25/25; F-018
+2026-11-28 · WP-74 · OK · commit a785f13 + e2a5802 · modal ABM; F-019
 ```
 
 ## Pendientes del usuario
