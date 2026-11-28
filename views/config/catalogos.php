@@ -25,8 +25,8 @@ $categorias = $cat === 'subtipos' ? config_catalogos_rows('categorias') : [];
 $hasActivo = catalog_has_activo($cat);
 $isSubtipos = $cat === 'subtipos';
 $isColor = in_array($cat, ['prioridades', 'estados'], true);
-$colSpan = 3 + ($isSubtipos ? 1 : 0) + ($isColor ? 1 : 0) + ($cat === 'estados' ? 1 : 0) + ($hasActivo ? 1 : 0);
-// 3 fijas: Nombre, Tickets y Acciones.
+// 3 fijas: Nombre, Tickets y Acciones. En estados, 3 propias: Orden, Final y Bloqueo.
+$colSpan = 3 + ($isSubtipos ? 1 : 0) + ($isColor ? 1 : 0) + ($cat === 'estados' ? 3 : 0) + ($hasActivo ? 1 : 0);
 
 $actionUrl = 'configuracion.php?tab=catalogos&cat=' . e($cat);
 $pageJs[] = 'assets/js/config-catalogos.js';
@@ -80,12 +80,32 @@ $renderCatalogFields = static function (array $row, string $idPrefix, bool $isEd
     <?php endif; ?>
 
     <?php if ($cat === 'estados'): ?>
-      <?php $esFinal = (int) ($row['es_final'] ?? 0) === 1; ?>
+      <?php
+      $orden = $isEdit ? (int) ($row['orden'] ?? 50) : '';
+      if (is_int($orden) && $orden < 1) {
+          $orden = 50;
+      }
+      $esFinal = (int) ($row['es_final'] ?? 0) === 1;
+      $bloqueaEdicion = (int) ($row['bloquea_edicion'] ?? 0) === 1;
+      ?>
+      <div class="field">
+        <label for="<?= e($idPrefix) ?>-orden">Orden <span class="req">*</span></label>
+        <input id="<?= e($idPrefix) ?>-orden" name="orden" type="number"
+               min="1" max="255" step="1" inputmode="numeric"
+               value="<?= e((string) $orden) ?>" required>
+      </div>
       <div class="field cat-check-field">
         <label class="cat-check" for="<?= e($idPrefix) ?>-final">
           <input type="hidden" name="es_final" value="0">
           <input id="<?= e($idPrefix) ?>-final" type="checkbox" name="es_final" value="1"<?= $esFinal ? ' checked' : '' ?>>
           <span>Es estado final</span>
+        </label>
+      </div>
+      <div class="field cat-check-field">
+        <label class="cat-check" for="<?= e($idPrefix) ?>-bloquea">
+          <input type="hidden" name="bloquea_edicion" value="0">
+          <input id="<?= e($idPrefix) ?>-bloquea" type="checkbox" name="bloquea_edicion" value="1"<?= $bloqueaEdicion ? ' checked' : '' ?>>
+          <span>Bloquea edición</span>
         </label>
       </div>
     <?php endif; ?>
@@ -125,7 +145,7 @@ $renderCatalogFields = static function (array $row, string $idPrefix, bool $isEd
           <th>Nombre</th>
           <?php if ($isSubtipos): ?><th>Categoría</th><?php endif; ?>
           <?php if ($isColor): ?><th>Color</th><?php endif; ?>
-          <?php if ($cat === 'estados'): ?><th>Final</th><?php endif; ?>
+          <?php if ($cat === 'estados'): ?><th>Orden</th><th>Final</th><th>Bloqueo</th><?php endif; ?>
           <?php if ($hasActivo): ?><th>Estado</th><?php endif; ?>
           <th>Tickets</th>
           <th>Acciones</th>
@@ -166,8 +186,11 @@ $renderCatalogFields = static function (array $row, string $idPrefix, bool $isEd
           <?php endif; ?>
 
           <?php if ($cat === 'estados'): ?>
+            <td data-label="Orden"><span class="cat-usage"><?= e((string) (int) ($row['orden'] ?? 0)) ?></span></td>
             <?php $esFinal = (int) ($row['es_final'] ?? 0) === 1; ?>
             <td data-label="Final"><span class="config-badge <?= $esFinal ? 'on' : 'off' ?>"><?= $esFinal ? 'Sí' : 'No' ?></span></td>
+            <?php $bloqueaEdicion = (int) ($row['bloquea_edicion'] ?? 0) === 1; ?>
+            <td data-label="Bloqueo"><span class="config-badge <?= $bloqueaEdicion ? 'on' : 'off' ?>"><?= $bloqueaEdicion ? 'Sí' : 'No' ?></span></td>
           <?php endif; ?>
 
           <?php if ($hasActivo): ?>

@@ -130,6 +130,10 @@ if (!function_exists('config_catalogos_rows')) {
             $sql = 'SELECT s.*, c.nombre AS categoria_nombre FROM subtipos s '
                 . 'JOIN categorias c ON c.id = s.categoria_id '
                 . 'ORDER BY s.categoria_id ASC, s.nombre ASC';
+        } elseif ($cat === 'estados') {
+            // v2: el workflow consume los estados en este orden; el ABM debe
+            // mostrar exactamente el mismo criterio (WP-70b).
+            $sql = 'SELECT * FROM estados ORDER BY orden ASC, nombre ASC';
         } else {
             $sql = 'SELECT * FROM ' . $cat . ' ORDER BY nombre ASC';
         }
@@ -255,11 +259,29 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     }
 
     $esFinal = 0;
+    $orden = 0;
+    $bloqueaEdicion = 0;
     if ($cat === 'estados' && ($op === 'create' || $op === 'edit')) {
         // El form envía un hidden es_final=0 antes del checkbox es_final=1:
         // vale "1" solo si el checkbox quedó tildado.
         $rawFinal = $_POST['es_final'] ?? null;
         $esFinal = (is_string($rawFinal) || is_int($rawFinal)) && (string) $rawFinal === '1' ? 1 : 0;
+
+        // orden: entero obligatorio entre 1 y 255 (estados.orden es TINYINT).
+        $rawOrden = $_POST['orden'] ?? null;
+        if ((!is_string($rawOrden) && !is_int($rawOrden))
+            || !ctype_digit(trim((string) $rawOrden))) {
+            $fail('Ingresá un orden válido (entre 1 y 255).');
+        }
+        $orden = (int) trim((string) $rawOrden);
+        if ($orden < 1 || $orden > 255) {
+            $fail('El orden debe estar entre 1 y 255.');
+        }
+
+        // Mismo patrón que es_final: hidden 0 + checkbox 1.
+        $rawBloquea = $_POST['bloquea_edicion'] ?? null;
+        $bloqueaEdicion = (is_string($rawBloquea) || is_int($rawBloquea))
+            && (string) $rawBloquea === '1' ? 1 : 0;
     }
 
     try {
@@ -299,8 +321,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 $stmt = db()->prepare('INSERT INTO ' . $table . ' (nombre, activo) VALUES (?, 1)');
                 $stmt->execute([$nombre]);
             } elseif ($cat === 'estados') {
-                $stmt = db()->prepare('INSERT INTO estados (nombre, es_final, color_hex) VALUES (?, ?, ?)');
-                $stmt->execute([$nombre, $esFinal, $color]);
+                $stmt = db()->prepare(
+                    'INSERT INTO estados (nombre, orden, es_final, bloquea_edicion, color_hex) '
+                    . 'VALUES (?, ?, ?, ?, ?)'
+                );
+                $stmt->execute([$nombre, $orden, $esFinal, $bloqueaEdicion, $color]);
             } else {
                 $stmt = db()->prepare('INSERT INTO prioridades (nombre, color_hex) VALUES (?, ?)');
                 $stmt->execute([$nombre, $color]);
@@ -313,8 +338,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 $stmt = db()->prepare('UPDATE ' . $table . ' SET nombre = ? WHERE id = ?');
                 $stmt->execute([$nombre, $id]);
             } elseif ($cat === 'estados') {
-                $stmt = db()->prepare('UPDATE estados SET nombre = ?, color_hex = ?, es_final = ? WHERE id = ?');
-                $stmt->execute([$nombre, $color, $esFinal, $id]);
+                $stmt = db()->prepare(
+                    'UPDATE estados SET nombre = ?, orden = ?, color_hex = ?, es_final = ?, '
+                    . 'bloquea_edicion = ? WHERE id = ?'
+                );
+                $stmt->execute([$nombre, $orden, $color, $esFinal, $bloqueaEdicion, $id]);
             } else {
                 $stmt = db()->prepare('UPDATE prioridades SET nombre = ?, color_hex = ? WHERE id = ?');
                 $stmt->execute([$nombre, $color, $id]);
