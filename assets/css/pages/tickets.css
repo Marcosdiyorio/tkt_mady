@@ -1,30 +1,28 @@
 /* ==========================================================================
-   tkt Mady · tickets (WP-72)
-   Se carga después de assets/css/style.css. Filtros, tabs, tabla de 10 columnas,
-   tarjetas en móvil, paginación, CTA y estado vacío. Sin frameworks ni CDN.
+   tkt Mady · tickets v3 (WP-83).
+   Se carga después de assets/css/style.css. Barra, tabs, tabla de 10 columnas,
+   tarjetas en móvil, paginación, estado vacío y modal de filtros.
+   Tokens y tipografía del brief § 2 / § 5. Sin frameworks, CDN ni mayúsculas.
    ========================================================================== */
 
 .tickets-page { min-width: 0; }
 
 /* --------------------------------------------------------------------------
-   Filtros
+   Barra: tabs + Personalizar + Exportar
    -------------------------------------------------------------------------- */
-.tickets-page .filters { min-width: 0; }
-.tickets-page .tickets-search { flex: 2 1 230px; }
-.tickets-page .filters .actions { flex: 1 1 100%; margin-left: 0; }
-.tickets-page .filters .actions .btn { flex: 0 1 auto; }
-
-/* Barra: tabs + Personalizar + Exportar */
 .tickets-page .tickets-toolbar {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 14px;
   min-width: 0;
+  margin-bottom: 16px;
+  padding: 8px 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
-.tickets-page .tickets-toolbar .tickets-tabs { margin-bottom: 0; }
 .tickets-page .tickets-toolbar-actions {
   display: flex;
   align-items: center;
@@ -32,10 +30,11 @@
   flex-wrap: wrap;
   min-width: 0;
 }
+.tickets-page .tickets-toolbar-actions .btn { min-height: 36px; }
 .tickets-page .tickets-toolbar-actions .btn.is-active {
   background: var(--high);
   border-color: var(--high);
-  color: #fff;
+  color: var(--on-high);
 }
 .tickets-page .tickets-toolbar-actions .btn.is-active:hover {
   background: var(--high);
@@ -46,8 +45,8 @@
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
-  margin-left: 6px;
-  padding: 2px 8px;
+  margin-left: 8px;
+  padding: 3px 10px;
   border: 1px solid var(--pending-line);
   border-radius: 999px;
   background: var(--pending-bg);
@@ -56,10 +55,53 @@
   font-weight: 600;
   line-height: 1.5;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Modal de filtros */
+/* --------------------------------------------------------------------------
+   Tabs de la lista (links para preservar los filtros en la URL)
+   -------------------------------------------------------------------------- */
+.tickets-page .tickets-tabs.seg {
+  display: inline-flex;
+  max-width: 100%;
+  margin-bottom: 0;
+  padding: 2px;
+  gap: 2px;
+  background: var(--soft);
+  border: 0;
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.tickets-page .tickets-tabs a {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 7px 13px;
+  min-height: 32px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: var(--font-ui);
+  text-decoration: none;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+}
+.tickets-page .tickets-tabs a:hover { color: var(--ink); background: var(--hover); }
+.tickets-page .tickets-tabs a.active {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Modal de filtros (sin Exportar adentro)
+   -------------------------------------------------------------------------- */
 .tickets-page .tickets-filters-panel { width: min(100%, 680px); }
+.tickets-page .tickets-filters-panel .modal-head { border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.tickets-page .tickets-filters-panel .modal-head h2 { font-size: 20px; }
 .tickets-page .tickets-filters-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -78,71 +120,101 @@
 .tickets-page .tickets-filters-actions .btn { flex: 0 1 auto; }
 
 /* --------------------------------------------------------------------------
-   Tabs de la lista (links para preservar los filtros en la URL)
-   -------------------------------------------------------------------------- */
-.tickets-page .tickets-tabs {
-  display: inline-flex;
-  max-width: 100%;
-  margin-bottom: 14px;
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
-.tickets-page .tickets-tabs a {
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  padding: 7px 14px;
-  border-radius: 7px;
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-}
-.tickets-page .tickets-tabs a:hover { color: var(--ink); }
-.tickets-page .tickets-tabs a.active {
-  background: var(--card);
-  color: var(--ink);
-  box-shadow: var(--shadow);
-  font-weight: 600;
-}
-
-/* --------------------------------------------------------------------------
-   Tarjeta y tabla
+   Tarjeta, cabecera y tabla
    -------------------------------------------------------------------------- */
 .tickets-page .tickets-card { min-width: 0; }
-.tickets-page .table-summary { font-size: 12px; margin: 0; }
-.tickets-page .table-wrap { overflow-x: auto; }
+.tickets-page .tickets-card .card-head { margin-bottom: 14px; }
+.tickets-page .tickets-card .card-head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tickets-page .tickets-card .card-head h3 > .muted {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.tickets-page .table-summary {
+  font-size: 12px;
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.tickets-page .table-wrap {
+  overflow-x: auto;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  min-width: 0;
+}
 
-.tickets-page .tickets-table { min-width: 0; font-size: 12px; table-layout: auto; }
+.tickets-page .tickets-table { min-width: 0; font-size: 13px; table-layout: auto; }
 .tickets-page .tickets-table th,
-.tickets-page .tickets-table td { padding: 9px 7px; vertical-align: middle; }
-.tickets-page .tickets-table th { white-space: nowrap; }
-.tickets-page .tickets-table td { overflow-wrap: anywhere; }
-.tickets-page .tickets-table .pill { white-space: nowrap; border: 1px solid transparent; }
+.tickets-page .tickets-table td { padding: 10px 9px; vertical-align: middle; }
+.tickets-page .tickets-table th {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-ui);
+  letter-spacing: 0;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.tickets-page .tickets-table td {
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: break-word;
+}
+.tickets-page .tickets-table tbody tr:last-child td { border-bottom: 0; }
+.tickets-page .tickets-table tbody tr { cursor: pointer; }
+.tickets-page .tickets-table tbody tr:hover { background: var(--hover); }
+.tickets-page .tickets-table tbody tr:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+  background: var(--hover);
+}
+.tickets-page .tickets-table .pill {
+  white-space: nowrap;
+  border: 1px solid transparent;
+  font-variant-numeric: tabular-nums;
+}
 .tickets-page .tickets-table .tickets-title { min-width: 180px; }
 .tickets-page .tickets-table td[data-label="ID"] b { white-space: nowrap; }
 .tickets-page .tickets-table td[data-label="Fecha/hora"],
 .tickets-page .tickets-table td[data-label="Fecha resolución"],
 .tickets-page .tickets-table td[data-label="Cierre programado"],
 .tickets-page .tickets-table td[data-label="Fecha cierre"] { white-space: nowrap; }
-.tickets-page .tickets-table .tickets-view { padding: 5px 11px; font-size: 12px; }
-.tickets-page .tickets-table tbody tr { cursor: pointer; }
-.tickets-page .tickets-table tbody tr:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: -2px;
+
+/* El cliente no se parte nunca en desktop: sin guiones, sin letras sueltas. */
+.tickets-page .tickets-table td[data-label="Cliente"] {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+  min-width: 150px;
 }
 
 /* --------------------------------------------------------------------------
    Estado vacío
    -------------------------------------------------------------------------- */
-.tickets-page .tickets-empty { padding: 48px 20px; min-height: 240px; }
+.tickets-page .tickets-empty {
+  padding: 48px 20px;
+  min-height: 240px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+}
 .tickets-page .tickets-empty .illustration {
   background: var(--soft);
   color: var(--brand);
   font-size: 34px;
 }
+.tickets-page .tickets-empty p { max-width: 360px; }
+.tickets-page .tickets-empty .btn { margin-top: 14px; }
 
 /* --------------------------------------------------------------------------
    Paginación
@@ -154,29 +226,38 @@
   gap: 12px;
   flex-wrap: wrap;
   min-width: 0;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
 }
+.tickets-page .tickets-pager .btn { min-height: 34px; }
 .tickets-page .tickets-pager .pager-info {
   font-size: 12px;
   color: var(--muted);
   text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 .tickets-page .tickets-pager .btn.disabled { opacity: .45; pointer-events: none; }
 
 /* --------------------------------------------------------------------------
-   Tablet "ancha" (961–1180px): las 11 columnas no caben sin comprimir.
-   Se afloja el nowrap de las cabeceras de fecha y se reduce el padding para
-   que .table-wrap no scrollorice internamente (scrollWidth <= clientWidth).
-   Por debajo de 960px se usan tarjetas; por encima de 1180px hay espacio
-   suficiente y se conserva la tabla completa.
+   Tablet "ancha" (961–1180px): con 10 columnas se ajusta la escala antes que
+   partir el nombre del cliente. Si aun así no entra, el scroll es de tabla.
    -------------------------------------------------------------------------- */
 @media (min-width: 961px) and (max-width: 1180px) {
-  .tickets-page .tickets-table th {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
+  .tickets-page .tickets-table { font-size: 12px; }
+  .tickets-page .tickets-table th { white-space: normal; overflow-wrap: break-word; }
   .tickets-page .tickets-table th,
   .tickets-page .tickets-table td { padding: 8px 5px; }
   .tickets-page .tickets-table .tickets-title { min-width: 140px; }
+  .tickets-page .tickets-table td[data-label="Cliente"] { min-width: 150px; }
+  .tickets-page .tickets-table td[data-label="Fecha/hora"],
+  .tickets-page .tickets-table td[data-label="Fecha resolución"],
+  .tickets-page .tickets-table td[data-label="Cierre programado"],
+  .tickets-page .tickets-table td[data-label="Fecha cierre"] {
+    font-size: 11px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -184,7 +265,7 @@
    Se aplica desde 960px para que las 10 columnas nunca obliguen a desplazarse.
    -------------------------------------------------------------------------- */
 @media (max-width: 960px) {
-  .tickets-page .table-wrap { overflow: visible; margin: 0; padding: 0; }
+  .tickets-page .table-wrap { overflow: visible; margin: 0; padding: 0; border: 0; }
   .tickets-page .tickets-table { min-width: 0; }
   .tickets-page .tickets-table,
   .tickets-page .tickets-table thead,
@@ -195,12 +276,13 @@
   .tickets-page .tickets-table thead { display: none; }
   .tickets-page .tickets-table tbody tr {
     border: 1px solid var(--line);
-    border-radius: 11px;
+    border-radius: var(--radius);
     padding: 12px 14px;
     margin-bottom: 10px;
     background: var(--card);
     min-width: 0;
   }
+  .tickets-page .tickets-table tbody tr:hover { background: var(--hover); }
   .tickets-page .tickets-table tbody tr.is-pending { border-color: var(--pending-line); }
   .tickets-page .tickets-table tbody td {
     border: 0;
@@ -210,15 +292,15 @@
     gap: 12px;
     align-items: center;
     min-width: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     white-space: normal;
   }
   .tickets-page .tickets-table tbody td::before {
     content: attr(data-label);
     color: var(--muted);
     font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: .04em;
+    font-family: var(--font-ui);
+    letter-spacing: 0;
     flex-shrink: 0;
   }
   .tickets-page .tickets-table tbody td[data-label="Título"] {
@@ -227,8 +309,22 @@
     gap: 2px;
   }
   .tickets-page .tickets-table tbody td[data-label="Título"]::before { margin-bottom: 2px; }
-  .tickets-page .tickets-table tbody td[data-label="Acción"] { padding-top: 10px; }
   .tickets-page .tickets-table .tickets-title { min-width: 0; }
+  .tickets-page .tickets-table td[data-label="Fecha/hora"],
+  .tickets-page .tickets-table td[data-label="Fecha resolución"],
+  .tickets-page .tickets-table td[data-label="Cierre programado"],
+  .tickets-page .tickets-table td[data-label="Fecha cierre"] { white-space: normal; }
+
+  /* Mobile: wrap por palabras, nunca una letra suelta. */
+  .tickets-page .tickets-table tbody td[data-label="Cliente"] {
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
+    min-width: 0;
+  }
+  .tickets-page .tickets-filters-form { grid-template-columns: 1fr; }
+  .tickets-page .tickets-filters-form .tickets-search,
+  .tickets-page .tickets-filters-actions { grid-column: auto; }
 }
 
 @media (max-width: 760px) {
@@ -238,13 +334,13 @@
 }
 
 @media (max-width: 640px) {
-  .tickets-page .filters .actions .btn { flex: 1 1 auto; }
-  .tickets-page .tickets-tabs { width: 100%; }
+  .tickets-page .tickets-tabs {
+    width: 100%;
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
   .tickets-page .tickets-tabs a { flex: 1 1 auto; justify-content: center; }
   .tickets-page .pager { gap: 8px; }
-  .tickets-page .tickets-filters-form { grid-template-columns: 1fr; }
-  .tickets-page .tickets-filters-form .tickets-search,
-  .tickets-page .tickets-filters-actions { grid-column: auto; }
   .tickets-page .tickets-filters-actions { justify-content: stretch; }
   .tickets-page .tickets-filters-actions .btn { flex: 1 1 auto; }
 }

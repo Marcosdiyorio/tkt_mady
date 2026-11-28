@@ -1,7 +1,8 @@
 /*
- * tkt Mady · lista de tickets (WP-72)
- * Abre el modal del ticket al hacer clic en una fila o en el botón "Ver".
+ * tkt Mady · lista de tickets (WP-72, v3 en WP-83)
+ * Abre el modal del ticket al hacer clic en cualquier parte de la fila.
  * También responde a Enter/Espacio cuando la fila tiene el foco.
+ * Gestiona apertura/cierre del modal de filtros (Escape y backdrop).
  * Si WP-74 todavía no cargó window.openTicketModal, no hace nada.
  * Sin dependencias, sin logs de debug.
  */

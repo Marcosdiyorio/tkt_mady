@@ -1,7 +1,7 @@
 <?php
 /**
- * tkt Mady — listado de tickets (WP-72).
- * Contrato: docs/contratos.md § 12.4 (lista, filtros, tabs y orden).
+ * tkt Mady — listado de tickets (WP-72, v3 en WP-83).
+ * Contrato: docs/contratos.md § 12.4 y § 13.5 (lista, filtros, tabs y orden).
  *
  * Acceso: cualquier usuario autenticado (admin y viewer). El ABM completes
  * el modal de WP-74; acá solo se deja el contenedor y se carga su JS/CSS.
@@ -166,7 +166,7 @@ require __DIR__ . '/inc/layout_header.php';
     <div class="tickets-toolbar-actions">
       <button type="button" class="btn<?= $hasActiveFilters ? ' is-active' : '' ?>" id="ticketsFiltersOpen"
               aria-haspopup="dialog" aria-controls="ticketsFiltersModal">Personalizar</button>
-      <a class="btn primary" id="ticketsExport" href="<?= e($exportUrl) ?>">Exportar Excel</a>
+      <a class="btn primary" id="ticketsExport" href="<?= e($exportUrl) ?>">Exportar</a>
     </div>
   </div>
 
@@ -249,7 +249,9 @@ require __DIR__ . '/inc/layout_header.php';
     <div class="card-head">
       <h3>
         Tickets <span class="muted">· <?= number_format($total, 0, ',', '.') ?></span>
+<?php if (!$hasActiveFilters): ?>
         <span class="tickets-open-badge" title="Tickets abiertos con los filtros actuales"><?= e($openLabel) ?></span>
+<?php endif; ?>
       </h3>
       <p class="muted table-summary">Mostrando <?= number_format($desde, 0, ',', '.') ?>–<?= number_format($hasta, 0, ',', '.') ?> de <?= number_format($total, 0, ',', '.') ?></p>
     </div>
@@ -276,7 +278,6 @@ require __DIR__ . '/inc/layout_header.php';
             <th>Fecha resolución</th>
             <th>Cierre programado</th>
             <th>Fecha cierre</th>
-            <th>Acción</th>
           </tr>
         </thead>
         <tbody>
@@ -294,7 +295,6 @@ require __DIR__ . '/inc/layout_header.php';
             <td data-label="Fecha resolución"><?= e(tickets_fecha($ticket['fecha_resolucion'])) ?></td>
             <td data-label="Cierre programado"><?= e(tickets_fecha($ticket['fecha_cierre_programado'])) ?></td>
             <td data-label="Fecha cierre"><?= e(tickets_fecha($ticket['fecha_cierre'])) ?></td>
-            <td data-label="Acción"><button type="button" class="btn tickets-view" data-ticket-id="<?= e($ticket['id']) ?>">Ver</button></td>
           </tr>
 <?php endforeach; ?>
         </tbody>
