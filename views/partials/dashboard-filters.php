@@ -96,6 +96,7 @@ $hastaValor = (string) ($filters['hasta'] ?? '');
           <select id="dashEstado" name="estado_id">
             <option value="">Todos</option>
 <?php foreach ($catalogos['estados'] as $estado): ?>
+<?php if ((string) ($estado['nombre'] ?? '') === 'Cancelado') { continue; } ?>
             <option value="<?= (int) $estado['id'] ?>"<?= (int) ($filters['estado_id'] ?? 0) === (int) $estado['id'] ? ' selected' : '' ?>><?= e((string) $estado['nombre']) ?></option>
 <?php endforeach; ?>
           </select>

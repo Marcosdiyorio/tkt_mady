@@ -37,8 +37,11 @@ if (!function_exists('dashboard_year_options')) {
     /** Años con tickets, de más reciente a más antiguo (para el selector). */
     function dashboard_year_options(): array
     {
-        $rows = db()->query('SELECT DISTINCT YEAR(fecha) AS anio FROM tickets ORDER BY anio DESC')
-            ->fetchAll(PDO::FETCH_COLUMN);
+        $rows = db()->query(
+            'SELECT DISTINCT YEAR(t.fecha) AS anio FROM tickets t '
+            . 'JOIN estados e ON e.id = t.estado_id '
+            . "WHERE e.nombre <> 'Cancelado' ORDER BY anio DESC"
+        )->fetchAll(PDO::FETCH_COLUMN);
 
         return array_values(array_map('intval', $rows));
     }
@@ -119,7 +122,11 @@ if (!function_exists('dashboard_stats')) {
         $anioFiltro = !empty($filters['year']) ? (int) $filters['year'] : null;
         $anio = $anioFiltro;
         if ($anio === null) {
-            $maxAnio = db()->query('SELECT MAX(YEAR(fecha)) FROM tickets')->fetchColumn();
+            $maxAnio = db()->query(
+                'SELECT MAX(YEAR(t.fecha)) FROM tickets t '
+                . 'JOIN estados e ON e.id = t.estado_id '
+                . "WHERE e.nombre <> 'Cancelado'"
+            )->fetchColumn();
             $anio = $maxAnio === false || $maxAnio === null ? null : (int) $maxAnio;
         }
         $anioAnterior = $anio === null ? null : $anio - 1;
@@ -265,7 +272,10 @@ if (!function_exists('dashboard_years')) {
     function dashboard_years(): array
     {
         $todos = [];
-        foreach (db()->query('SELECT YEAR(fecha) AS anio, COUNT(*) AS total FROM tickets GROUP BY YEAR(fecha) ORDER BY anio')->fetchAll() as $fila) {
+        $sql = 'SELECT YEAR(t.fecha) AS anio, COUNT(*) AS total FROM tickets t '
+            . 'JOIN estados e ON e.id = t.estado_id '
+            . "WHERE e.nombre <> 'Cancelado' GROUP BY YEAR(t.fecha) ORDER BY anio";
+        foreach (db()->query($sql)->fetchAll() as $fila) {
             $todos[(int) $fila['anio']] = (int) $fila['total'];
         }
         if ($todos === []) {
@@ -770,7 +780,9 @@ if (!function_exists('dashboard_recent_activity')) {
             'SELECT tc.id, tc.ticket_id, t.titulo, COALESCE(u.username, \'Sistema\') AS usuario, '
             . 'tc.tipo, tc.comentario, tc.creado_en FROM ticket_comentarios tc '
             . 'JOIN tickets t ON t.id = tc.ticket_id '
+            . 'JOIN estados e ON e.id = t.estado_id '
             . 'LEFT JOIN usuarios u ON u.id = tc.usuario_id '
+            . "WHERE e.nombre <> 'Cancelado' "
             . 'ORDER BY tc.creado_en DESC, tc.id DESC LIMIT ?'
         );
         $stmt->bindValue(1, $limit, PDO::PARAM_INT);

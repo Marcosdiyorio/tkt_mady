@@ -18,13 +18,14 @@ dependencias externas. Reemplaza el manejo actual en CSV.
 
 ## v4 — Dashboard afinado, carga rápida, apariencia y fixes de sesión
 
-Contrato: `docs/contratos.md` § 14; plan: `docs/plan.md` § 11; tokens exactos de
+Contrato: `docs/contratos.md` § 14–15; plan: `docs/plan.md` § 11–12; tokens exactos de
 las cuatro paletas y contraste AA: `docs/paletas.md`; QA visual: `docs/qa-visual.md` § 10.
 
 - **Dashboard afinado:** se eliminaron el hero (“Pulso de la operación”) y la barra de período del pie. Queda el chip “Últimos xx días” con **Personalizar** a su lado en la primera fila (fechas exactas en `title`/`aria-label` y en el modal). “Movimientos recientes” scrollea por dentro y en desktop iguala la altura de “Top clientes” y “Top categorías”. KPIs, Pulso, histórico y filtros en modal se conservan.
 - **Carga rápida ajustada:** se quitó el hueco de 18–30 px después de elegir cliente (ritmo uniforme con `gap: 12px`) y la pantalla entra sin scroll de página en **1280×800** y **1440×900**, con y sin cliente, en claro y oscuro. A 1024×768 se admite scroll vertical mínimo, nunca horizontal.
 - **Apariencia global:** nueva sección admin en **Configuración → Apariencia** (entre IA y Catálogos) con **Verde / Azul / Sepia / Mady**. Se resuelve en servidor desde `config_apariencia` y se emite como `data-palette` en login y header; nunca se lee de `localStorage`/cookie/POST. Mady toma el dark de `desa/diyorio` y agrega una variante clara con contraste AA. La marca cambia a `assets/img/mark-mady.svg` en Mady. Los valores raros caen a `verde` sin romper la app.
 - **Fix de lock de sesión y navegación:** `session_release()` libera el archivo de sesión después de los guards/CSRF y antes de Groq (`api/quick_ticket.php`), del cierre automático (`api/auth.php`) y de `api/get_clients.php`; respuestas JSON y páginas emiten `no-store`. Otra pestaña puede navegar mientras hay una request de IA en curso; Atrás/Adelante no deja spinners ni botones deshabilitados.
+- **Cancelado = borrado lógico:** no se cuenta ni se muestra en Dashboard, KPIs, históricos, actividad ni export. **No hay pestaña “Cancelados”.** Solo el admin lo ve al final de **Tickets → Todos**, con nota informativa y modal read-only; el viewer no lo ve en ningún lado. El registro se conserva en la DB para auditoría.
 - **IA al primer clic:** `procesar()` fija estado de ocupado y muestra `loading` de forma sincrónica antes de cualquier `await`; el picker propaga `change` en todos los caminos. El primer clic siempre inicia el procesamiento; no hay reintentos automáticos, sino error con **Reintentar**.
 - Persistencia y compatibilidad: esquema y seed ya crean `(1,'verde')`; una base v3 existente aplica `sql/migrations/2026_11_28_apariencia.sql` (idempotente, no toca tickets ni catálogos). Sin frameworks, fuentes nuevas ni CDN: las paletas solo redefinen tokens.
 
@@ -42,7 +43,7 @@ Basado en `docs/design-brief.md` (“mesa de taller / libreta de servicio”):
 
 ## Estado
 
-- **WP-00 a WP-95: OK en local.** Incluye v2 (Tickets/ABM + cierre automático), v3 (rediseño UX/UI) y v4 (dashboard afinado, carga rápida, apariencia y fixes de sesión/IA). El cierre formal lo consolida el orquestador en `docs/estado.md`.
+- **WP-00 a WP-96: OK en local.** Incluye v2 (Tickets/ABM + cierre automático), v3 (rediseño UX/UI), v4 (dashboard afinado, carga rápida, apariencia y fixes de sesión/IA) y v4.1 (Cancelado como borrado lógico). El cierre formal lo consolida el orquestador en `docs/estado.md`.
 - **WP-61 (smoke productivo) PENDIENTE-USUARIO**: **FTP ya recibido y usado** (90 archivos subidos a `public_html/tkt`), pero falta completar `inc/config.local.php` (nombre/contraseña de la base `<account>@localhost`) y esperar a que resuelva el DNS del subdominio. **No se desplegó v4 a producción**; los pasos de deploy los coordina el orquestador con el usuario.
 - Suite integral: **23 suites, 0 fallas** (`23 suites, 0 fail`) sobre el snapshot de datos previo.
 - **Suite PHP local en pausa** por los cambios manuales del usuario en datos reales: no ejecutar `tests/run_all.sh` sobre `tkt_mady` vivo. Para tests integrales usar DB de test/snapshot (`tkt_mady_test`). Ver `docs/fallas.md` F-024.
@@ -54,7 +55,7 @@ Basado en `docs/design-brief.md` (“mesa de taller / libreta de servicio”):
 
 - Login con sesiones PHP, roles admin/viewer, CSRF, throttle 5/15 min.
 - Dashboard v3/v4 con KPIs y gráficos del período (Pulso diario en SVG puro), historial anual y filtros en modal; en v4 el chip del período y **Personalizar** están arriba (sin barra al pie) y la actividad scrollea por dentro. Sin tabla ni export.
-- **Tickets:** lista priorizada (abiertos → Resuelto → Cerrado → Cancelado), tabs con Reciente por defecto, filtros/búsqueda, export y modal ABM.
+- **Tickets:** lista priorizada (abiertos → Resuelto → Cerrado; Cancelado solo admin en Todos), tabs con Reciente por defecto, filtros/búsqueda, export y modal ABM. Export y dashboard excluyen Cancelado.
 - **Modal ABM:** edición admin, comentarios, resolver con comentario obligatorio, cierre manual, reapertura con comentario y cancelación lógica.
 - **Cierre automático:** cron diario + fallback al login, tercer día hábil.
 - Carga rápida: cliente (últimos 8 + modal), texto libre, Groq server-side, revisión editable y guardado; sin key/modelo/debug. En v4, sin hueco tras el cliente, sin scroll en 1280×800/1440×900 y con IA al primer clic.
@@ -117,7 +118,11 @@ docker compose exec -T web php tests/apariencia_test.php          # 20/20
 docker compose exec -T web php tests/session_release_test.php     # 19 OK, 0 FAIL
 docker compose exec -T web php tests/navigation_test.php          # 13 OK, 0 FAIL
 docker compose exec -T web php tests/schema_test.php              # 63/63 (14 tablas)
-docker compose exec -T web php tests/dashboard_queries_test.php   # 60/60
+docker compose exec -T web php tests/dashboard_queries_test.php   # 64/64
+docker compose exec -T web php tests/filters_test.php             # 63/63
+docker compose exec -T web php tests/export_test.php              # 42 OK, 0 FAIL
+docker compose exec -T web php tests/cancelado_logico_test.php    # 17/17
+docker compose exec -T web php tests/tickets_test.php             # 42/42
 docker compose exec -T web php tests/login_test.php               # 24 OK, 0 FAIL
 docker compose exec -T web php tests/client_picker_test.php       # 22 OK, 0 FAIL
 ```
@@ -188,7 +193,7 @@ este WP.
 - `docs/produccion.md` — datos confirmados del hosting y acceso FTP (sin secretos).
 - `docs/design-brief.md` — brief visual v3 (paleta, tipografías, layout y criterios; § 2.4 para Mady).
 - `docs/plan.md` — plan por oleadas y work packages (v4 en § 11).
-- `docs/contratos.md` — contratos técnicos (v1, v2 § 12, v3 § 13 y v4 § 14).
+- `docs/contratos.md` — contratos técnicos (v1, v2 § 12, v3 § 13, v4 § 14 y borrado lógico § 15).
 - `docs/estado.md` — avance, commits y pendientes.
 - `docs/fallas.md` — registro de fallas (todas documentadas; F-024 = suite pausada).
 - `docs/qa-visual.md` — QA responsive y visual.

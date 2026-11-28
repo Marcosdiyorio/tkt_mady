@@ -80,6 +80,7 @@ if (!function_exists('tickets_pill_style')) {
 }
 
 $user = require_login();
+$isAdmin = (($user['rol'] ?? '') === 'admin');
 $filters = ticket_filters_from_request();
 
 // En Tickets, el tab por defecto es Reciente (últimos 30 días). El Dashboard
@@ -107,11 +108,19 @@ if (!isset($tabs[$activeTab])) {
     $activeTab = 'recientes';
 }
 
+// Cancelado es borrado lógico: solo el admin en Todos lo incluye (§ 15).
+if ($isAdmin && $activeTab === 'todos') {
+    $filters['incluir_cancelados'] = true;
+} else {
+    unset($filters['incluir_cancelados']);
+}
+
 $perPage = 25;
 $total = ticket_count($filters);
 // Pendientes (abiertos) con los filtros actuales, sin atarse al tab elegido:
 // así “Cerrados” no muestra siempre 0 y el número sigue cambiando por filtro.
 $openFilters = $filters;
+unset($openFilters['incluir_cancelados']);
 $openFilters['tab'] = 'abiertos';
 $openFilters['page'] = 1;
 $openCount = ticket_count($openFilters);
@@ -135,12 +144,20 @@ $hasta = min($total, $offset + count($tickets));
 
 $anios = array_values(array_map(
     'intval',
-    db()->query('SELECT DISTINCT YEAR(fecha) AS anio FROM tickets ORDER BY anio DESC')->fetchAll(PDO::FETCH_COLUMN)
+    db()->query(
+        'SELECT DISTINCT YEAR(t.fecha) AS anio FROM tickets t '
+        . 'JOIN estados e ON e.id = t.estado_id '
+        . "WHERE e.nombre <> 'Cancelado' ORDER BY anio DESC"
+    )->fetchAll(PDO::FETCH_COLUMN)
 ));
 $clientes = get_catalogo('clientes', true);
 $categorias = get_catalogo('categorias', true);
 $prioridades = get_catalogo('prioridades', true);
-$estados = get_catalogo('estados', true);
+// Cancelado no se ofrece como filtro de Estado (ni admin ni viewer, § 15).
+$estados = array_values(array_filter(
+    get_catalogo('estados', true),
+    static fn(array $estado): bool => ($estado['nombre'] ?? '') !== 'Cancelado'
+));
 
 $exportQuery = tickets_url_params($filters, [], false);
 $exportUrl = 'export.php' . ($exportQuery !== '' ? '?' . $exportQuery : '');
@@ -242,6 +259,10 @@ require __DIR__ . '/inc/layout_header.php';
       </form>
     </div>
   </div>
+
+<?php if ($isAdmin && $activeTab === 'todos'): ?>
+  <p class="muted tickets-cancelados-note">Los tickets cancelados son borrado lógico: solo se muestran acá para el admin y no se cuentan en el dashboard ni en el export.</p>
+<?php endif; ?>
 
   <div class="card tickets-card">
     <div class="card-head">

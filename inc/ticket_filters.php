@@ -125,6 +125,14 @@ if (!function_exists('ticket_filters_where')) {
             $parts[] = 't.fecha >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)';
         }
 
+        // Cancelado es borrado lógico (contrato § 15): se excluye por defecto.
+        // La única excepción es el flag interno de Tickets → Todos para admin;
+        // nunca viene del request (ticket_filters_from_request no lo acepta).
+        $incluirCancelados = !empty($filters['incluir_cancelados']) && $tab === 'todos';
+        if (!$incluirCancelados) {
+            $parts[] = "e.nombre <> 'Cancelado'";
+        }
+
         return [implode(' AND ', $parts), $params];
     }
 }

@@ -69,22 +69,25 @@ $countByState = static function (string $nombre) use ($pdo): int {
 
 echo 'tkt Mady — test de filtros y orden (WP-71b)' . PHP_EOL;
 
-// Preflight: no trabajar si la base no está en el estado esperado.
+// Preflight: baseline dinámico. Los tickets reales pueden moverse de estado
+// (F-024); el test sólo exige el histórico mínimo y luego restaura los conteos
+// exactos que encontró.
 $initialTickets = $count('SELECT COUNT(*) FROM tickets');
 $initialCounter = $count('SELECT ultimo FROM contador_tickets WHERE id = 1');
-if ($initialTickets !== 755 || $initialCounter !== 755
-    || $countByState('Cerrado') !== 749 || $countByState('Pendiente') !== 6
-    || $countByState('Resuelto') !== 0) {
+$initialStates = [];
+foreach (['Pendiente', 'Resuelto', 'Cerrado', 'Cancelado'] as $estadoNombre) {
+    $initialStates[$estadoNombre] = $countByState($estadoNombre);
+}
+if ($initialTickets < 752 || $initialCounter < 752
+    || $initialStates['Cerrado'] < 749) {
     fwrite(
         STDERR,
         sprintf(
-            "ERROR: estado inicial inesperado (tickets=%d, contador=%d, cerrados=%d, pendientes=%d, resueltos=%d). "
-            . "No se creó nada; restaurá la base antes de repetir el test.\n",
+            "ERROR: baseline inesperado (tickets=%d, contador=%d, cerrados=%d). "
+            . "No se creó nada; revisá la base antes de repetir el test.\n",
             $initialTickets,
             $initialCounter,
-            $countByState('Cerrado'),
-            $countByState('Pendiente'),
-            $countByState('Resuelto')
+            $initialStates['Cerrado']
         )
     );
     exit(1);
@@ -236,11 +239,25 @@ try {
     );
     $esperado = [$tB['id'], $tA['id'], $tRes['id'], $tClo['id'], $tCan['id']];
 
+    // Cancelado es borrado lógico (§ 15): por defecto no aparece en Todos.
     $todos = ticket_fetch_all(['q' => MARKER, 'tab' => 'todos']);
-    $check(array_column($todos, 'id') === $esperado, 'tab=todos: orden abiertos → Resuelto → Cerrado → Cancelado');
     $check(
-        array_column($todos, 'estado') === ['Pendiente', 'Pendiente', 'Resuelto', 'Cerrado', 'Cancelado'],
-        'tab=todos: estados en el orden previsto'
+        array_column($todos, 'id') === [$tB['id'], $tA['id'], $tRes['id'], $tClo['id']],
+        'tab=todos (default): orden abiertos → Resuelto → Cerrado, sin Cancelado'
+    );
+    $check(
+        array_column($todos, 'estado') === ['Pendiente', 'Pendiente', 'Resuelto', 'Cerrado'],
+        'tab=todos (default): estados sin Cancelado'
+    );
+    $adminTodos = ticket_fetch_all(['q' => MARKER, 'tab' => 'todos', 'incluir_cancelados' => true]);
+    $check(
+        array_column($adminTodos, 'id') === [$tB['id'], $tA['id'], $tRes['id'], $tClo['id'], $tCan['id']],
+        'todos admin incluye Cancelado al final'
+    );
+    $check(ticket_count(['q' => MARKER, 'tab' => 'todos']) === 4, 'count default excluye Cancelado');
+    $check(
+        ticket_count(['q' => MARKER, 'tab' => 'todos', 'incluir_cancelados' => true]) === 5,
+        'count admin incluye Cancelado'
     );
     $check($porMarcador('abiertos') === [$tB['id'], $tA['id']], 'tab=abiertos: solo no finales, fecha DESC');
     $check($porMarcador('pendientes') === $porMarcador('abiertos'), 'tab=pendientes: alias de abiertos');
@@ -249,8 +266,8 @@ try {
     $recientes = ticket_fetch_all(['q' => MARKER, 'tab' => 'recientes']);
     $fechas = array_column($recientes, 'fecha');
     $check(
-        count($recientes) === 5 && ($fechas === [] || min($fechas) >= $day(30)),
-        'tab=recientes: filtro de fecha heredado'
+        count($recientes) === 4 && ($fechas === [] || min($fechas) >= $day(30)),
+        'tab=recientes: filtro de fecha heredado y sin Cancelado'
     );
 
     // 4) Búsqueda libre por ID, título, detalle y cliente.
@@ -293,12 +310,12 @@ try {
     $pagina = [];
     foreach ([0, 2, 4] as $offset) {
         $filas = ticket_fetch_list(['q' => MARKER, 'tab' => 'todos'], 2, $offset);
-        $check(count($filas) === ($offset === 4 ? 1 : 2), 'paginación: offset ' . $offset);
+        $check(count($filas) === ($offset === 4 ? 0 : 2), 'paginación: offset ' . $offset);
         foreach ($filas as $fila) {
             $pagina[] = $fila['id'];
         }
     }
-    $check($pagina === $esperado, 'paginación: concatena las filas en orden y sin duplicar');
+    $check($pagina === array_slice($esperado, 0, 4), 'paginación: concatena las filas en orden y sin duplicar');
     $check(count(array_unique($pagina)) === count($pagina), 'paginación: IDs únicos');
     $check(ticket_fetch_list(['q' => MARKER, 'tab' => 'todos'], 2, 10) === [], 'paginación: offset fuera de rango');
 
@@ -347,18 +364,18 @@ try {
         $deleteHistory->execute([$idCreado]);
         $deleteTicket->execute([$idCreado]);
     }
-    $pdo->exec('UPDATE contador_tickets SET ultimo = 755 WHERE id = 1');
+    $pdo->prepare('UPDATE contador_tickets SET ultimo = ? WHERE id = 1')->execute([$initialCounter]);
     $restore = $pdo->prepare('UPDATE clientes SET ultima_vez_usado = ? WHERE id = ?');
     foreach ($clientesOriginales as $idCliente => $ultima) {
         $restore->execute([$ultima, $idCliente]);
     }
 }
 
-$check($count('SELECT COUNT(*) FROM tickets') === 755, 'limpieza: 755 tickets');
-$check($count('SELECT ultimo FROM contador_tickets WHERE id = 1') === 755, 'limpieza: contador 755');
-$check($countByState('Cerrado') === 749, 'limpieza: 749 Cerrado intactos');
-$check($countByState('Pendiente') === 6, 'limpieza: 6 Pendiente');
-$check($countByState('Resuelto') === 0 && $countByState('Cancelado') === 0, 'limpieza: 0 Resuelto y 0 Cancelado');
+$check($count('SELECT COUNT(*) FROM tickets') === $initialTickets, 'limpieza: tickets intactos');
+$check($count('SELECT ultimo FROM contador_tickets WHERE id = 1') === $initialCounter, 'limpieza: contador intacto');
+$check($countByState('Cerrado') === $initialStates['Cerrado'], 'limpieza: Cerrado intacto');
+$check($countByState('Pendiente') === $initialStates['Pendiente'], 'limpieza: Pendiente intacto');
+$check($countByState('Resuelto') === $initialStates['Resuelto'] && $countByState('Cancelado') === $initialStates['Cancelado'], 'limpieza: Resuelto y Cancelado intactos');
 $check($count('SELECT COUNT(*) FROM ticket_comentarios') === $comentariosIniciales, 'limpieza: sin comentarios residuales');
 $check($count('SELECT COUNT(*) FROM historial_tickets') === $historialInicial, 'limpieza: sin historial residual');
 $check(ticket_count(['q' => MARKER, 'tab' => 'todos']) === 0, 'limpieza: sin tickets de prueba');

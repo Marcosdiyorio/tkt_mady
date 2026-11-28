@@ -203,8 +203,15 @@ $expectedParts = [
     'xl/worksheets/sheet1.xml',
 ];
 
-// Conteos dinámicos: la base local tiene altas posteriores al CSV histórico.
-$expectedTotal = (int) db()->query('SELECT COUNT(*) FROM tickets')->fetchColumn();
+// Conteos dinámicos: Cancelado es borrado lógico (§ 15) y nunca se exporta.
+$expectedTotal = (int) db()->query(
+    'SELECT COUNT(*) FROM tickets t JOIN estados e ON e.id = t.estado_id '
+    . "WHERE e.nombre <> 'Cancelado'"
+)->fetchColumn();
+$canceladosIds = array_map('strval', db()->query(
+    'SELECT t.id FROM tickets t JOIN estados e ON e.id = t.estado_id '
+    . "WHERE e.nombre = 'Cancelado'"
+)->fetchAll(PDO::FETCH_COLUMN));
 $expectedAbiertosIds = array_map('strval', db()->query(
     "SELECT t.id FROM tickets t JOIN estados e ON e.id = t.estado_id "
     . "WHERE e.es_final = 0 AND YEAR(t.fecha) = 2026 ORDER BY t.id"
@@ -311,10 +318,12 @@ if ($zip !== null) {
         foreach (array_slice($sheetRows, 1) as $row) {
             $ids[] = $row[0] ?? '';
         }
-        et_check('IDs presentes T0750–T0755',
+        et_check('IDs T0750–T0755: Cancelado ausente y resto presente',
             in_array('T0750', $ids, true) && in_array('T0751', $ids, true)
-            && in_array('T0752', $ids, true) && in_array('T0753', $ids, true)
+            && !in_array('T0752', $ids, true) && in_array('T0753', $ids, true)
             && in_array('T0754', $ids, true) && in_array('T0755', $ids, true));
+        et_check('XLSX: sin IDs cancelados', array_intersect($ids, $canceladosIds) === [],
+            'cancelados=' . implode(',', $canceladosIds));
     }
 }
 
@@ -343,6 +352,13 @@ et_check('filas de datos en CSV = total local', count($csvRows) === $expectedTot
     'filas=' . (count($csvRows) - 1) . ' esperado=' . $expectedTotal);
 et_check('encabezados CSV exactos (19)', ($csvRows[0] ?? []) === $expectedHeaders,
     implode('|', $csvRows[0] ?? []));
+$csvIds = [];
+foreach (array_slice($csvRows, 1) as $row) {
+    $csvIds[] = (string) ($row[0] ?? '');
+}
+et_check('CSV: sin IDs cancelados', array_intersect($csvIds, $canceladosIds) === [],
+    'cancelados=' . implode(',', $canceladosIds));
+
 $badWidth = 0;
 $badDate = 0;
 $badTime = 0;

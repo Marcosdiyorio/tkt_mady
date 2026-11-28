@@ -184,6 +184,48 @@ foreach ($sets as $nombre => $filters) {
         || abs($pctStatus - 100.0) < 0.001, number_format($pctStatus, 4, '.', ''));
 }
 
+// --- Cancelado como borrado lógico (WP-96 / contrato § 15) ---
+$historico = array_merge($baseFilters, [
+    'desde' => '2000-01-01',
+    'hasta' => date('Y-m-d'),
+]);
+$statusHistorico = dashboard_status($historico);
+$canceladoEnStatus = false;
+foreach ($statusHistorico as $fila) {
+    if (($fila['nombre'] ?? '') === 'Cancelado') {
+        $canceladoEnStatus = true;
+        break;
+    }
+}
+dq_check('status: sin Cancelado en ningún período', !$canceladoEnStatus);
+
+$openEstado = dashboard_open_now()['by_estado'] ?? [];
+$canceladoEnAbiertos = false;
+foreach ($openEstado as $fila) {
+    if (($fila['nombre'] ?? '') === 'Cancelado') {
+        $canceladoEnAbiertos = true;
+        break;
+    }
+}
+dq_check('open_now: by_estado sin Cancelado', !$canceladoEnAbiertos);
+
+$sumaAnios = array_sum(array_column(dashboard_years(), 'total'));
+$noCanceladosDb = (int) $pdo->query(
+    'SELECT COUNT(*) FROM tickets t JOIN estados e ON e.id = t.estado_id '
+    . "WHERE e.nombre <> 'Cancelado'"
+)->fetchColumn();
+dq_check('years: suma = tickets no cancelados en DB', $sumaAnios === $noCanceladosDb,
+    'suma=' . $sumaAnios . ' db=' . $noCanceladosDb);
+
+$idsCancelados = array_map('strval', $pdo->query(
+    'SELECT t.id FROM tickets t JOIN estados e ON e.id = t.estado_id '
+    . "WHERE e.nombre = 'Cancelado'"
+)->fetchAll(PDO::FETCH_COLUMN));
+$activityIds = array_column(dashboard_recent_activity(20), 'ticket_id');
+$canceladoEnActividad = array_intersect($activityIds, $idsCancelados) !== [];
+dq_check('recent_activity: sin IDs cancelados', !$canceladoEnActividad,
+    'ids cancelados=' . implode(',', $idsCancelados));
+
 // --- Movimientos recientes (sin filtros) ---
 $activityKeys = ['id', 'ticket_id', 'titulo', 'usuario', 'tipo', 'comentario', 'creado_en'];
 foreach ([['por defecto', 6, 6], ['máximo', 20, 20], ['clamp alto', 25, 20], ['clamp bajo', 0, 1]] as $caso) {

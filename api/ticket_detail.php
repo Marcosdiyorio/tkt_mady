@@ -50,6 +50,14 @@ try {
         json_error('not_found', 'No existe el ticket solicitado.', 404);
     }
 
+    // Cancelado es borrado lógico (contrato § 15): no revelar su existencia
+    // a usuarios no admin. El admin sí puede abrirlo, pero el workflow ya
+    // bloquea la edición porque el estado es final y bloquea_edicion.
+    if (($ticket['estado'] ?? '') === 'Cancelado'
+        && (($user['rol'] ?? '') !== 'admin')) {
+        json_error('not_found', 'No existe el ticket solicitado.', 404);
+    }
+
     $comentarios = ticket_comments($id);
     $estado = ticket_workflow_state_of($ticket);
 

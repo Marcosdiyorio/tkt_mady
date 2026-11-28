@@ -1548,3 +1548,70 @@ No correr `run_all.sh` sobre `tkt_mady` vivo.
 - Tests puntuales verdes; QA v4 documentado en `docs/qa-visual.md`; sin
   secretos, CDN ni dependencias nuevas.
 - WP-61 sigue `PENDIENTE-USUARIO`; no se despliega a producción.
+
+---
+
+## 15. Cancelado como borrado lógico (v4.1)
+
+**Vigente desde:** 2026-11-28. **Plan:** `docs/plan.md` § 12.
+**WP:** WP-96.
+
+### 15.1 Definición
+
+`estados.nombre = 'Cancelado'` es un **borrado lógico**. El ticket se conserva
+en `tickets` para auditoría, pero no participa de métricas, listados generales
+ni exportaciones.
+
+### 15.2 Reglas de consulta
+
+- `ticket_filters_where()` agrega **por defecto**
+  `e.nombre <> 'Cancelado'` a cualquier filtro.
+- La única excepción es un flag interno `incluir_cancelados=true`, aceptado
+  solo cuando el rol es admin y el tab es `todos` en `tickets.php`.
+- `ticket_count()`, `ticket_fetch_list()` y `ticket_fetch_all()` heredan la
+  exclusión; el export no acepta el flag.
+- Dashboard: todas las funciones que usan `ticket_filters_where()` excluyen
+  Cancelado. Las consultas directas (`dashboard_year_options`,
+  `dashboard_years`, `dashboard_recent_activity`, cálculo de año máximo) deben
+  agregar `JOIN estados` + `e.nombre <> 'Cancelado'`.
+- `dashboard_open_now()` ya excluye por `e.es_final = 0` (Cancelado es final).
+- `tickets.php`:
+  - Tabs sin cambios: Abiertos, Resueltos, Cerrados, Reciente, Todos.
+  - **No** se agrega tab Cancelados.
+  - Si el usuario es admin y el tab es `todos`, setea
+    `$filters['incluir_cancelados'] = true`; en cualquier otro caso lo elimina.
+  - El listado admin de Todos muestra las filas Cancelado al final (orden
+    existente) con una nota: “Los tickets cancelados son borrado lógico: solo
+    se muestran acá para el admin y no se cuentan en el dashboard ni en el
+    export.”
+  - El filtro de Estado no ofrece Cancelado (ni admin ni viewer); el admin
+    puede encontrarlo con `q` en Todos.
+  - El selector de años de Tickets excluye años sin tickets no cancelados.
+- `api/ticket_detail.php`: si el ticket es Cancelado y el usuario no es admin,
+  responde `404 not_found` (no revela existencia). El admin puede abrirlo
+  read-only para auditoría.
+- `api/ticket_comment.php`, `ticket_update`, `ticket_cancel`, etc. mantienen
+  sus guards actuales; Cancelado sigue siendo final y bloquea edición.
+- Export: nunca incluye Cancelado, aunque el admin esté en Todos.
+
+### 15.3 Aceptación
+
+- Con un ticket Cancelado en la DB:
+  - Dashboard no lo cuenta en KPIs, estados, prioridades, clientes,
+    categorías, histórico, actividad reciente ni Pulso.
+  - Export XLSX/CSV no contiene su ID.
+  - Tickets → Todos como admin lo muestra; Abiertos/Resueltos/Cerrados/Reciente
+    y el viewer no.
+  - `api/ticket_detail.php` devuelve 200 al admin y 404 al viewer.
+  - `ticket_fetch_all(['tab'=>'todos'])` no lo incluye;
+    `ticket_fetch_all(['tab'=>'todos','incluir_cancelados'=>true])` sí.
+- No se borra ni se modifica el ticket Cancelado.
+- Tests puntuales verdes; sin `run_all.sh` sobre datos reales.
+
+### 15.4 Propiedad
+
+WP-96: `inc/ticket_filters.php`, `tickets.php`,
+`views/partials/dashboard-filters.php`, `inc/dashboard_queries.php`,
+`api/ticket_detail.php`, `tests/filters_test.php`,
+`tests/dashboard_queries_test.php`, `tests/export_test.php`,
+`tests/cancelado_logico_test.php` (nuevo).

@@ -632,3 +632,35 @@ orquestador prefiere serializar, el orden es 90 → 91 → 92 → 93 → 94 → 
 - No correr la suite integral sobre `tkt_mady` vivo; usar DB de test/snapshot.
 - Registrar cada falla en `docs/fallas.md`; máximo 3 intentos por WP.
 - No deploy productivo sin FTP/acceso del usuario (WP-61).
+
+---
+
+## 12. Ajuste v4.1 — Cancelado como borrado lógico (WP-96)
+
+**Fecha:** 2026-11-28. **Estado:** planificada; ejecuta el orquestador.
+**Contrato:** `docs/contratos.md` § 15.
+
+### 12.1 Decisión
+
+- `Cancelado` es **borrado lógico**, no un estado operativo.
+- No se cuenta ni se muestra en Dashboard, export, KPIs, gráficos, históricos
+  ni actividad reciente.
+- **No hay pestaña “Cancelados”.** El admin lo ve únicamente en la tabla de
+  **Tickets → Todos**, al final del listado, con una nota informativa y modal
+  read-only. El viewer no lo ve en ningún lado.
+- El registro se conserva en la DB y sigue disponible para auditoría/admin.
+
+### 12.2 WP-96
+
+| WP | Objetivo | Archivos principales | Depende |
+|---|---|---|---|
+| WP-96 | Excluir Cancelado de conteos/listados/export; mostrarlo solo al admin en Tickets → Todos | `inc/ticket_filters.php`, `tickets.php`, `views/partials/dashboard-filters.php`, `inc/dashboard_queries.php`, `api/ticket_detail.php`, tests | v4 |
+
+### 12.3 Reglas
+
+- `ticket_filters_where()` excluye `e.nombre <> 'Cancelado'` por defecto.
+- Solo `Tickets → Todos` con rol admin agrega `incluir_cancelados=true` al
+  filtro; ningún otro tab, dashboard o export lo hace.
+- Export y API de detalle para viewer siguen excluyendo/bloqueando.
+- No se borra ni se modifica ningún ticket Cancelado existente.
+- Gate 27: dashboard/export sin Cancelado; admin lo ve en Todos; viewer no.

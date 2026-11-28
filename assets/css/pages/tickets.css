@@ -119,6 +119,9 @@
 }
 .tickets-page .tickets-filters-actions .btn { flex: 0 1 auto; }
 
+/* Nota de borrado lógico (solo admin, Tickets → Todos). */
+.tickets-cancelados-note { margin: 0 0 10px; font-size: 12px; }
+
 /* --------------------------------------------------------------------------
    Tarjeta, cabecera y tabla
    -------------------------------------------------------------------------- */
