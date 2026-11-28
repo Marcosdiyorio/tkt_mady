@@ -309,3 +309,25 @@ para revisar después.
 - **Acción:** **no se revirtieron** los cambios del usuario. La suite queda pausada hasta correrla sobre una DB de test/snapshot. El cambio de modal se validó con harness 28/28.
 - **Estado:** ESPERADO / NO ES FALLA DE APP. No borrar ni revertir tickets reales.
 
+### F-025 · WP-81 · Intento 1 · 2026-11-28 14:20
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_ddcdaec00ffe9jTeNX0wGqsSUY
+- **Síntoma:** `tests/layout_test.php` quedó con 4 aserciones obsoletas: usuario/rol con “·”, admin 5 tabs (ahora 4) y Configuración en el nav.
+- **Comando:** `docker compose exec -T web php tests/layout_test.php`
+- **Error:** expectativas v1, no defecto del header.
+- **Archivos:** `tests/layout_test.php`.
+- **Acción:** el orquestador actualizó las aserciones a 4/3 tabs, usuario/rol sin “·” y sin Configuración en el nav.
+- **Estado:** CORREGIDO. 27/27 OK.
+
+### F-026 · WP-81 · Intento 1 · 2026-11-28 14:20
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_ddcdaec00ffe9jTeNX0wGqsSUY
+- **Síntoma:** el harness HTTP devolvió `000` al usar el puerto mapeado 8090 desde dentro del contenedor.
+- **Comando:** harness del agente.
+- **Error:** puerto/namespace del harness, no de la app.
+- **Archivos:** ninguno de la app.
+- **Acción:** usar `http://127.0.0.1` (puerto 80 interno).
+- **Estado:** CORREGIDO. 20/20 checks HTTP.
+

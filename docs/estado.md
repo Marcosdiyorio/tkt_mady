@@ -1,8 +1,8 @@
 # Estado de ejecución — tkt Mady
 
-**Última actualización:** 2026-11-28 (plan v3 UX/UI listo)
-**Gate actual:** Gates 9–12 — **DONE**; v3 Gates 14–20 **PENDIENTE**
-**Próximo WP:** WP-80 (fundación visual)
+**Última actualización:** 2026-11-28 (v3 fundación + shell OK)
+**Gate actual:** Gates 9–12 y 14–15 — **DONE**; faltan Gates 16–20
+**Próximo WP:** WP-82a/83/84 (Dashboard backend, Tickets, resto de páginas)
 **Estado local:** 755 tickets · 749 Cerrado · 1 Pendiente · 1 En curso · 3 Resuelto · 1 Cancelado
 **Nota de datos:** las pruebas manuales del usuario cambiaron T0750/T0751/T0753 a Resuelto, T0752 a Cancelado y T0754 a En curso. **No se revierten.** La suite integral queda pausada por su preflight de datos; correr sobre DB de test/snapshot.
 **Brief v3:** `docs/design-brief.md`.
@@ -52,8 +52,9 @@
 | WP-75 | Cron + fallback login + deploy | OK | 1 | ed15334 | 25/25; F-018 |
 | WP-76a | Tests, suite v2 y regresión | OK | 1 | 5dc3da2 + fixes | 23 suites, 0 fail; F-020 |
 | WP-76b | QA visual y seguridad v2 | OK | 2 | 843c3f7 | Docs §8/§7; F-021..F-023 |
-| WP-80 | Fundación visual v3: fuentes/tokens/marca/UI kit/colores | PENDIENTE | 0 | — | Brief `docs/design-brief.md` |
-| WP-81 | Shell/header/nav: engranaje y quitar Config del nav | PENDIENTE | 0 | — | Depende WP-80 |
+| WP-80a | Fundación visual v3: fuentes/tokens/marca/UI kit | OK | 1 | abe785b | Capturas UI kit |
+| WP-80b | Colores de catálogos v3 en DB/seed | OK | 1 | c879a8e | 7 estados + 3 prioridades |
+| WP-81 | Shell/header/nav: engranaje y quitar Config del nav | OK | 1 | 5742bfe | 4/3 tabs; F-025/F-026 |
 | WP-82 | Dashboard v3: reciente, KPIs, gráficos, actividad, filtros al pie | PENDIENTE | 0 | — | Depende WP-80/81 |
 | WP-83 | Tickets v3: sin Acción, cliente, badge condicionado, restyle | PENDIENTE | 0 | — | Depende WP-80/81 |
 | WP-84 | Restyle producto: login, cargas, Configuración, modales | PENDIENTE | 0 | — | Depende WP-80/81 |
@@ -127,6 +128,9 @@ Agregar una línea por WP aceptado:
 2026-11-28 · Suite integral · PAUSADA · preflight de datos; no revertir tickets reales
 2026-11-28 · UI Tickets · OK · Reciente default, Personalizar modal/rojo, Exportar en barra, badge de abiertos
 2026-11-28 · Plan v3 · LISTO · rediseño UX/UI completo · WP-80..86 PENDIENTE · brief visual en docs/design-brief.md
+2026-11-28 · WP-80a · OK · commit abe785b · fuentes/tokens/marca/UI kit
+2026-11-28 · WP-80b · OK · commit c879a8e · colores de catálogos
+2026-11-28 · WP-81 · OK · commit 5742bfe · header/engranaje; F-025/F-026
 ```
 
 ## Pendientes del usuario
