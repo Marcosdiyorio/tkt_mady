@@ -778,9 +778,20 @@ Todas requieren login y CSRF. Respuesta de error uniforme del § 4.
   "comentarios": [
     {"id":1,"usuario":"admin","tipo":"comentario","comentario":"...","creado_en":"..."}
   ],
-  "permisos": {"editar":true,"comentar":true,"resolver":true,"cerrar":true,"reabrir":false}
+  "catalogos": {
+    "categorias": [{"id":1,"nombre":"Logística"}],
+    "subtipos": [{"id":1,"categoria_id":1,"nombre":"Envío / Retiro / Mensajería"}],
+    "proveedores": [{"id":1,"nombre":"Proveedor 01"}],
+    "canales": [{"id":1,"nombre":"Web"}],
+    "prioridades": [{"id":1,"nombre":"Normal","color_hex":"#4f7cff"}],
+    "estados": [{"id":1,"nombre":"Pendiente","es_final":0,"bloquea_edicion":0}]
+  },
+  "permisos": {"editar":true,"comentar":true,"resolver":true,"cerrar":true,"reabrir":false,"cancelar":true}
 }
 ```
+
+`catalogos` incluye los activos para los selects (estados sin filtro de activo,
+porque no tienen esa columna). El modal no necesita otro endpoint de catálogos.
 
 **`POST /api/ticket_comment.php`**
 
