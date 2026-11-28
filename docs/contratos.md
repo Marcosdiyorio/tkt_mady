@@ -779,6 +779,7 @@ Todas requieren login y CSRF. Respuesta de error uniforme del § 4.
     {"id":1,"usuario":"admin","tipo":"comentario","comentario":"...","creado_en":"..."}
   ],
   "catalogos": {
+    "clientes": [{"id":1,"nombre":"Empresa 01"}],
     "categorias": [{"id":1,"nombre":"Logística"}],
     "subtipos": [{"id":1,"categoria_id":1,"nombre":"Envío / Retiro / Mensajería"}],
     "proveedores": [{"id":1,"nombre":"Proveedor 01"}],

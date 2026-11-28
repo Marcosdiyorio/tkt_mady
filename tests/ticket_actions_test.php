@@ -265,8 +265,8 @@ try {
     ta_check('detalle admin: comentarios es lista', is_array($da['comentarios'] ?? null));
 
     $catalogos = $da['catalogos'] ?? [];
-    ta_check('detalle: 6 catálogos (sin clientes)',
-        array_keys($catalogos) === ['categorias', 'subtipos', 'proveedores', 'canales', 'prioridades', 'estados'],
+    ta_check('detalle: 7 catálogos (incluye clientes)',
+        array_keys($catalogos) === ['clientes', 'categorias', 'subtipos', 'proveedores', 'canales', 'prioridades', 'estados'],
         implode(',', array_keys($catalogos)));
     ta_check('detalle: categorías/proveedores/canales no vacíos',
         count($catalogos['categorias'] ?? []) > 0

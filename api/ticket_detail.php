@@ -119,6 +119,7 @@ try {
     };
 
     $catalogos = [
+        'clientes' => $simple($catalogosBase['clientes'] ?? []),
         'categorias' => $simple($catalogosBase['categorias'] ?? []),
         'subtipos' => $subtipos($catalogosBase['subtipos'] ?? []),
         'proveedores' => $simple($catalogosBase['proveedores'] ?? []),
