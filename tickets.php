@@ -84,23 +84,50 @@ if (!function_exists('tickets_pill_style')) {
 $user = require_login();
 $filters = ticket_filters_from_request();
 
+// En Tickets, el tab por defecto es Reciente (últimos 30 días). El Dashboard
+// y el export siguen usando el default histórico de ticket_filters.
+$tabRequested = isset($_GET['tab']) && is_scalar($_GET['tab'])
+    ? trim((string) $_GET['tab'])
+    : '';
+if ($tabRequested === '') {
+    $filters['tab'] = 'recientes';
+}
+
 // Tabs de la lista. "pendientes" es alias de "abiertos" (contrato § 12.4).
 $tabs = [
     'abiertos' => 'Abiertos',
     'resueltos' => 'Resueltos',
     'cerrados' => 'Cerrados',
+    'recientes' => 'Reciente',
     'todos' => 'Todos',
 ];
-$activeTab = (string) ($filters['tab'] ?? 'todos');
+$activeTab = (string) ($filters['tab'] ?? 'recientes');
 if ($activeTab === 'pendientes') {
     $activeTab = 'abiertos';
 }
 if (!isset($tabs[$activeTab])) {
-    $activeTab = 'todos';
+    $activeTab = 'recientes';
 }
 
 $perPage = 25;
 $total = ticket_count($filters);
+// Pendientes (abiertos) con los filtros actuales, sin atarse al tab elegido:
+// así “Cerrados” no muestra siempre 0 y el número sigue cambiando por filtro.
+$openFilters = $filters;
+$openFilters['tab'] = 'abiertos';
+$openFilters['page'] = 1;
+$openCount = ticket_count($openFilters);
+$openLabel = $openCount === 1
+    ? '1 pendiente (abierto)'
+    : number_format($openCount, 0, ',', '.') . ' pendientes (abiertos)';
+$activeFilterKeys = ['q', 'year', 'desde', 'hasta', 'cliente_id', 'categoria_id', 'prioridad_id', 'estado_id'];
+$hasActiveFilters = false;
+foreach ($activeFilterKeys as $filterKey) {
+    if (($filters[$filterKey] ?? null) !== null && $filters[$filterKey] !== '') {
+        $hasActiveFilters = true;
+        break;
+    }
+}
 $pageCount = max(1, (int) ceil($total / $perPage));
 $page = max(1, min((int) ($filters['page'] ?? 1), $pageCount));
 $offset = ($page - 1) * $perPage;
@@ -137,7 +164,7 @@ require __DIR__ . '/inc/layout_header.php';
 <?php endforeach; ?>
     </nav>
     <div class="tickets-toolbar-actions">
-      <button type="button" class="btn" id="ticketsFiltersOpen"
+      <button type="button" class="btn<?= $hasActiveFilters ? ' is-active' : '' ?>" id="ticketsFiltersOpen"
               aria-haspopup="dialog" aria-controls="ticketsFiltersModal">Personalizar</button>
       <a class="btn primary" id="ticketsExport" href="<?= e($exportUrl) ?>">Exportar Excel</a>
     </div>
@@ -220,7 +247,10 @@ require __DIR__ . '/inc/layout_header.php';
 
   <div class="card tickets-card">
     <div class="card-head">
-      <h3>Tickets <span class="muted">· <?= number_format($total, 0, ',', '.') ?></span></h3>
+      <h3>
+        Tickets <span class="muted">· <?= number_format($total, 0, ',', '.') ?></span>
+        <span class="tickets-open-badge" title="Tickets abiertos con los filtros actuales"><?= e($openLabel) ?></span>
+      </h3>
       <p class="muted table-summary">Mostrando <?= number_format($desde, 0, ',', '.') ?>–<?= number_format($hasta, 0, ',', '.') ?> de <?= number_format($total, 0, ',', '.') ?></p>
     </div>
 

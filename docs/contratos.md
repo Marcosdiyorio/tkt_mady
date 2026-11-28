@@ -741,10 +741,14 @@ La migración de datos va en
 
 - Página `tickets.php`; nav: Dashboard, **Tickets**, Carga rápida, Carga
   completa, Configuración.
-- Barra de Tickets: **Abiertos · Resueltos · Cerrados · Todos · Personalizar ·
-  Exportar**. “Personalizar” abre un modal con los filtros; el formulario no
+- Barra de Tickets: **Abiertos · Resueltos · Cerrados · Reciente · Todos ·
+  Personalizar · Exportar**. “Reciente” = últimos 30 días y es el tab por
+  defecto. “Personalizar” abre un modal con los filtros; el formulario no
   queda visible permanentemente y el modal **no** incluye el botón de exportar.
   “Exportar” vive en la barra y conserva los filtros/tab actuales.
+  “Personalizar” se pinta en rojo cuando hay filtros activos (sin limpiar).
+- El contador “Tickets · N” refleja el tab/filtros; al lado se muestra
+  “N pendientes (abiertos)” con los filtros actuales, sin atarse al tab.
 - Orden:
 
 ```sql

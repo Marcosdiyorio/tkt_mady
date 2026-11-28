@@ -1,6 +1,6 @@
 # Estado de ejecución — tkt Mady
 
-**Última actualización:** 2026-11-28 (modal simplificado + pruebas manuales)
+**Última actualización:** 2026-11-28 (Tickets: Reciente + filtros modal + contador abiertos)
 **Gate actual:** Gates 9–12 — **DONE**
 **Próximo paso:** deploy productivo WP-61 (requiere FTP/acceso del usuario)
 **Estado local:** 755 tickets · 749 Cerrado · 1 Pendiente · 1 En curso · 3 Resuelto · 1 Cancelado
@@ -117,6 +117,7 @@ Agregar una línea por WP aceptado:
 2026-11-28 · UI modal · OK · cabecera estado/cliente, un textarea, Resolver/Cancelar, footer único · harness 28/28
 2026-11-28 · Datos de usuario · T0750/T0751/T0753 Resuelto · T0752 Cancelado · T0754 En curso · T0755 Pendiente · preservados
 2026-11-28 · Suite integral · PAUSADA · preflight de datos; no revertir tickets reales
+2026-11-28 · UI Tickets · OK · Reciente default, Personalizar modal/rojo, Exportar en barra, badge de abiertos
 ```
 
 ## Pendientes del usuario
