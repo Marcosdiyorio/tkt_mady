@@ -470,3 +470,78 @@ queda pendiente de FTP/acceso a cPanel. Ver `docs/estado.md`, `docs/fallas.md`,
   El próximo ID histórico sigue en `T0753`; cualquier alta posterior avanza el
   contador.
 - Los tests con conteos fijos (`752`, `3`) deben volverse dinámicos en WP-76.
+
+---
+
+## 10. Oleada 8 — Rediseño UX/UI v3
+
+**Fecha:** 2026-11-28. **Estado:** planificada; requiere ejecución del
+orquestador. **Brief visual:** `docs/design-brief.md`.
+
+### 10.1 Decisiones y alcance
+
+| Tema | Decisión |
+|---|---|
+| Identidad | “Mesa de taller / libreta de servicio”: eucalipto, petróleo, marigold, coral. |
+| Tipografía | Bricolage Grotesque display + IBM Plex Sans UI + IBM Plex Mono datos. |
+| Alcance | Todo el producto: login, shell, Dashboard, Tickets, cargas, Configuración, modales, picker. |
+| Header | Configuración sale del nav; engranaje admin entre **Salir** y **tema**. |
+| Dashboard | Rediseño completo. Por defecto **últimos 30 días**. Sin banners. Filtros en modal desde barra al pie. |
+| Dashboard datos | Abiertos ahora global; Creados/Cerrados/Tiempo del período; Pulso diario; estados/prioridad; clientes/categorías; movimientos recientes; histórico por año. |
+| Tickets | Sin columna **Acción**; fila abre modal. Cliente sin cortar la última letra. Badge de abiertos oculto si hay filtros activos. |
+| Tickets tabs | Abiertos · Resueltos · Cerrados · **Reciente** · Todos; Reciente default. |
+| Filtros Tickets | Modal, sin Exportar adentro. Exportar en barra. Personalizar rojo si hay filtros. |
+| Colores DB | Actualizar `estados.color_hex` y `prioridades.color_hex` con la paleta v3. |
+| Tests | Suite PHP pausada por datos reales; QA v3 con HTTP, snapshots y DB de test. |
+| Deploy | Incluir fuentes/assets y migración de colores; no deploy productivo sin usuario. |
+
+### 10.2 Interpretaciones explícitas
+
+- “Sacá el pendiente (abierto) cuando Personalizar está activo”: el badge
+  `N pendientes (abiertos)` se **oculta** cuando hay filtros activos; el total
+  filtrado sigue visible.
+- “Filtro modal y abajo”: en Dashboard no hay fila de filtros arriba; hay una
+  **barra de período al pie** con “Personalizar” que abre el modal.
+- “Columna Acción no tiene sentido”: se elimina; toda la fila abre el modal.
+- “Cliente se baja la última letra”: en desktop el cliente no se parte
+  (`white-space: nowrap` y ancho mínimo); en mobile se permite wrap por
+  palabras, nunca una letra suelta.
+- “Configuración entre Salir y la luna/sol”: engranaje admin-only en el header,
+  después de Salir y antes del toggle de tema.
+- El histórico anual se conserva (“los datos históricos están bien”), pero el
+  foco del dashboard es el período reciente.
+
+### 10.3 Work packages
+
+| WP | Objetivo | Archivos principales | Depende |
+|---|---|---|---|
+| WP-80 | Fundación visual: fuentes, tokens, marca, iconos, UI kit y colores DB | `assets/css/style.css`, `assets/css/fonts.css`, `assets/fonts/*`, `assets/img/mark.svg`, `assets/js/app.js`, `docs/ui-kit.html`, `sql/seed.sql`, `sql/migrations/2026_11_28_ui_colors.sql` | — |
+| WP-81 | Shell/header/nav: marca, nav sin Configuración, engranaje, orden Salir→⚙→tema | `inc/layout_header.php`, `inc/layout_footer.php` | WP-80 |
+| WP-82 | Dashboard v3: período reciente, KPIs, Pulso, estados/prioridad, clientes/categorías, actividad, histórico y filtros al pie | `dashboard.php`, `inc/dashboard_queries.php`, `assets/css/pages/dashboard.css`, `assets/js/dashboard.js`, `views/partials/dashboard-filters.php`, `assets/css/pages/dashboard-filters.css` | WP-80/81 |
+| WP-83 | Tickets UX: sin Acción, cliente sin cortes, badge condicionado, barra/modal y restyle | `tickets.php`, `assets/css/pages/tickets.css`, `assets/js/tickets-list.js` | WP-80/81 |
+| WP-84 | Restyle producto: login, cargas, Configuración, modales, client picker, tablas/formularios | `index.php`, `carga_rapida.php`, `carga_completa.php`, `configuracion.php`, `views/config/*`, `assets/css/pages/login.css`, `carga-rapida.css`, `carga-completa.css`, `config.css`, `config-*.css`, `ticket-modal.css`, `client-picker.css` | WP-80/81 |
+| WP-85 | QA visual/UX: responsive, dark/light, contraste, foco, capturas, UI kit y docs | `docs/qa-visual.md`, `docs/ui-kit.html` (si falta), screenshots `/tmp/opencode` | WP-80..84 |
+| WP-86 | Deploy v3: fuentes/assets, migración de colores, bundle, docs | `docs/deploy.md`, `README.md`, bundle `/tmp/opencode` | WP-80..85 |
+
+### 10.4 Gates
+
+- **Gate 14:** tokens/fuentes/mark + UI kit + colores DB migrados.
+- **Gate 15:** header/nav/engranaje correctos.
+- **Gate 16:** Dashboard v3 con período reciente, filtros al pie, sin banners.
+- **Gate 17:** Tickets sin Acción, cliente correcto, badge condicionado.
+- **Gate 18:** resto del producto restylado.
+- **Gate 19:** QA responsive/dark/foco y screenshots.
+- **Gate 20:** deploy v3 documentado; WP-61 sigue pendiente de usuario.
+
+### 10.5 Reglas
+
+- El orquestador debe **bajar/preparar las fuentes** antes de WP-80; si no hay
+  red, usar fallbacks y registrarlo.
+- Un solo dueño por archivo; `style.css` es de WP-80, `layout_header.php` de
+  WP-81, `dashboard.php` de WP-82, `tickets.php` de WP-83, páginas de WP-84.
+- No tocar datos de tickets reales. La migración de colores solo actualiza
+  catálogos.
+- La suite PHP sigue pausada por los cambios manuales de tickets; para tests
+  integrales usar DB de test/snapshot, no `tkt_mady` vivo.
+- No deploy productivo sin FTP/acceso (WP-61).
+- Registrar cada falla en `docs/fallas.md`; máximo 3 intentos por WP.

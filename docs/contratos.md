@@ -942,3 +942,148 @@ porque no tienen esa columna). El modal no necesita otro endpoint de catálogos.
 - Suite `tests/run_all.sh` verde; `docs/qa-visual.md` y
   `docs/security-review.md` actualizados.
 - **No** ejecutar WP-61 (deploy productivo) sin FTP/acceso del usuario.
+
+---
+
+## 13. UX/UI v3 — Rediseño de producto
+
+**Vigente desde:** 2026-11-28. **Plan:** `docs/plan.md` § 10.
+**Brief visual obligatorio:** `docs/design-brief.md`.
+
+### 13.1 Dirección
+
+- Concepto “Mesa de taller / libreta de servicio”: eucalipto, petróleo,
+  marigold y coral.
+- Tipografía: **Bricolage Grotesque** (display), **IBM Plex Sans** (UI),
+  **IBM Plex Mono** (IDs/fechas). Fuentes locales, OFL.
+- Un solo gesto fuerte: el panel **Pulso** del dashboard. El resto, quieto.
+- Prohibido: azul SaaS `#4f7cff` como marca, crema+serif+terracota, negro+ácido,
+  cards idénticas con sombra, eyebrows en MAYÚSCULAS, meta con “·”, gradientes
+  decorativos, emojis como iconos de navegación.
+
+### 13.2 Tokens y colores
+
+- Implementar exactamente los tokens de `docs/design-brief.md` § 2 en
+  `assets/css/style.css`, conservando alias (`--ok-*`, `--warn-*`, `--high-*`,
+  `--info-*`, `--pending-*`, `--ia-*`, `--soft`, `--hover`, `--shadow`,
+  `--shadow-lg`) para no romper CSS existente.
+- Fuentes en `assets/fonts/` + `assets/css/fonts.css`; fallback si no se pueden
+  bajar. No usar CDN en runtime.
+- Actualizar `estados.color_hex` y `prioridades.color_hex` en `sql/seed.sql` y
+  en una migración `sql/migrations/2026_11_28_ui_colors.sql` con los valores del
+  brief § 2.3. No tocar otras columnas.
+
+### 13.3 Shell y header
+
+- Header: marca SVG + “tkt Mady”; nav Dashboard, Tickets, Carga rápida, Carga
+  completa (admin).
+- **Configuración sale del nav.** Engranaje admin-only en el header, entre
+  **Salir** y el toggle de tema: `usuario · Salir · ⚙ · ☾/☀`.
+- El engranaje lleva a `configuracion.php` y se marca activo allí.
+- Viewer no ve engranaje. El toggle de tema mantiene `data-theme`, localStorage
+  y `aria-label`.
+- Iconos SVG inline; no emojis en navegación.
+- No usar todos mayúsculas en labels.
+
+### 13.4 Dashboard v3
+
+- **Período por defecto:** últimos 30 días. Filtros no visibles arriba.
+- **Filtros:** modal abierto desde una **barra de período al pie** del
+  dashboard. Presets: 7 días, 30 días, este año, todo, personalizado; cliente,
+  categoría, prioridad, estado. “Personalizar” rojo si hay filtros activos.
+- **Eliminar** banner de pendientes, banner/CTA de tickets y exportación.
+- **KPIs:**
+  - **Abiertos ahora** (global, no período): count `es_final=0`, desglose por
+    estado, link discreto a `tickets.php?tab=abiertos`; no banner.
+  - **Creados** en el período + promedio diario.
+  - **Cerrados/Resueltos** en el período + porcentaje sobre creados.
+  - **Tiempo medio/mediana** de resolución del período.
+- **Pulso diario:** gráfico SVG generado por PHP (sin librerías) de creados vs
+  cerrados en el período; grid sutil, etiquetas cada 5–7 días.
+- **Ahora:** barra segmentada por estado + donut de prioridad, colores DB.
+- **Clientes/categorías:** top 5 con barras horizontales.
+- **Movimientos recientes:** últimos 6 eventos de `ticket_comentarios`/
+  `historial_tickets` con tipo, ticket, usuario y tiempo; link a
+  `tickets.php?q=ID`.
+- **Histórico por año:** barras compactas de todos los años; no depende del
+  período.
+- Funciones nuevas/ajustadas en `inc/dashboard_queries.php`:
+  `dashboard_default_period`, `dashboard_open_now`, `dashboard_period_stats`,
+  `dashboard_daily`, `dashboard_status`, `dashboard_priorities`,
+  `dashboard_categories`, `dashboard_clients`, `dashboard_years`,
+  `dashboard_recent_activity`. Consultas agregadas y preparadas, sin N+1.
+- HTML/CSS: layout asimétrico 12 columnas, una pieza fuerte (Pulso), cards con
+  borde 1px y radios variados; sin sombra masiva.
+- Mobile: apilar; el modal de filtros full-screen; barra de período visible al
+  pie.
+
+### 13.5 Tickets v3
+
+- Barra: **Abiertos · Resueltos · Cerrados · Reciente · Todos · Personalizar ·
+  Exportar**. Reciente = últimos 30 días y default.
+- **Eliminar columna Acción** (y el botón “Ver”). Toda la fila abre el modal;
+  hover/focus y `aria-label`; no flechas decorativas.
+- **Cliente:** en desktop no se parte (`white-space: nowrap`, ancho mínimo); en
+  mobile se permite wrap por palabras, nunca una letra suelta. Evitar
+  `overflow-wrap:anywhere` en esa celda.
+- **Badge de abiertos:** visible **solo si no hay filtros activos**. Si
+  “Personalizar” está activo (filtros aplicados, botón rojo), se oculta. El
+  contador `Tickets · N` sigue visible y filtrado.
+- Filtros en modal; sin Exportar dentro. Exportar en la barra.
+- Tabla/toolbar con tokens v3; pills con colores DB; mobile cards.
+- `Reciente` debe funcionar con `ticket_filters` `tab=recientes`
+  (`t.fecha >= CURDATE() - 30 días`); default en `tickets.php`, no cambiar el
+  default global de dashboard/export.
+
+### 13.6 Resto del producto
+
+- **Login:** split layout (marca/statement + formulario), no tarjeta genérica
+  centrada.
+- **Carga rápida:** misma estructura, nueva jerarquía y tipografía; sin
+  key/modelo/debug.
+- **Carga completa:** formulario en dos columnas/secciones, acciones sticky,
+  tokens v3.
+- **Configuración:** se llega por engranaje; tabs internas, tablas/formularios
+  con nueva escala; no tab en nav.
+- **Modal ABM:** conservar la estructura simplificada (cabecera estado/cliente,
+  un textarea, Resolver/Cancelar excluyentes, footer único); aplicar tokens,
+  tipografía y foco.
+- **Client picker/filtros:** misma familia visual; full-screen mobile.
+- **UI kit:** `docs/ui-kit.html` actualizado con tokens/tipos/componentes.
+
+### 13.7 Reglas de implementación
+
+- Un solo dueño por archivo:
+  - WP-80: `assets/css/style.css`, `assets/css/fonts.css`, `assets/fonts/*`,
+    `assets/img/mark.svg`, `assets/js/app.js`, `docs/ui-kit.html`,
+    `sql/seed.sql`, `sql/migrations/2026_11_28_ui_colors.sql`.
+  - WP-81: `inc/layout_header.php`, `inc/layout_footer.php`.
+  - WP-82: `dashboard.php`, `inc/dashboard_queries.php`,
+    `assets/css/pages/dashboard.css`, `assets/js/dashboard.js`,
+    `views/partials/dashboard-filters.php`,
+    `assets/css/pages/dashboard-filters.css`.
+  - WP-83: `tickets.php`, `assets/css/pages/tickets.css`,
+    `assets/js/tickets-list.js`.
+  - WP-84: `index.php`, `carga_rapida.php`, `carga_completa.php`,
+    `configuracion.php`, `views/config/*`, `assets/css/pages/login.css`,
+    `carga-rapida.css`, `carga-completa.css`, `config.css`, `config-*.css`,
+    `ticket-modal.css`, `client-picker.css`.
+  - WP-85: `docs/qa-visual.md`, `docs/ui-kit.html` (solo si falta), capturas.
+  - WP-86: `docs/deploy.md`, `README.md`.
+- No tocar `inferencia de datos/` ni `tickets_final.csv`.
+- No tocar tickets reales para QA. La migración de colores solo actualiza
+  catálogos.
+- Suite PHP sigue pausada por datos manuales; usar DB de test/snapshot para
+  tests integrales. QA v3 con `php -l`, HTTP, snapshots y capturas.
+- Registrar fallas en `docs/fallas.md`, máximo 3 intentos por WP.
+
+### 13.8 Criterios de aceptación
+
+- 360/390/768/1024/1440, claro/oscuro, sin overflow horizontal.
+- Dashboard abre en últimos 30 días, filtros en modal desde barra inferior, sin
+  banners, KPIs/gráficos nuevos y actividad reciente.
+- Tickets sin columna Acción, cliente sin cortes de una letra, badge de abiertos
+  oculto con filtros activos.
+- Configuración por engranaje entre Salir y tema; no tab en nav.
+- Tokens/tipografía aplicados a todo el producto; UI kit actualizado.
+- Capturas y checklist en `docs/qa-visual.md`; sin secretos ni CDN.

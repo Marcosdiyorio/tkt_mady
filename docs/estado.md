@@ -1,10 +1,11 @@
 # Estado de ejecución — tkt Mady
 
-**Última actualización:** 2026-11-28 (Tickets: Reciente + filtros modal + contador abiertos)
-**Gate actual:** Gates 9–12 — **DONE**
-**Próximo paso:** deploy productivo WP-61 (requiere FTP/acceso del usuario)
+**Última actualización:** 2026-11-28 (plan v3 UX/UI listo)
+**Gate actual:** Gates 9–12 — **DONE**; v3 Gates 14–20 **PENDIENTE**
+**Próximo WP:** WP-80 (fundación visual)
 **Estado local:** 755 tickets · 749 Cerrado · 1 Pendiente · 1 En curso · 3 Resuelto · 1 Cancelado
 **Nota de datos:** las pruebas manuales del usuario cambiaron T0750/T0751/T0753 a Resuelto, T0752 a Cancelado y T0754 a En curso. **No se revierten.** La suite integral queda pausada por su preflight de datos; correr sobre DB de test/snapshot.
+**Brief v3:** `docs/design-brief.md`.
 
 ## Leyenda
 
@@ -51,6 +52,13 @@
 | WP-75 | Cron + fallback login + deploy | OK | 1 | ed15334 | 25/25; F-018 |
 | WP-76a | Tests, suite v2 y regresión | OK | 1 | 5dc3da2 + fixes | 23 suites, 0 fail; F-020 |
 | WP-76b | QA visual y seguridad v2 | OK | 2 | 843c3f7 | Docs §8/§7; F-021..F-023 |
+| WP-80 | Fundación visual v3: fuentes/tokens/marca/UI kit/colores | PENDIENTE | 0 | — | Brief `docs/design-brief.md` |
+| WP-81 | Shell/header/nav: engranaje y quitar Config del nav | PENDIENTE | 0 | — | Depende WP-80 |
+| WP-82 | Dashboard v3: reciente, KPIs, gráficos, actividad, filtros al pie | PENDIENTE | 0 | — | Depende WP-80/81 |
+| WP-83 | Tickets v3: sin Acción, cliente, badge condicionado, restyle | PENDIENTE | 0 | — | Depende WP-80/81 |
+| WP-84 | Restyle producto: login, cargas, Configuración, modales | PENDIENTE | 0 | — | Depende WP-80/81 |
+| WP-85 | QA visual/UX v3 y accesibilidad | PENDIENTE | 0 | — | Depende WP-80..84 |
+| WP-86 | Deploy v3: fuentes/assets/colores/docs | PENDIENTE | 0 | — | Depende WP-85 |
 | WP-61 | Smoke productivo | PENDIENTE-USUARIO | 0 | — | Requiere FTP/acceso |
 
 ## Entorno verificado
@@ -118,6 +126,7 @@ Agregar una línea por WP aceptado:
 2026-11-28 · Datos de usuario · T0750/T0751/T0753 Resuelto · T0752 Cancelado · T0754 En curso · T0755 Pendiente · preservados
 2026-11-28 · Suite integral · PAUSADA · preflight de datos; no revertir tickets reales
 2026-11-28 · UI Tickets · OK · Reciente default, Personalizar modal/rojo, Exportar en barra, badge de abiertos
+2026-11-28 · Plan v3 · LISTO · rediseño UX/UI completo · WP-80..86 PENDIENTE · brief visual en docs/design-brief.md
 ```
 
 ## Pendientes del usuario
@@ -127,3 +136,7 @@ Agregar una línea por WP aceptado:
 3. Confirmar versión de PHP/MariaDB del hosting (no bloquea el desarrollo).
 4. Para v2: confirmar que cPanel permite configurar el cron diario de cierre
    automático; si no, el fallback al login queda como red de seguridad.
+5. Para v3: revisar `docs/design-brief.md` antes de ejecutar. Si querés ajustar
+   paleta o tipografía, hacerlo antes de WP-80.
+6. Para tests integrales: definir una DB de test/snapshot (la suite no debe
+   correr sobre `tkt_mady` vivo).

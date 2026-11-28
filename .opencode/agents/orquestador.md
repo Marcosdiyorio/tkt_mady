@@ -38,11 +38,17 @@ Si hay conflicto, manda `docs/contratos.md`.
    - `git status` limpio o con cambios propios identificados.
    - No hay API keys de Groq en el árbol versionado.
 3. Continuar desde el primer WP `PENDIENTE` de `docs/estado.md` (ignorá
-   `PENDIENTE-USUARIO`, en particular WP-61). **WP-00..60 ya están OK: no
-   repetirlos.** La iteración v2 es WP-70..76 (`docs/plan.md` § 9 y
-   `docs/contratos.md` § 12).
-4. Antes de WP-70, hacer backup de la base:
+   `PENDIENTE-USUARIO`, en particular WP-61). **WP-00..76 ya están OK: no
+   repetirlos.** La v2 está en `docs/plan.md` § 9 / `docs/contratos.md` § 12.
+   La v3 es WP-80..86 (`docs/plan.md` § 10, `docs/contratos.md` § 13 y
+   `docs/design-brief.md`).
+4. Antes de WP-70, backup de la base:
    `docker compose exec -T db mariadb-dump -utkt -ptktpass tkt_mady > storage/backups/tkt_mady_2026-11-28.sql`.
+   Antes de WP-80, preparar fuentes locales y backup de catálogos si se migran
+   colores.
+5. La suite PHP está pausada por datos reales: no correr `run_all.sh` sobre
+   `tkt_mady` vivo; usar DB de test/snapshot. Para v3: `php -l`, smoke HTTP y
+   QA visual.
 
 ## Ejecución
 
@@ -73,7 +79,8 @@ Para cada WP:
 - **Un solo dueño por archivo.** No lances en paralelo WPs que comparten
   archivos. Respetá la matriz de `docs/contratos.md`.
 - No paralices WP-30 con WP-31: 31 depende de 30. En v2, WP-70 → WP-71 →
-  (WP-72/WP-73/WP-75) → WP-74 → WP-76.
+  (WP-72/WP-73/WP-75) → WP-74 → WP-76. En v3, WP-80 → WP-81 →
+  (WP-82/WP-83/WP-84) → WP-85 → WP-86.
 - El orquestador es el único que commitea.
 - No preguntes entre WPs: la ejecución es desatendida.
 - Frená solo por bloqueo total (DB caída, repo corrupto) o por credenciales de

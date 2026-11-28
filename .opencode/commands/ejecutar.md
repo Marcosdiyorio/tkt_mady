@@ -14,9 +14,16 @@ vacío, corré todo lo que esté `PENDIENTE` en `docs/estado.md` (ignorá los
   `docs/fallas.md` y `docs/prompts/wp.md`.
 - **v2:** leé `docs/plan.md` § 9 y `docs/contratos.md` § 12 (Tickets/ABM/cierre
   automático, WP-70..76).
+- **v3:** leé `docs/plan.md` § 10, `docs/contratos.md` § 13 y
+  `docs/design-brief.md` (rediseño UX/UI, WP-80..86).
 - Verificá Gate 0 antes de empezar. **No repitas WP-00 ni WP-01.**
 - Antes de WP-70, hacé backup de la base:
   `docker compose exec -T db mariadb-dump -utkt -ptktpass tkt_mady > storage/backups/tkt_mady_2026-11-28.sql`.
+- Antes de WP-80, prepará las fuentes locales de `docs/design-brief.md`; si no
+  hay red, usá fallbacks y dejalo registrado.
+- La suite PHP está pausada por datos reales del usuario. **No corras
+  `run_all.sh` sobre `tkt_mady` vivo**; usá una DB de test/snapshot. Para v3
+  corré `php -l`, smoke HTTP y QA visual.
 - Delegá cada WP al subagente `implementador` con el paquete de tarea.
 - **Máximo 3 intentos por WP.** Intento 1 y 2 con `implementador`; intento 3 con
   `general` + `opencode-go/beam-free#high`. Después del 3.º fallo: `BLOQUEADO`,
@@ -35,7 +42,9 @@ vacío, corré todo lo que esté `PENDIENTE` en `docs/estado.md` (ignorá los
 ## Al terminar
 
 1. Actualizá `docs/estado.md`.
-2. Corré `docker compose exec -T web bash tests/run_all.sh` si existe.
+2. No corras la suite completa sobre `tkt_mady` vivo. Si hay DB de test/snapshot,
+   corré `docker compose exec -T web bash tests/run_all.sh` contra esa DB; si no,
+   `php tests/health.php` + las pruebas puntuales del WP + QA visual.
 3. Entregá un informe con:
    - WPs OK, bloqueados y pendientes.
    - Tests y resultados.
