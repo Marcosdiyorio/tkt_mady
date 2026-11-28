@@ -1,10 +1,15 @@
-# Deploy — tkt Mady v3 en cPanel / FTP (sin SSH)
+# Deploy — tkt Mady v4 en cPanel / FTP (sin SSH)
 
 **Destino:** `https://tkt.diyorio.com.ar` (docroot `/home/<account>/public_html/tkt`). Mientras el DNS del subdominio no resuelva, la misma app responde en `https://diyorio.com.ar/tkt/`.
 **Método:** cPanel estándar + File Manager o FTP + phpMyAdmin. **No se asume SSH.**
-**Versión:** v3 — rediseño UX/UI (2026-11-28). Contrato: `docs/contratos.md` § 13.
-Brief visual obligatorio: `docs/design-brief.md`. Incluye además el workflow v2
-(Tickets/ABM y cierre automático, `docs/contratos.md` § 12).
+**Versión:** v4 — Dashboard y Carga rápida afinados, apariencia global con cuatro
+paletas y corrección del lock de sesión / primer clic de IA (2026-11-28).
+Contrato: `docs/contratos.md` § 14; plan: `docs/plan.md` § 11. Fuentes de verdad
+de la apariencia: `docs/paletas.md` (tokens y contraste AA) y
+`docs/design-brief.md` § 2.4.
+Incluye además el rediseño v3 (`docs/contratos.md` § 13, `docs/design-brief.md`)
+y el workflow v2 (Tickets/ABM y cierre automático, `docs/contratos.md` § 12).
+Este documento **conserva el procedimiento v2/v3** y agrega las diferencias v4.
 
 **Datos confirmados del hosting:** PHP **8.4.x**, MariaDB **11.x**,
 `utf8mb4`, conexión `localhost` por UNIX socket, usuario DB
@@ -18,7 +23,9 @@ subdominio están **pendientes de confirmar**.
 Cerrado · 3 Pendiente · 0 Resuelto**, contador `752` y próximo ID `T0753` · dos
 usuarios (admin/viewer) · Groq configurado desde la propia app · **cron diario de
 cierre automático a las 00:05** más fallback al login · fuentes locales y paleta
-v3 aplicada · copias de seguridad programadas.
+v3 aplicada · apariencia v4 global en `config_apariencia` (Verde por defecto,
+`data-palette` en login y header) · headers `no-store` y sesión liberada antes
+de Groq/cierre automático · copias de seguridad programadas.
 
 > En local (Docker) hay **755 tickets** con cambios manuales del usuario
 > (`T0750`/`T0751`/`T0753` Resuelto, `T0752` Cancelado, `T0754` En curso).
@@ -39,24 +46,25 @@ v3 aplicada · copias de seguridad programadas.
 | # | Paso | Dónde |
 |---|---|---|
 | 1 | Verificar requisitos del hosting (PHP 8.1+, extensiones, sin CDN) | cPanel → Select PHP Version |
-| 2 | Generar el bundle v3 `/tmp/opencode/tkt-mady-v3-app.zip` | máquina con el checkout |
+| 2 | Generar el bundle v4 `/tmp/opencode/tkt-mady-v4-app.zip` | máquina con el checkout |
 | 3 | Generar `storage/tickets_import.sql` con `--resueltos-a-cerrados` | Docker local |
 | 4 | Crear base + usuario y confirmar docroot | cPanel |
-| 5 | Subir ZIP, extraer y fijar permisos (incluye `assets/fonts/`) | File Manager / FTP |
-| 6 | Crear `inc/config.local.php` | File Manager / FTP |
+| 5 | Subir ZIP, extraer y fijar permisos (incluye `assets/fonts/` y `mark-mady.svg`) | File Manager / FTP |
+| 6 | Crear `inc/config.local.php` (URL HTTPS, `production`, `debug=false`) | File Manager / FTP |
 | 7 | Importar `schema.sql` → `seed.sql` → `tickets_import.sql` | phpMyAdmin |
-| 7b | *(Solo bases existentes)* Migrar v1→v2 si corresponde y aplicar colores v3 | phpMyAdmin + CLI local |
-| 8 | Primer acceso, cambiar contraseñas y cargar Groq (por engranaje) | navegador |
-| 9 | HTTPS, `.htaccess` (incluye `cron/`), PHP y fuentes locales | cPanel |
+| 7b | *(Solo bases existentes)* Migrar v1→v2/v3 según corresponda y aplicar la migración de apariencia v4 | phpMyAdmin + CLI local |
+| 8 | Primer acceso, cambiar contraseñas, cargar Groq y elegir apariencia (por engranaje) | navegador |
+| 9 | HTTPS, `.htaccess` (incluye `cron/`), PHP, fuentes locales y `no-store` | cPanel |
 | 9b | Programar el cron de cierre automático (00:05) | cPanel → Cron Jobs |
 | 10 | Programar backups y probar rollback | cPanel |
-| 11 | Smoke productivo v3 (dashboard, Tickets, header, export, cron) | navegador (mobile incluido) |
+| 11 | Smoke productivo v4 (dashboard, carga rápida, apariencia, Tickets, export, cron) | navegador (mobile incluido) |
 | 12 | Seguridad: borrar SQL temporal y revisar qué no se subió | cPanel / FTP |
-| 13 | Checklist final imprimible | § 14 |
+| 13 | Checklist final imprimible | § 15 |
 
 No ejecutar el paso 7 antes del 4: el SQL se importa sobre la base ya creada.
-El paso 7b **no se aplica** a una instalación fresca: `seed.sql` v3 ya trae los
-colores y el flag del paso 3 deja los 749 históricos en **Cerrado**.
+El paso 7b **no se aplica** a una instalación fresca: `schema.sql` v4 ya crea
+`config_apariencia`, `seed.sql` ya trae `(1,'verde')` y los colores v3, y el flag
+del paso 3 deja los 749 históricos en **Cerrado**.
 
 ---
 
@@ -75,7 +83,7 @@ Confirmar en cPanel → **Select PHP Version** (o el panel de PHP del proveedor)
 | `session`, `json` | incluidas por defecto en PHP 8.1+; verificar de todas formas |
 | `storage/` | escribible por el usuario con el que corre PHP (en cPanel, el usuario del account): **775** para carpetas, archivos 644 |
 | Zona horaria | `America/Argentina/Buenos_Aires` (la aplica `inc/config.php`; puede fijarse también en el PHP del hosting) |
-| Sin CDN | la app **no descarga** fuentes, CSS, JS ni iconos en runtime: todo va en el bundle (`assets/fonts/`, `assets/css/`, `assets/js/`, `assets/img/mark.svg`). No hace falta abrir URLs externas para que se vea la tipografía v3 |
+| Sin CDN | la app **no descarga** fuentes, CSS, JS ni iconos en runtime: todo va en el bundle (`assets/fonts/`, `assets/css/`, `assets/js/`, `assets/img/mark.svg` y `assets/img/mark-mady.svg`). No hace falta abrir URLs externas para la tipografía v3 ni las cuatro paletas v4 |
 
 La pantalla **Configuración → Sistema** (se accede por el **engranaje** del
 header, solo admin) muestra versión de PHP, MariaDB, extensiones, estado de
@@ -84,18 +92,19 @@ verificación después del paso 8.
 
 ---
 
-## 2. Bundle v3: ZIP solo con la app
+## 2. Bundle v4: ZIP solo con la app
 
 Ejecutar desde la raíz del checkout. Es solo empaquetado: **no se usa PHP ni
-MySQL del host**. El nombre de destino es `/tmp/opencode/tkt-mady-v3-app.zip`
-(o equivalente); se sobreescribe si ya existe. Si `zip` no está en ese equipo,
-ejecutar el mismo comando dentro del contenedor (`docker compose exec -T web ...`)
-sin instalar paquetes.
+MySQL del host**. El nombre de destino es `/tmp/opencode/tkt-mady-v4-app.zip`;
+se sobreescribe si ya existe. Si `zip` no está en ese equipo, ejecutar el mismo
+comando dentro del contenedor (`docker compose exec -T web ...`) sin instalar
+paquetes. **Este WP solo genera y verifica el bundle: no lo sube a producción**
+(WP-61 lo coordina el orquestador con el usuario; no se usa FTP acá).
 
 ```bash
-rm -f /tmp/opencode/tkt-mady-v3-app.zip
+rm -f /tmp/opencode/tkt-mady-v4-app.zip
 
-zip -q -r /tmp/opencode/tkt-mady-v3-app.zip . \
+zip -q -r /tmp/opencode/tkt-mady-v4-app.zip . \
   -x 'inferencia de datos/*' 'tickets_final.csv' \
      'docs/*' 'tests/*' 'docker/*' 'docker-compose.yml' \
      '.env' '.env.example' '.git/*' '.opencode/*' \
@@ -103,7 +112,7 @@ zip -q -r /tmp/opencode/tkt-mady-v3-app.zip . \
      'storage/logs/*' 'storage/cache/*' 'storage/tmp/*' \
      'storage/login_throttle.json' 'storage/auto_close.lock' \
      'inc/config.local.php' 'inc/config.example.php' \
-     '*.md' 'tkt-mady-v3-app.zip'
+     '*.md' 'tkt-mady-v4-app.zip'
 ```
 
 Qué se excluye y por qué:
@@ -113,44 +122,55 @@ Qué se excluye y por qué:
 - `.env`, `.env.example`, `inc/config.local.php`, `inc/config.example.php`: configuración local/ejemplos. La configuración de producción se crea en el servidor con el contenido del paso 6.
 - `.git/`, `.opencode/`, `*.md`: metadatos y documentación (incluye `AGENTS.md` y `README.md`).
 - `storage/*.sql`, `storage/backups/*`, `storage/logs/*`, `storage/cache/*`, `storage/tmp/*`, `storage/login_throttle.json`, `storage/auto_close.lock`: artefactos generados localmente. `storage/` debe llegar **vacío** (solo su `.htaccess`); las subcarpetas se crean en el servidor en el paso 5.
-- `tkt-mady-v3-app.zip`: evita que una corrida anterior se incluya a sí misma.
+- `tkt-mady-v4-app.zip`: evita que una corrida anterior se incluya a sí misma.
 
 ### Verificación del bundle
 
 ```bash
-du -h /tmp/opencode/tkt-mady-v3-app.zip
-unzip -t /tmp/opencode/tkt-mady-v3-app.zip | tail -n 2
+unzip -t /tmp/opencode/tkt-mady-v4-app.zip | tail -n 2
 
-# Rutas clave que DEBEN aparecer
-unzip -l /tmp/opencode/tkt-mady-v3-app.zip | \
-  grep -E 'assets/fonts|assets/img/mark.svg|dashboard.php|tickets.php|cron/|2026_11_28_ui_colors|ticket-modal.css'
+# Rutas v4 que DEBEN aparecer
+unzip -l /tmp/opencode/tkt-mady-v4-app.zip | \
+  grep -E 'apariencia|mark-mady|mark.svg|dashboard.php|carga_rapida.php|configuracion.php|assets/fonts|2026_11_28_apariencia'
 
 # Ninguno de estos artefactos debe aparecer
-unzip -l /tmp/opencode/tkt-mady-v3-app.zip | \
-  grep -Ei 'inferencia|tickets_final\.csv|docs/|tests/|docker/|\.env|\.git/|\.opencode/|storage/(logs|cache|tmp|backups)/|storage/tickets_import\.sql|\.md$' \
-  || echo 'OK: sin artefactos excluidos'
+unzip -l /tmp/opencode/tkt-mady-v4-app.zip | \
+  grep -Ei 'inferencia|tickets_final\.csv|docs/|tests/|docker/|\.env|\.git/|\.opencode/|storage/(logs|cache|tmp|backups)/|\.md$' \
+  && echo 'ERROR: artefacto excluido' || echo 'OK: sin artefactos excluidos'
+
+du -h /tmp/opencode/tkt-mady-v4-app.zip
 ```
 
-Deben aparecer, como mínimo: `dashboard.php`, `tickets.php`, `cron/auto_close_tickets.php`,
-`assets/fonts/*.woff2` y los tres `OFL-*.txt`, `assets/img/mark.svg`,
-`assets/css/fonts.css`, `assets/css/style.css` v3, `assets/css/pages/ticket-modal.css`,
-`sql/migrations/2026_11_28_ui_colors.sql` y las migraciones v2
-(`2026_11_28_tickets_abm.sql`, `2026_11_28_resueltos_a_cerrados.php`).
-También deben estar en la raíz `index.php`, `carga_rapida.php`, `carga_completa.php`,
-`configuracion.php`, `export.php`, `logout.php`, `api/`, `inc/`, `views/`, `sql/`,
-`storage/` y `.htaccess`. `sql/` se incluye porque contiene `schema.sql` y
-`seed.sql`, que se importan en el paso 7; el `.htaccess` de la app ya devuelve
-403 para `/sql/` **y para `/cron/`** (el cron se ejecuta por CLI, nunca por HTTP).
-Si se prefiere un docroot aún más limpio, se puede borrar `sql/` del servidor
-después de importar.
+Deben aparecer, **además del contenido v2/v3** (`dashboard.php`, `tickets.php`,
+`cron/auto_close_tickets.php`, `assets/fonts/*.woff2` y los tres `OFL-*.txt`,
+`assets/img/mark.svg`, `assets/css/fonts.css`, `assets/css/style.css`,
+`assets/css/pages/ticket-modal.css`, `sql/migrations/2026_11_28_ui_colors.sql`
+y las migraciones v2 `2026_11_28_tickets_abm.sql` y
+`2026_11_28_resueltos_a_cerrados.php`), las rutas nuevas de v4:
 
-**Fuentes v3 (sin CDN):** `Bricolage Grotesque` 600/700 (display),
+- `inc/apariencia.php` (helper, whitelist y cache por request).
+- `inc/config/apariencia.php` (acción POST del tab).
+- `views/config/apariencia.php` (selector de cuatro paletas).
+- `assets/css/pages/config-apariencia.css` (tarjetas radio del selector).
+- `assets/img/mark-mady.svg` (marca alternativa de la paleta Mady).
+- `sql/migrations/2026_11_28_apariencia.sql` (base v3/v2/v1 existente).
+
+También deben estar en la raíz `index.php`, `carga_rapida.php`,
+`carga_completa.php`, `configuracion.php`, `export.php`, `logout.php`, `api/`,
+`inc/`, `views/`, `sql/`, `storage/` y `.htaccess`. `sql/` se incluye porque
+contiene `schema.sql` y `seed.sql`, que se importan en el paso 7; el `.htaccess`
+de la app ya devuelve 403 para `/sql/` **y para `/cron/`** (el cron se ejecuta
+por CLI, nunca por HTTP). Si se prefiere un docroot aún más limpio, se puede
+borrar `sql/` del servidor después de importar.
+
+**Fuentes v3/v4 (sin CDN):** `Bricolage Grotesque` 600/700 (display),
 `IBM Plex Sans` 400/500/600 (UI) e `IBM Plex Mono` 400/500 (datos), todos en
 `assets/fonts/*.woff2` con sus licencias OFL en `assets/fonts/OFL-*.txt`.
 `assets/css/fonts.css` los referencia con rutas relativas (`../fonts/...`).
 Si falta algún `.woff2` o algún `OFL-*.txt`, la app cae al fallback del sistema
-pero **no está completo el release v3**: no subir hasta corregirlo. No reemplazar
-por `@import` ni por enlaces a Google Fonts u otro CDN.
+pero **no está completo el release**: no subir hasta corregirlo. No reemplazar
+por `@import` ni por enlaces a Google Fonts u otro CDN. Las cuatro paletas v4
+solo redefinen tokens (`docs/paletas.md`): no agregan fuentes ni librerías.
 
 ---
 
@@ -193,12 +213,13 @@ docker compose exec -T web php sql/import_csv.php \
 > **No subir este SQL al docroot.** Se importa por phpMyAdmin desde la máquina
 > local (paso 7). El bundle lo excluye mediante `storage/*.sql`.
 
-### 3b. Base existente: migraciones v2 y colores v3
+### 3b. Base existente: migraciones v2/v3 y apariencia v4
 
 **Solo si la base de producción ya tenía datos.** Para una instalación fresca
-se usa directamente el SQL del paso 3 y **no se hace esta migración**. Antes de
-empezar, **backup obligatorio** (phpMyAdmin → Export, o el dump del paso 10)
-guardado fuera del docroot.
+se usa directamente el SQL del paso 3 y **no se hace esta migración**: `schema.sql`
+ya crea `config_apariencia` y `seed.sql` inserta `(1,'verde')`. Antes de empezar,
+**backup obligatorio** (phpMyAdmin → Export, o el dump del paso 10) guardado
+fuera del docroot. El orden es v2 → colores v3 → apariencia v4.
 
 1. **Si la base aún es v1** (sin Tickets/ABM): aplicar
    `sql/migrations/2026_11_28_tickets_abm.sql` (agrega `estados.orden`,
@@ -235,14 +256,31 @@ guardado fuera del docroot.
      < sql/migrations/2026_11_28_ui_colors.sql
    ```
 
-3. **Si la base ya era v3**: no hay migración de base; reemplazar solo los
-   archivos del bundle y verificar con las consultas del paso 7.
+3. **Si la base ya era v3**: no hay migración de base v2/v3; reemplazar solo los
+   archivos del bundle y pasar al punto 4.
 
-4. Verificar con las consultas del paso 7: **749 Cerrado · 3 Pendiente ·
-   0 Resuelto**, contador `752` y los colores v3 en catálogos. Una segunda
-   corrida del script de datos v2 debe reportar **0 cambios**.
+4. **Apariencia v4 (toda base existente: v1, v2 o v3):** aplicar por phpMyAdmin
+   **`sql/migrations/2026_11_28_apariencia.sql`** (pegar su contenido en la
+   pestaña SQL de la base seleccionada). Es **idempotente**: `CREATE TABLE IF
+   NOT EXISTS` + `INSERT ... ON DUPLICATE KEY UPDATE id=id` (MariaDB/MySQL).
+   Solo crea y llena `config_apariencia` con la fila `(1, 'verde')` si no
+   existe; **no toca tickets, catálogos, usuarios ni `config_ia`**. La whitelist
+   de paletas se valida en PHP (`inc/apariencia.php`), no en la DB. Si la base
+   era v1/v2, completar primero los puntos 1 y 2 y recién después este punto.
+   Opcional en Docker local:
 
-5. Borrar `sql/migrations/` del docroot al terminar (no hace falta en runtime).
+   ```bash
+   docker compose exec -T db mariadb -utkt -ptktpass tkt_mady \
+     < sql/migrations/2026_11_28_apariencia.sql
+   ```
+
+5. Verificar con las consultas del paso 7: **749 Cerrado · 3 Pendiente ·
+   0 Resuelto**, contador `752`, los colores v3 en catálogos y
+   `config_apariencia(id=1, paleta='verde')`. Una segunda corrida del script de
+   datos v2 debe reportar **0 cambios**; re-ejecutar la migración de apariencia
+   no debe alterar la paleta elegida.
+
+6. Borrar `sql/migrations/` del docroot al terminar (no hace falta en runtime).
 
 ---
 
@@ -269,19 +307,20 @@ guardado fuera del docroot.
 **Opción A — File Manager (recomendada sin SSH):**
 
 1. cPanel → **File Manager** → entrar al docroot del subdominio del paso 4.
-2. Subir `tkt-mady-v3-app.zip` (botón *Upload*).
+2. Subir `tkt-mady-v4-app.zip` (botón *Upload*).
 3. Click derecho sobre el ZIP → **Extract**. Debe extraerse **en la raíz del
-   docroot**, sin una carpeta `tkt-mady-v3-app/` intermedia.
+   docroot**, sin una carpeta `tkt-mady-v4-app/` intermedia.
 4. Confirmar que quedan `index.php`, `api/`, `inc/`, `assets/`, `sql/`, `cron/`,
    `storage/` y `.htaccess` directamente en el docroot. Verificar además
    `assets/fonts/` (7 `.woff2` + 3 `OFL-*.txt`), `assets/img/mark.svg`,
-   `assets/css/fonts.css` y `assets/css/pages/ticket-modal.css`. Si el File
-   Manager extrae dentro de una subcarpeta, mover un nivel arriba todos los
-   contenidos.
+   `assets/img/mark-mady.svg`, `assets/css/fonts.css`,
+   `assets/css/pages/ticket-modal.css` y `assets/css/pages/config-apariencia.css`.
+   Si el File Manager extrae dentro de una subcarpeta, mover un nivel arriba
+   todos los contenidos.
 5. Borrar el ZIP del docroot después de extraer.
 6. Permisos (File Manager → click derecho → *Change Permissions*):
    - carpetas: **755**
-   - archivos: **644** (incluidos los `.woff2`, `mark.svg` y los `.css`)
+   - archivos: **644** (incluidos los `.woff2`, `mark.svg`, `mark-mady.svg` y los `.css`)
    - `storage/` y sus subcarpetas `logs/`, `cache/`, `tmp/`, `backups/`: **775**
    - `.htaccess`: 644
 7. Crear `storage/logs/`, `storage/cache/`, `storage/tmp/` y `storage/backups/`
@@ -338,10 +377,15 @@ return [
 ```
 
 - Permisos: **644**.
+- `url` debe ser **`https://tkt.diyorio.com.ar`** tal como en el ejemplo. Solo
+  mientras el DNS del subdominio no resuelva, usar
+  **`https://diyorio.com.ar/tkt`** (sin barra final) como valor alternativo;
+  no dejar `http://localhost:8090` ni la URL local de Docker.
 - `env=production` y `debug=false` son obligatorios: `inc/config.php` aplica
   entonces `display_errors=0`, `display_startup_errors=0` y `log_errors=1`.
 - **No pegar aquí la API key de Groq**: vive en `config_ia` y se carga desde
-  Configuración → IA (paso 8).
+  Configuración → IA (paso 8). Tampoco pegar contraseñas de DB/FTP en la
+  documentación ni en el repositorio.
 - Si la app no inicia, revisar este archivo primero.
 
 ---
@@ -352,12 +396,14 @@ cPanel → **phpMyAdmin** → seleccionar la base creada en el paso 4 → pesta�
 **Import**. Repetir para cada archivo, **en este orden y sin saltear ninguno**:
 
 1. `sql/schema.sql` — crea las tablas. No crea la base ni hace `USE`: se importa
-   sobre la base ya seleccionada. En v3 incluye workflow/cierre (`estados.orden`,
+   sobre la base ya seleccionada. Incluye workflow/cierre (`estados.orden`,
    `bloquea_edicion`, `fecha_cierre_programado`, `fecha_cierre`,
-   `ticket_comentarios`) y los colores de catálogos v3.
+   `ticket_comentarios`), los colores de catálogos v3 y, en v4, la tabla
+   **`config_apariencia`** (`id`, `paleta`, `actualizado_en`).
 2. `sql/seed.sql` — usuarios, 27 clientes, 10 categorías, 30 subtipos,
    13 proveedores, 5 canales, 3 prioridades, 7 estados y `config_ia`, con los
-   `color_hex` de la paleta v3 (`docs/design-brief.md` § 2.3).
+   `color_hex` de la paleta v3 (`docs/design-brief.md` § 2.3) y la fila de
+   apariencia **`(1, 'verde')`** (`docs/contratos.md` § 14.2.1).
 3. `storage/tickets_import.sql` — generado en el paso 3 con
    **`--resueltos-a-cerrados`**. Se selecciona con *Choose File* / *Elegir
    archivo* desde su ruta en el **checkout local**; no hace falta subirlo al
@@ -416,11 +462,16 @@ SELECT nombre, color_hex FROM estados ORDER BY orden;
 --   Resuelto #2F8B69 · Cerrado #45564D · Cancelado #C95549
 SELECT nombre, color_hex FROM prioridades ORDER BY nombre;
 --   Alta #C95549 · Media #E4A13A · Normal #1F6F5F
+
+-- apariencia v4 (fresca: la trae seed.sql; existente: migración 2026_11_28_apariencia.sql)
+SELECT id, paleta, actualizado_en FROM config_apariencia;  -- 1 fila: id=1, paleta='verde' (o la elegida)
 ```
 
 Los números clave son **752 tickets · 749 Cerrado · 3 Pendiente · 0 Resuelto**,
 contador `752`, próximo ID `T0753`, más **27 clientes, 13 proveedores,
-30 subtipos y 10 categorías** (`27/13/30/10`) y los colores v3 en catálogos.
+30 subtipos y 10 categorías** (`27/13/30/10`), los colores v3 en catálogos y
+**una sola fila en `config_apariencia`** con una paleta válida
+(`verde|azul|sepia|mady`).
 En local, con las altas y cambios manuales, los números son distintos y
 **no deben llevarse a producción**. Cualquier otro valor significa que faltó un
 archivo, que se olvidó `--resueltos-a-cerrados` o que se importó sobre una base
@@ -430,8 +481,9 @@ con datos previos: corregir antes de seguir.
 
 ## 8. Primer acceso, contraseñas y Groq
 
-1. Abrir `https://tkt.diyorio.com.ar/`. Debe aparecer el login v3 (layout
-   partido, marca con `assets/img/mark.svg`, tipografías locales), no un
+1. Abrir `https://tkt.diyorio.com.ar/`. Debe aparecer el login v4 (layout
+   partido, tipografías locales y `<html … data-palette="verde" …>` con la marca
+   `assets/img/mark.svg`; si se eligió Mady, `assets/img/mark-mady.svg`), no un
    listado de directorios ni un error de PHP.
 2. Entrar con `admin` / `<password-admin>` (rol admin). Estas son las contraseñas
    **de fábrica del seed**, públicas: **cambiarlas ya**.
@@ -449,14 +501,22 @@ con datos previos: corregir antes de seguir.
      manualmente con *Otro / manual*).
    - Tocar **Probar conexión** y confirmar respuesta correcta.
    - Guardar. Verificar que la key queda enmascarada (`••••` + últimos 4).
-6. Verificar que **Carga rápida** no muestra selector de modelo, key, banner de
-   prueba ni debug (contrato de UI).
-7. Configuración → **Sistema**: confirmar entorno `production`, extensiones,
+6. Configuración → **Apariencia** (tab entre *IA* y *Catálogos*): elegir una de
+   las cuatro paletas —**Verde, Azul, Sepia, Mady**— y tocar **Guardar
+   apariencia**. Verificar que `data-palette` del `<html>` cambia en el login y
+   en el header y que el toggle claro/oscuro sigue siendo por navegador. El
+   valor se persiste en `config_apariencia(id=1)` y aplica a **todo el equipo**.
+   Un POST inválido no cambia la paleta activa; los valores raros caen a
+   `verde` y nunca se reflejan crudos en el HTML.
+7. Verificar que **Carga rápida** no muestra selector de modelo, key, banner de
+   prueba ni debug, y que el primer clic de **Procesar con IA** arranca el
+   procesamiento sin necesitar un segundo clic (ni reintentos automáticos).
+8. Configuración → **Sistema**: confirmar entorno `production`, extensiones,
    `storage` escribible, formato de export, zona horaria y que no se piden
    recursos externos (fuentes locales).
-8. Cerrar sesión con **Salir** y volver a entrar con las contraseñas nuevas.
-   El viewer **no ve el engranaje** y no puede abrir Configuración ni Carga
-   completa (403).
+9. Cerrar sesión con **Salir** y volver a entrar con las contraseñas nuevas.
+   El viewer **no ve el engranaje** ni el tab **Apariencia**, y no puede abrir
+   Configuración ni Carga completa (403).
 
 ---
 
@@ -484,6 +544,13 @@ con datos previos: corregir antes de seguir.
   propio si se pide por HTTP).
 - El `.htaccess` también envía `X-Content-Type-Options: nosniff`,
   `X-Frame-Options: DENY`, `Referrer-Policy` y `X-Robots-Tag: noindex, nofollow`.
+- **v4 — caché y sesión:** `dashboard.php`, `tickets.php` y
+  `api/get_clients.php` deben responder `Cache-Control: no-store, no-cache,
+  must-revalidate, max-age=0` (además de `Pragma: no-cache` y `Expires: 0`).
+  La sesión PHP se libera antes de la llamada a Groq y del cierre automático, y
+  en las respuestas JSON: con una request de IA en curso, otra pestaña debe
+  seguir navegando sin esperar el lock. Volver con Atrás/Adelante no debe dejar
+  spinners ni botones deshabilitados.
 - PHP (cPanel → Select PHP Version → Options, o el `php.ini` del hosting):
   - `display_errors = 0`
   - `display_startup_errors = 0`
@@ -558,6 +625,38 @@ duplicar trabajo.
 
 ---
 
+## 9c. v4: apariencia, `no-store` y primer clic de IA
+
+- **Apariencia:** la paleta se resuelve **en el servidor** desde
+  `config_apariencia` (nunca de `localStorage`, cookie, GET ni POST) y se emite
+  como `data-palette` en el `<html>` de login y de todas las pantallas. Los
+  valores válidos son `verde`, `azul`, `sepia` y `mady`; cualquier otro valor,
+  tabla ausente o error de DB cae a `verde` sin romper la app. El tema
+  claro/oscuro (`data-theme`) sigue siendo independiente y por navegador.
+  Las cuatro paletas y sus tokens están en `docs/paletas.md`; no se agregaron
+  fuentes, CDN ni paletas nuevas.
+- **Migración:** instalación fresca = `schema.sql` + `seed.sql` ya incluyen la
+  tabla y `(1,'verde')`, **sin migración aparte**. Base v3/v2/v1 existente =
+  aplicar `sql/migrations/2026_11_28_apariencia.sql` por phpMyAdmin (punto 4 de
+  § 3b). Es idempotente y no toca tickets ni catálogos.
+- **Sesión/navegación:** `session_release()` se llama después de los guards y
+  del CSRF, y antes de Groq (`api/quick_ticket.php`), del cierre automático
+  (`api/auth.php`) y de la consulta de clientes (`api/get_clients.php`). Las
+  respuestas JSON y el inicio de sesión emiten headers `no-store` (§ 9). No se
+  escribió sesión después de liberarla; no hay warnings por
+  `session_write_close()`.
+- **Primer clic de IA:** `procesar()` valida cliente y texto, fija
+  `state.busy=true` y muestra `loading` de forma sincrónica antes de cualquier
+  `await`; el picker propaga `change` en todos los caminos. No hay reintentos
+  automáticos: si falla, se muestra el error con **Reintentar**. Esto se
+  verifica en el smoke de § 11 con `GROQ_FAKE` en local; en producción se
+  comprueba visiblemente con una carga real.
+- **Suite:** `tests/run_all.sh` sigue **pausada** por datos reales (F-024).
+  Post-deploy alcanzan el smoke de § 11, las consultas de § 7 y los tests
+  puntuales de § 14; **no** correr la suite integral sobre `tkt_mady` vivo.
+
+---
+
 ## 10. Backups y rollback
 
 **Programación (cPanel → Backup / Backup Wizard):**
@@ -565,7 +664,7 @@ duplicar trabajo.
 | Qué | Frecuencia | Conservar | Dónde |
 |---|---|---|---|
 | Base de datos (la creada en el paso 4) | **diaria** | al menos 7 días | fuera del docroot |
-| Archivos de la app (incluye `assets/fonts/` y `assets/img/mark.svg`) | **semanal** | al menos 4 semanas | fuera del docroot |
+| Archivos de la app (incluye `assets/fonts/`, `assets/img/mark.svg` y `assets/img/mark-mady.svg`) | **semanal** | al menos 4 semanas | fuera del docroot |
 | Dump manual antes de cada deploy/actualización | cada deploy | hasta verificar el despliegue | fuera del docroot |
 
 Guardar en el home del usuario de cPanel, **fuera de `public_html`**, por
@@ -589,10 +688,13 @@ sensible, no compartirlo ni dejarlo en ubicaciones públicas.
    Import). Si el dump no trae `DROP TABLE`, vaciar antes las tablas (operación
    destructiva: solo con el dump correcto verificado al lado).
 5. Repetir las consultas del paso 7 (752 / 749 Cerrado / 3 Pendiente /
-   0 Resuelto / contador 752 / 27 / 13 / 30 / 10 y colores v3) y confirmar que
-   `ticket_comentarios` sigue sin comentarios masivos.
-6. Probar login admin y viewer, dashboard v3 y Tickets; verificar logs sin
-   errores.
+   0 Resuelto / contador 752 / 27 / 13 / 30 / 10, colores v3 y
+   `config_apariencia`) y confirmar que `ticket_comentarios` sigue sin
+   comentarios masivos.
+6. Probar login admin y viewer, dashboard v4, carga rápida, apariencia y
+   Tickets; verificar logs sin errores. Si se restaura un release anterior a v4,
+   la base no debe quedar con `config_apariencia` sin código que la lea:
+   archivos y base deben corresponder al mismo release.
 7. Registrar el incidente en `docs/fallas.md` (lo copia el orquestador).
 
 Archivos y base deben corresponder **al mismo release**: mezclar código viejo
@@ -600,7 +702,7 @@ con base nueva (o al revés) es la falla más común de un rollback.
 
 ---
 
-## 11. Smoke productivo v3
+## 11. Smoke productivo v4 (incluye v2/v3)
 
 Ejecutar en el sitio real, con escritorio y con celular. Tildar solo lo
 verificado; cualquier ítem en rojo bloquea el alta. Los números clave son
@@ -608,29 +710,37 @@ verificado; cualquier ítem en rojo bloquea el alta. Los números clave son
 
 **Verificaciones rápidas post-deploy (resumen)**
 
-- [ ] Conteos: 752 tickets · 749 Cerrado · 3 Pendiente · 0 Resuelto · contador 752 · próximo `T0753`.
+- [ ] Conteos: 752 tickets · 749 Cerrado · 3 Pendiente · 0 Resuelto · contador 752 · próximo `T0753`; `config_apariencia` con una fila (`verde` o la paleta elegida).
 - [ ] KPIs: en el preset *todo*, **Cerrados/Resueltos = 749** (749 Cerrado + 0 Resuelto); con el default de 30 días los KPIs son del período.
-- [ ] Dashboard abre en **últimos 30 días**, sin banners, con barra de período al pie.
+- [ ] Dashboard v4: abre en **últimos 30 días**, **sin hero ni barra al pie**; chip del período + **Personalizar** arriba; “Movimientos recientes” scrollea por dentro y iguala la altura de las cards vecinas en desktop.
+- [ ] Carga rápida v4: **sin hueco tras Cliente** y **sin scroll de página** en 1280×800 y 1440×900 (con y sin cliente, claro y oscuro).
+- [ ] Configuración → **Apariencia**: Verde / Azul / Sepia / Mady; `data-palette` presente en login y header; tema claro/oscuro sigue por navegador.
+- [ ] `no-store` en `dashboard.php`/`api/get_clients.php`; sesión liberada antes de Groq/cierre automático; **primer clic** de “Procesar con IA” arranca el proceso.
 - [ ] Tickets abre en **Reciente**, sin columna **Acción**, y Exportar está en la barra.
-- [ ] Header: `usuario · Salir · ⚙ · tema`; sin Configuración en el nav; viewer sin engranaje.
+- [ ] Header: `usuario · Salir · ⚙ · tema`; sin Configuración en el nav; viewer sin engranaje ni tab Apariencia.
 - [ ] Export XLSX (y CSV fallback) desde Tickets con los filtros actuales.
 - [ ] Cron diario `5 0 * * *` y fallback al login con lock del día.
+- [ ] Rutas protegidas: responden **302 a `http://0.0.0.0`** o 403/404, pero **nunca 200 con contenido** (ver § 9).
 
 **Detalle**
 
-- [ ] Login de `admin` con la contraseña nueva → `dashboard.php`. Layout v3 partido, `mark.svg` visible y tipografías locales (sin peticiones a CDN). Tras el login, `storage/auto_close.lock` contiene la fecha de hoy.
+- [ ] Login de `admin` con la contraseña nueva → `dashboard.php`. Layout v3/v4 partido, marca acorde a `data-palette` (`mark.svg` o `mark-mady.svg`) y tipografías locales (sin peticiones a CDN). El `<html>` de login y del header trae `data-palette` válido. Tras el login, `storage/auto_close.lock` contiene la fecha de hoy.
 - [ ] Login de `viewer` con la contraseña nueva: ve Dashboard, **Tickets**, Carga rápida; **no** ve engranaje ni Carga completa (acceso directo da 403).
-- [ ] Dashboard v3: abre en **últimos 30 días**; sin banners de pendientes/tickets/export; KPIs **Abiertos ahora** (global, desglose por estado), **Creados**, **Cerrados/Resueltos** y **Tiempo medio/mediana** del período; panel **Pulso diario** en SVG, **Ahora** (estados + donut), top clientes/categorías, **movimientos recientes** (6 eventos) e histórico por año.
-- [ ] Barra de período al pie con “Personalizar”: abre el modal de filtros, presets 7 días / 30 días / este año / todo / personalizado; “Personalizar” se pinta en rojo con filtros activos.
+- [ ] Dashboard v4: abre en **últimos 30 días**; **no aparece** “Pulso de la operación” ni “Lo que pasó…”; **no hay** `dash-hero` ni barra de período al pie. KPIs **Abiertos ahora** (global, desglose por estado), **Creados**, **Cerrados/Resueltos** y **Tiempo medio/mediana** del período; panel **Pulso diario** en SVG, **Ahora** (estados + donut), top clientes/categorías y **movimientos recientes** (6 eventos) e histórico por año.
+- [ ] Primera fila del dashboard: chip “Últimos 30 días” (fechas exactas en `title`/`aria-label`) con **Personalizar** al mismo nivel, a la derecha; en mobile se apila sin romper el chip. “Personalizar” abre el **modal** (`#dashFilterOpen`) con presets 7 días / 30 días / este año / todo / personalizado y se pinta en rojo con filtros activos. Sin segunda barra abajo.
+- [ ] A 1440×900 y 1280×800, las tres cards de la fila inferior (**Top clientes**, **Top categorías**, **Movimientos recientes**) tienen la **misma altura**; la lista de actividad scrollea **por dentro** (`tabindex=0`, `role=region`) con scrollbar discreto. A 390 px se apilan, sin altura fija ni scroll horizontal.
 - [ ] **Tickets**: tab **Reciente por defecto** (últimos 30 días); barra Abiertos · Resueltos · Cerrados · Reciente · Todos · Personalizar · Exportar; **sin columna Acción** (toda la fila abre el modal, con foco por teclado); el cliente no parte la última letra en desktop; el badge de abiertos se **oculta** con filtros activos; paginación de 25.
 - [ ] Filtros de Tickets en modal **sin Exportar adentro**; Exportar en la barra conserva filtros/tab.
 - [ ] Modal ABM: cabecera con estado/cliente, un textarea, Resolver/Cancelar excluyentes y footer único; Cerrado/Cancelado read-only sin comentarios nuevos.
 - [ ] Tickets → Export `.xlsx`: descarga y abre en Excel/LibreOffice sin advertencias. `.csv`: BOM, separador `;`.
-- [ ] Carga rápida: cliente (últimos 8 + modal), texto, IA, revisión editable, guardar; sin key/modelo/debug.
+- [ ] Carga rápida v4: cliente (últimos 8 + modal), texto, IA, revisión editable, guardar; sin key/modelo/debug. El espacio entre el picker y “Texto libre” es el mismo `gap` de 12 px que entre los demás bloques (**sin hueco de 18–30 px** tras elegir cliente). Sin scroll de página en 1280×800 ni 1440×900, claro y oscuro, con y sin cliente; a 1024×768 se tolera scroll vertical mínimo, nunca horizontal.
+- [ ] **Primer clic de IA:** con cliente y texto válidos, la primera pulsación de “Procesar con IA” muestra `loading` de inmediato (≤200 ms) y llega a `api/quick_ticket.php`; no hace falta un segundo clic. Si falla, muestra el error con **Reintentar** (sin reintentos automáticos). Tras Atrás/Adelante no queda spinner ni botón deshabilitado.
+- [ ] **Apariencia:** Configuración → Apariencia (entre IA y Catálogos, solo admin) muestra Verde/Azul/Sepia/Mady con nombre, descripción, cinco muestras y radio accesible; guardar cambia `config_apariencia`, `data-palette` y la marca en login/header, y el efecto es global para todo el equipo. Un valor inválido no cambia la paleta activa. El toggle claro/oscuro sigue funcionando por navegador.
+- [ ] **Sesión/headers:** `dashboard.php`, `tickets.php` y `api/get_clients.php` devuelven `Cache-Control: no-store`; con una request de IA en curso otra pestaña navega sin esperar el lock; no hay warnings/notices por `session_write_close()`.
 - [ ] Carga completa (admin): crear ticket de prueba en estado abierto; siguiente ID `T0753`; contador correcto.
-- [ ] Configuración (por engranaje): IA con key enmascarada/modelos/probar conexión; Catálogos con alta/edición/desactivación sin borrar en uso; Usuarios con reset y guarda del último admin; Sistema con `production`, extensiones, storage escribible, zona horaria y formato de export.
+- [ ] Configuración (por engranaje): IA con key enmascarada/modelos/probar conexión; **Apariencia** con las cuatro paletas; Catálogos con alta/edición/desactivación sin borrar en uso; Usuarios con reset y guarda del último admin; Sistema con `production`, extensiones, storage escribible, zona horaria y formato de export.
 - [ ] Mobile 390 px: tabs, picker con últimos 8 + modal full-screen, tabla como tarjetas, modal de filtros full-screen, sin scroll horizontal; dark/light persisten.
-- [ ] HTTPS con candado, sin contenido mixto; `/sql/`, `/cron/auto_close_tickets.php`, `/inc/config.local.php`, `/docs/`, `/tests/`, `/.env` y `/tickets_final.csv` dan 403/404.
+- [ ] HTTPS con candado, sin contenido mixto; `/sql/`, `/cron/auto_close_tickets.php`, `/inc/config.local.php`, `/docs/`, `/tests/`, `/.env`, `/tickets_final.csv` e `inferencia de datos/` no devuelven contenido: responden **302 a `http://0.0.0.0`** (comportamiento observado en este hosting) o 403/404. **Verificar que nunca sea 200 con el archivo.**
 - [ ] Cron Jobs: entrada `5 0 * * *` con la ruta CLI real; `--dry-run` con exit 0 y sin errores; `storage/logs/auto_close.log` sin errores.
 - [ ] Logs del account sin errores, warnings ni trazas de Groq/key.
 - [ ] Dump de verificación posterior guardado fuera del docroot.
@@ -664,7 +774,8 @@ verificado; cualquier ítem en rojo bloquea el alta. Los números clave son
   los logs del account.
 - Verificar que `/sql/`, `/storage/`, `/inc/`, `/cron/`,
   `/cron/auto_close_tickets.php`, `/inc/config.local.php`, `/docs/`, `/tests/`,
-  `/.env` y `/tickets_final.csv` devuelven **403/404**.
+  `/.env` y `/tickets_final.csv` no entregan contenido: **403/404 o 302 a
+  `http://0.0.0.0`** (ver § 9), nunca 200 con el archivo.
 - El cron y el fallback escriben solo conteos e IDs en
   `storage/logs/auto_close.log`: **nunca** API keys, contraseñas, texto de
   tickets ni datos de clientes. `storage/auto_close.lock` guarda solo la fecha
@@ -691,8 +802,9 @@ verificado; cualquier ítem en rojo bloquea el alta. Los números clave son
   `--dry-run`. Exige borrar el CSV y el SQL temporales al terminar. Revisar la
   versión de PHP del CLI (puede diferir de la del sitio). **No imprimir ni
   registrar esos valores.**
-- **Sin red hacia Google/CDN:** no afecta a v3; las fuentes son locales. No
-  agregar `@import` externos ni reemplazar los `.woff2` por enlaces remotos.
+- **Sin red hacia Google/CDN:** no afecta a v3/v4; las fuentes y las cuatro
+  paletas son locales. No agregar `@import` externos ni reemplazar los `.woff2`
+  por enlaces remotos.
 - **MySQL/MariaDB con `utf8mb4` viejo:** si phpMyAdmin muestra errores de
   collation al importar, verificar que la base use `utf8mb4_unicode_ci`.
 - **cPanel con prefijo en los nombres de base/usuario:** el `${prefijo}_` que
@@ -714,48 +826,68 @@ estado inicial limpio para no tocar tickets reales (ver `docs/fallas.md` F-024).
   y correr la suite ahí; en producción alcanza con el smoke de § 11 y las
   consultas de § 7.
 - Antes del deploy sí se pueden ejecutar, sin efectos sobre los datos:
-  `docker compose exec -T web php tests/health.php` y los `php -l` de rigor.
+  `docker compose exec -T web php tests/health.php`, los `php -l` de rigor y
+  los **tests puntuales v4** (todos verdes en local, 2026-11-28):
+
+  ```text
+  docker compose exec -T web php tests/apariencia_test.php          # 20/20
+  docker compose exec -T web php tests/dashboard_view_test.php      # 30 OK, 0 FAIL
+  docker compose exec -T web php tests/carga_rapida_view_test.php   # 17 OK, 0 FAIL
+  docker compose exec -T web php tests/session_release_test.php     # 19 OK, 0 FAIL
+  docker compose exec -T web php tests/navigation_test.php          # 13 OK, 0 FAIL
+  docker compose exec -T web php tests/schema_test.php              # 63/63
+  docker compose exec -T web php tests/layout_test.php              # 27 OK, 0 FAIL
+  docker compose exec -T web php tests/dashboard_queries_test.php   # 60/60
+  docker compose exec -T web php tests/login_test.php               # 24 OK, 0 FAIL
+  docker compose exec -T web php tests/client_picker_test.php       # 22 OK, 0 FAIL
+  ```
+
+  `apariencia_test.php` usa transacción con `ROLLBACK`: no deja cambios
+  persistentes en la paleta. Ninguno de estos tests toca tickets reales.
 
 ---
 
 ## 15. Checklist final imprimible
 
-**Proyecto:** tkt Mady v3 · **Sitio:** https://tkt.diyorio.com.ar ·
+**Proyecto:** tkt Mady v4 · **Sitio:** https://tkt.diyorio.com.ar (o https://diyorio.com.ar/tkt mientras no resuelva el DNS) ·
 **Fecha:** ____________ · **Responsable:** ____________
 
 **Preparación**
 
 - [ ] Requisitos verificados (PHP 8.1+, pdo_mysql, curl, mbstring, zip o fallback) y ruta del PHP CLI del cron confirmada (`php -v`).
-- [ ] Bundle `/tmp/opencode/tkt-mady-v3-app.zip` generado y verificado: incluye `dashboard.php`, `tickets.php`, `cron/`, `assets/fonts/` (7 WOFF2 + 3 OFL), `assets/img/mark.svg`, CSS v3 (`fonts.css`, `style.css`, `ticket-modal.css`) y migraciones v2/v3; excluye CSV, inferencia, docs, tests, docker, `.env`, `.git`, `.opencode`, storage generado y `*.md`.
+- [ ] Bundle `/tmp/opencode/tkt-mady-v4-app.zip` generado y verificado: `unzip -t` OK; incluye `dashboard.php`, `tickets.php`, `cron/`, `assets/fonts/` (7 WOFF2 + 3 OFL), `assets/img/mark.svg` y `assets/img/mark-mady.svg`, CSS v3/v4 (`fonts.css`, `style.css`, `ticket-modal.css`, `config-apariencia.css`), `inc/apariencia.php`, `inc/config/apariencia.php`, `views/config/apariencia.php`, `sql/migrations/2026_11_28_apariencia.sql` y migraciones v2/v3; **no** incluye CSV, inferencia, docs, tests, docker, `.env`, `.git`, `.opencode`, storage generado ni `*.md`. El ZIP **no se subió a producción desde este WP**.
 - [ ] `storage/tickets_import.sql` generado con `--emit-sql` y **`--resueltos-a-cerrados`**, 0 errores de fila.
-- [ ] *(Solo base existente)* Backup previo; si era v1 aplicar migraciones v2; en v2 aplicar `2026_11_28_ui_colors.sql` (idempotente).
+- [ ] *(Solo base existente)* Backup previo; si era v1 aplicar migraciones v2; en v2 aplicar `2026_11_28_ui_colors.sql`; en v1/v2/v3 aplicar `2026_11_28_apariencia.sql` (ambas idempotentes). Instalación fresca: no hace falta la de apariencia (`schema.sql` + `seed.sql` ya la incluyen).
 
 **Base y archivos**
 
 - [ ] Base + usuario creados en cPanel con contraseña fuerte y ALL PRIVILEGES.
 - [ ] Docroot del subdominio confirmado en cPanel → Subdomains.
 - [ ] ZIP extraído en la raíz del docroot; permisos 755 / 644 / storage 775; `.htaccess` de raíz y storage presentes.
-- [ ] Fuentes y marca presentes en el servidor; peticiones a `assets/fonts/*.woff2` dan 200; ninguna petición externa por tipografías.
-- [ ] `inc/config.local.php` creado con `production`, `debug=false`, URL y DB (sin secretos en el repo).
+- [ ] Fuentes y marcas presentes en el servidor; peticiones a `assets/fonts/*.woff2` dan 200; ninguna petición externa por tipografías ni paletas.
+- [ ] `inc/config.local.php` creado con `url=https://tkt.diyorio.com.ar` (o `https://diyorio.com.ar/tkt` mientras no resuelva el DNS), `env=production`, `debug=false` y DB (sin secretos en el repo).
 - [ ] Importado en orden: `schema.sql` → `seed.sql` → `tickets_import.sql`.
-- [ ] Verificación producción: **752 / 749 Cerrado / 3 Pendiente / 0 Resuelto / contador 752 / T0753 / 27 / 13 / 30 / 10** y colores v3. Sin comentarios masivos ni fechas programadas residuales. Suite `run_all.sh` **no ejecutada sobre la base viva**.
+- [ ] Verificación producción: **752 / 749 Cerrado / 3 Pendiente / 0 Resuelto / contador 752 / T0753 / 27 / 13 / 30 / 10**, colores v3 y `config_apariencia` con una fila válida. Sin comentarios masivos ni fechas programadas residuales. Suite `run_all.sh` **no ejecutada sobre la base viva**; tests v4 puntuales verdes.
 
 **Acceso y seguridad**
 
-- [ ] Login admin y viewer OK; contraseñas de fábrica cambiadas en ambos; viewer sin engranaje.
+- [ ] Login admin y viewer OK; contraseñas de fábrica cambiadas en ambos; viewer sin engranaje ni tab Apariencia.
 - [ ] API key nueva de Groq cargada por Configuración (engranaje); modelos actualizados; conexión probada; key enmascarada.
-- [ ] Carga rápida sin key/modelo/debug.
+- [ ] Carga rápida sin key/modelo/debug y primer clic de IA funcional.
 - [ ] AutoSSL activo, HTTP → HTTPS, sin contenido mixto.
-- [ ] `.htaccess` activo: 403 en inc, sql, storage, tests, docs, **cron**, .env, CSV.
-- [ ] `display_errors=0`, `log_errors=1`, zona `America/Argentina/Buenos_Aires`.
-- [ ] SQL temporal, dumps y ZIP borrados del servidor; CSV/inferencia nunca subidos.
+- [ ] `.htaccess` activo: rutas internas (inc, sql, storage, tests, docs, **cron**, .env, CSV) **nunca devuelven 200 con contenido**; 403/404 o 302 a `http://0.0.0.0` según el hosting.
+- [ ] `display_errors=0`, `log_errors=1`, zona `America/Argentina/Buenos_Aires`; `no-store` en JSON y páginas.
+- [ ] SQL temporal, dumps y ZIP borrados del servidor; CSV/inferencia nunca subidos; credenciales FTP/DB fuera del repo y de estos docs.
 
-**Operación y v3**
+**Operación y v4 (incluye v2/v3)**
 
 - [ ] Cron diario `5 0 * * * /usr/local/bin/php /home/USUARIO/DOCROOT/cron/auto_close_tickets.php` configurado y probado con `--dry-run` (exit 0).
 - [ ] Fallback al login verificado: `storage/auto_close.lock` con la fecha de hoy; segundo login del día no cierra nada; `auto_close.log` sin errores.
 - [ ] Backup diario de DB y semanal de archivos programados, fuera del docroot; dump previo guardado; rollback conocido.
-- [ ] Dashboard v3: default 30 días, sin banners, KPIs/Pulso/actividad/histórico, barra de período al pie y Personalizar rojo con filtros.
+- [ ] Dashboard v4: default 30 días, **sin hero ni barra al pie**, chip + Personalizar arriba, actividad con scroll y altura común; KPIs/Pulso/histórico v3 intactos; Personalizar rojo con filtros.
+- [ ] Carga rápida v4: sin hueco tras Cliente, sin scroll en 1280×800/1440×900, IA al primer clic.
+- [ ] Apariencia: Verde/Azul/Sepia/Mady guardada en DB y aplicada en login/header vía `data-palette`; tema claro/oscuro por navegador.
+- [ ] Sesión: `no-store` y liberación antes de Groq/cierre automático; navegación no se bloquea con IA en curso.
 - [ ] Tickets: Reciente default, sin columna Acción, cliente sin cortes, badge oculto con filtros, modal y export en barra.
 - [ ] Header con engranaje entre Salir y tema; sin Configuración en el nav.
 - [ ] Export XLSX/CSV, cargas, config, roles, mobile 390, dark/light y logs sin errores.
