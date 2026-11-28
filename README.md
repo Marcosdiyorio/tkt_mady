@@ -8,7 +8,7 @@ Gestor de tickets de soporte en PHP 8 + MariaDB/MySQL, sin frameworks. Reemplaza
 - **Pantallas:** Dashboard, Tickets (ABM), Carga rápida (IA), Carga completa (admin), Configuración (admin)
 - **IA:** Groq, configurada exclusivamente desde Configuración y guardada en la base
 - **Export:** Excel `.xlsx` (con fallback CSV UTF-8 BOM)
-- **Datos:** 752 tickets históricos + altas locales. Local: 755 tickets, 749 Cerrado, 6 Pendiente. Histórico de deploy: 752 tickets, 749 Cerrado, 3 Pendiente.
+- **Datos:** 752 tickets históricos + altas locales. Al cierre de la migración: 755 tickets, 749 Cerrado; luego evoluciona con el uso. Histórico de deploy: 752 tickets, 749 Cerrado, 3 Pendiente.
 - **Cierre automático:** Resuelto → Cerrado a las 00:00 del tercer día hábil (lun-vie).
 
 ## Estado

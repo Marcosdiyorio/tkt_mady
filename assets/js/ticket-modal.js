@@ -32,6 +32,10 @@
     panel: null,
     id: '',
     detail: null,
+    formError: null,
+    actionError: null,
+    editable: false,
+    finalState: false,
     previousFocus: null,
     previousOverflow: null,
     onKey: null
@@ -392,6 +396,16 @@
 
   /* --- render del detalle -------------------------------------------------- */
 
+  function checkControl(id, labelText) {
+    var label = node('label', 'tm-check');
+    var input = node('input');
+    input.type = 'checkbox';
+    input.id = id;
+    label.appendChild(input);
+    label.appendChild(node('span', '', labelText));
+    return { wrap: label, input: input };
+  }
+
   function renderDetail(data) {
     var panel = ctx.panel;
     if (!panel) { return; }
@@ -402,6 +416,10 @@
     var editable = permisos.editar === true;
     var finalState = isFinalState(str(ticket.estado, ''));
     ctx.detail = data;
+    ctx.formError = null;
+    ctx.actionError = null;
+    ctx.editable = editable;
+    ctx.finalState = finalState;
 
     empty(panel);
 
@@ -413,16 +431,53 @@
     head.appendChild(closeButton());
     panel.appendChild(head);
 
-    var meta = node('div', 'tm-meta');
-    var pill = node('span', 'tm-pill', str(ticket.estado, '—'));
+    // Cliente en la cabecera: dropdown para admin, texto para viewer.
+    var clientes = catalogos.clientes;
+    if (!Array.isArray(clientes) || !clientes.length) {
+      clientes = [{ id: ticket.cliente_id, nombre: str(ticket.cliente, '—') }];
+    }
+    var clienteControl = null;
+    if (editable) {
+      clienteControl = selectControl('tm-cliente', clientes, ticket.cliente_id, {
+        disabled: clientes.length < 2
+      });
+      clienteControl.classList.add('tm-meta-select');
+    }
+
+    // Estado en la cabecera: select solo si el admin puede cambiarlo.
+    var estadoSelect = null;
+    var estadoPill = node('span', 'tm-pill', str(ticket.estado, '—'));
     var color = safeColor(ticket.estado_color);
     if (color) {
-      pill.style.backgroundColor = color;
-      pill.style.color = contrastFor(color);
-      pill.style.borderColor = color;
+      estadoPill.style.backgroundColor = color;
+      estadoPill.style.color = contrastFor(color);
+      estadoPill.style.borderColor = color;
     }
-    meta.appendChild(metaItem('Estado', pill));
-    meta.appendChild(metaItem('Cliente', node('span', 'tm-meta-value', str(ticket.cliente, '—'))));
+    if (editable && !finalState) {
+      var abiertos = [];
+      var estados = Array.isArray(catalogos.estados) ? catalogos.estados : [];
+      for (var i = 0; i < estados.length; i += 1) {
+        var estado = estados[i];
+        if (!estado || FINAL_STATES[str(estado.nombre, '')] === true) { continue; }
+        if (Number(estado.es_final) === 1) { continue; }
+        abiertos.push(estado);
+      }
+      abiertos.sort(function (a, b) {
+        var ao = a.orden === undefined || a.orden === null ? 50 : Number(a.orden);
+        var bo = b.orden === undefined || b.orden === null ? 50 : Number(b.orden);
+        if (ao !== bo) { return ao - bo; }
+        return Number(a.id || 0) - Number(b.id || 0);
+      });
+      estadoSelect = selectControl('tm-estado', abiertos, ticket.estado_id, {
+        blank: true, blankLabel: 'Seleccioná…'
+      });
+      estadoSelect.classList.add('tm-meta-select');
+    }
+
+    var meta = node('div', 'tm-meta');
+    meta.appendChild(metaItem('Estado', estadoSelect || estadoPill));
+    meta.appendChild(metaItem('Cliente', clienteControl || node('span', 'tm-meta-value',
+      str(ticket.cliente, '—'))));
     meta.appendChild(metaItem('Carga', node('span', 'tm-meta-value',
       formatFechaHora(ticket.fecha) + ' · ' + formatHora(ticket.hora))));
     if (str(ticket.fecha_cierre_programado, '') !== '') {
@@ -435,7 +490,7 @@
     }
     panel.appendChild(meta);
 
-    /* --- formulario ------------------------------------------------------- */
+    /* --- datos del ticket ------------------------------------------------- */
     var formSection = section('Datos del ticket');
     var form = node('form', 'tm-form');
     form.noValidate = true;
@@ -443,20 +498,8 @@
 
     grid.appendChild(makeField('fecha', 'Fecha',
       inputControl('tm-fecha', 'date', str(ticket.fecha, '').slice(0, 10), !editable), false));
-
-    var horaControl = inputControl('tm-hora', 'time', str(ticket.hora, '').slice(0, 5), !editable);
-    grid.appendChild(makeField('hora', 'Hora', horaControl, false));
-
-    // La API de detalle no incluye "clientes": si no viene la lista se usa el
-    // cliente actual del ticket como única opción (sin consultar otro endpoint).
-    var clientes = catalogos.clientes;
-    if (!Array.isArray(clientes) || !clientes.length) {
-      clientes = [{ id: ticket.cliente_id, nombre: str(ticket.cliente, '—') }];
-    }
-    var clienteControl = selectControl('tm-cliente', clientes, ticket.cliente_id, {
-      disabled: !editable || clientes.length < 2
-    });
-    grid.appendChild(makeField('cliente_id', 'Cliente', clienteControl, false));
+    grid.appendChild(makeField('hora', 'Hora',
+      inputControl('tm-hora', 'time', str(ticket.hora, '').slice(0, 5), !editable), false));
 
     var categoriaControl = selectControl('tm-categoria', catalogos.categorias, ticket.categoria_id, {
       blank: true, blankLabel: 'Seleccioná…', disabled: !editable
@@ -483,34 +526,8 @@
     });
     grid.appendChild(makeField('prioridad_id', 'Prioridad', prioridadControl, false));
 
-    var estadoControl;
-    if (finalState || !editable) {
-      estadoControl = inputControl('tm-estado-texto', 'text', str(ticket.estado, '—'), true);
-    } else {
-      var abiertos = [];
-      var estados = Array.isArray(catalogos.estados) ? catalogos.estados : [];
-      for (var i = 0; i < estados.length; i += 1) {
-        var estado = estados[i];
-        if (!estado || FINAL_STATES[str(estado.nombre, '')] === true) { continue; }
-        if (Number(estado.es_final) === 1) { continue; }
-        abiertos.push(estado);
-      }
-      abiertos.sort(function (a, b) {
-        var ao = a.orden === undefined || a.orden === null ? 50 : Number(a.orden);
-        var bo = b.orden === undefined || b.orden === null ? 50 : Number(b.orden);
-        if (ao !== bo) { return ao - bo; }
-        return Number(a.id || 0) - Number(b.id || 0);
-      });
-      estadoControl = selectControl('tm-estado', abiertos, ticket.estado_id, {
-        blank: true, blankLabel: 'Seleccioná…'
-      });
-    }
-    grid.appendChild(makeField('estado', 'Estado', estadoControl, false,
-      finalState ? 'Estado final: solo se puede cambiar con sus acciones propias.' : ''));
-
     grid.appendChild(makeField('titulo', 'Título',
       inputControl('tm-titulo', 'text', str(ticket.titulo, ''), !editable, 150), true));
-
     grid.appendChild(makeField('detalle', 'Detalle',
       textareaControl('tm-detalle', ticket.detalle, !editable, 4), true));
 
@@ -520,20 +537,13 @@
     formError.setAttribute('role', 'alert');
     formError.hidden = true;
     form.appendChild(formError);
-
-    if (editable) {
-      var formActions = node('div', 'tm-form-actions');
-      var save = node('button', 'btn primary', 'Guardar cambios');
-      save.type = 'submit';
-      save.id = 'tm-save';
-      formActions.appendChild(save);
-      form.appendChild(formActions);
-    }
+    ctx.formError = formError;
 
     form.addEventListener('submit', function (event) {
       event.preventDefault();
-      saveTicket(editable, finalState, formError, event.submitter || document.getElementById('tm-save'));
+      saveAll(document.getElementById('tm-save'));
     });
+
     formSection.appendChild(form);
     panel.appendChild(formSection);
 
@@ -544,7 +554,7 @@
       filterSubtipos(categoriaControl, subtipoControl);
     }
 
-    /* --- timeline ---------------------------------------------------------- */
+    /* --- historial -------------------------------------------------------- */
     var timeline = section('Historial de comentarios');
     var list = node('ol', 'tm-timeline');
     var comentarios = Array.isArray(data.comentarios) ? data.comentarios : [];
@@ -558,135 +568,119 @@
     timeline.appendChild(list);
     panel.appendChild(timeline);
 
-    /* --- acciones ---------------------------------------------------------- */
-    var actions = node('section', 'tm-actions');
-    actions.appendChild(node('h3', 'tm-section-title', 'Acciones'));
-    var anyAction = false;
+    /* --- acciones --------------------------------------------------------- */
+    var actionError = null;
+    var resolveCheck = null;
+    var cancelCheck = null;
+    var hasActions = permisos.comentar === true || permisos.resolver === true
+      || permisos.cancelar === true || permisos.cerrar === true || permisos.reabrir === true;
 
-    if (permisos.comentar === true) {
-      anyAction = true;
-      var commentBlock = actionBlock('Nuevo comentario', 'Se agregará al historial del ticket.');
-      var commentArea = textareaControl('tm-comment-text', '', false, 3, 2000);
-      commentBlock.root.appendChild(commentArea);
-      var commentButton = node('button', 'btn primary', 'Comentar');
-      commentButton.type = 'button';
-      commentBlock.root.appendChild(commentButton);
-      commentButton.addEventListener('click', function () {
-        var texto = str(valueOf('tm-comment-text'), '').trim();
-        if (texto === '') {
-          showError(commentBlock.error, 'Ingresá un comentario.');
-          return;
+    if (hasActions) {
+      var actions = node('section', 'tm-actions');
+      actions.appendChild(node('h3', 'tm-section-title', 'Acciones'));
+      var block = node('div', 'tm-action-block');
+
+      var field = node('div', 'tm-action-field');
+      var actionLabel = node('label', '', 'Comentario / motivo');
+      actionLabel.htmlFor = 'tm-action-text';
+      field.appendChild(actionLabel);
+      field.appendChild(textareaControl('tm-action-text', '', false, 3, 2000));
+      block.appendChild(field);
+
+      if (permisos.resolver === true || permisos.cancelar === true) {
+        var options = node('div', 'tm-action-options');
+        if (permisos.resolver === true) {
+          resolveCheck = checkControl('tm-action-resolve', 'Resolver');
+          options.appendChild(resolveCheck.wrap);
         }
-        clearError(commentBlock.error);
-        withBusy(commentButton, function () {
-          return postAction('api/ticket_comment.php', {
-            ticket_id: str(ticket.id, ctx.id),
-            comentario: texto
-          }, 'Comentario agregado.', commentBlock.error);
-        });
-      });
-      actions.appendChild(commentBlock.root);
-    }
-
-    if (permisos.resolver === true) {
-      anyAction = true;
-      var resolveBlock = actionBlock('Resolver ticket',
-        'El comentario es obligatorio y hay que confirmar la resolución.');
-      var resolveArea = textareaControl('tm-resolve-text', '', false, 3, 2000);
-      resolveBlock.root.appendChild(resolveArea);
-      var checkLabel = node('label', 'tm-check');
-      var check = node('input');
-      check.type = 'checkbox';
-      check.id = 'tm-resolve-check';
-      checkLabel.appendChild(check);
-      checkLabel.appendChild(node('span', '', 'Resolver'));
-      resolveBlock.root.appendChild(checkLabel);
-      var resolveButton = node('button', 'btn primary', 'Resolver ticket');
-      resolveButton.type = 'button';
-      resolveBlock.root.appendChild(resolveButton);
-      resolveButton.addEventListener('click', function () {
-        var texto = str(valueOf('tm-resolve-text'), '').trim();
-        if (texto.length < 3 || !checkedOf('tm-resolve-check')) {
-          showError(resolveBlock.error, 'Ingresá un comentario de al menos 3 caracteres y marcá Resolver.');
-          return;
+        if (permisos.cancelar === true) {
+          cancelCheck = checkControl('tm-action-cancel', 'Cancelar');
+          options.appendChild(cancelCheck.wrap);
         }
-        clearError(resolveBlock.error);
-        withBusy(resolveButton, function () {
-          return postAction('api/ticket_resolve.php', {
-            ticket_id: str(ticket.id, ctx.id),
-            comentario: texto,
-            resolver: true
-          }, 'Ticket resuelto.', resolveBlock.error);
+        block.appendChild(options);
+      }
+
+      actionError = node('div', 'tm-action-error');
+      actionError.id = 'tm-action-error';
+      actionError.hidden = true;
+      block.appendChild(actionError);
+      ctx.actionError = actionError;
+
+      function syncActionState() {
+        if (!estadoSelect) { return; }
+        var selected = (resolveCheck && resolveCheck.input.checked)
+          || (cancelCheck && cancelCheck.input.checked);
+        estadoSelect.disabled = selected;
+      }
+      if (resolveCheck) {
+        resolveCheck.input.addEventListener('change', function () {
+          if (resolveCheck.input.checked && cancelCheck) { cancelCheck.input.checked = false; }
+          syncActionState();
         });
-      });
-      actions.appendChild(resolveBlock.root);
+      }
+      if (cancelCheck) {
+        cancelCheck.input.addEventListener('change', function () {
+          if (cancelCheck.input.checked && resolveCheck) { resolveCheck.input.checked = false; }
+          syncActionState();
+        });
+      }
+
+      if (permisos.cerrar === true) {
+        var closeRow = node('div', 'tm-action-buttons');
+        var closeNow = node('button', 'btn', 'Cerrar ahora');
+        closeNow.type = 'button';
+        closeNow.addEventListener('click', function () {
+          if (!window.confirm('¿Cerrar el ticket ' + str(ticket.id, ctx.id) + ' ahora?')) { return; }
+          clearError(actionError);
+          withBusy(closeNow, function () {
+            return postAction('api/ticket_close.php', {
+              ticket_id: str(ticket.id, ctx.id)
+            }, 'Ticket cerrado.', actionError);
+          });
+        });
+        closeRow.appendChild(closeNow);
+        block.appendChild(closeRow);
+      }
+
+      if (permisos.reabrir === true) {
+        var reopenRow = node('div', 'tm-action-buttons');
+        var reopenButton = node('button', 'btn', 'Reabrir ticket');
+        reopenButton.type = 'button';
+        reopenButton.addEventListener('click', function () {
+          var text = str(valueOf('tm-action-text'), '').trim();
+          if (text.length < 3) {
+            showError(actionError, 'Ingresá un comentario de al menos 3 caracteres para reabrir.');
+            return;
+          }
+          clearError(actionError);
+          withBusy(reopenButton, function () {
+            return postAction('api/ticket_reopen.php', {
+              ticket_id: str(ticket.id, ctx.id),
+              comentario: text
+            }, 'Ticket reabierto.', actionError);
+          });
+        });
+        reopenRow.appendChild(reopenButton);
+        block.appendChild(reopenRow);
+      }
+
+      actions.appendChild(block);
+      panel.appendChild(actions);
     }
 
-    if (permisos.cerrar === true) {
-      anyAction = true;
-      var closeBlock = actionBlock('Cerrar ticket', 'Cierra el ticket resuelto de forma inmediata.');
-      var closeButtonNow = node('button', 'btn', 'Cerrar ahora');
-      closeButtonNow.type = 'button';
-      closeBlock.root.appendChild(closeButtonNow);
-      closeButtonNow.addEventListener('click', function () {
-        if (!window.confirm('¿Cerrar el ticket ' + str(ticket.id, ctx.id) + ' ahora?')) { return; }
-        clearError(closeBlock.error);
-        withBusy(closeButtonNow, function () {
-          return postAction('api/ticket_close.php', {
-            ticket_id: str(ticket.id, ctx.id)
-          }, 'Ticket cerrado.', closeBlock.error);
-        });
-      });
-      actions.appendChild(closeBlock.root);
+    /* --- footer: único Guardar cambios ----------------------------------- */
+    var canSave = editable || permisos.comentar === true
+      || permisos.resolver === true || permisos.cancelar === true;
+    if (canSave) {
+      var footer = node('div', 'tm-footer');
+      var saveButton = node('button', 'btn primary', 'Guardar cambios');
+      saveButton.type = 'button';
+      saveButton.id = 'tm-save';
+      saveButton.addEventListener('click', function () { saveAll(saveButton); });
+      footer.appendChild(saveButton);
+      panel.appendChild(footer);
     }
 
-    if (permisos.reabrir === true) {
-      anyAction = true;
-      var reopenBlock = actionBlock('Reabrir ticket', 'El comentario es obligatorio.');
-      var reopenArea = textareaControl('tm-reopen-text', '', false, 3, 2000);
-      reopenBlock.root.appendChild(reopenArea);
-      var reopenButton = node('button', 'btn', 'Reabrir ticket');
-      reopenButton.type = 'button';
-      reopenBlock.root.appendChild(reopenButton);
-      reopenButton.addEventListener('click', function () {
-        var texto = str(valueOf('tm-reopen-text'), '').trim();
-        if (texto.length < 3) {
-          showError(reopenBlock.error, 'Ingresá un comentario de al menos 3 caracteres para reabrir.');
-          return;
-        }
-        clearError(reopenBlock.error);
-        withBusy(reopenButton, function () {
-          return postAction('api/ticket_reopen.php', {
-            ticket_id: str(ticket.id, ctx.id),
-            comentario: texto
-          }, 'Ticket reabierto.', reopenBlock.error);
-        });
-      });
-      actions.appendChild(reopenBlock.root);
-    }
-
-    if (permisos.cancelar === true) {
-      anyAction = true;
-      var cancelBlock = actionBlock('Cancelar ticket', 'El ticket se cancela sin borrarse. Comentario opcional.');
-      var cancelArea = textareaControl('tm-cancel-text', '', false, 3, 2000);
-      cancelBlock.root.appendChild(cancelArea);
-      var cancelButton = node('button', 'btn', 'Cancelar ticket');
-      cancelButton.type = 'button';
-      cancelBlock.root.appendChild(cancelButton);
-      cancelButton.addEventListener('click', function () {
-        if (!window.confirm('¿Cancelar el ticket ' + str(ticket.id, ctx.id) + '?')) { return; }
-        clearError(cancelBlock.error);
-        var body = { ticket_id: str(ticket.id, ctx.id) };
-        var texto = str(valueOf('tm-cancel-text'), '').trim();
-        if (texto !== '') { body.comentario = texto; }
-        withBusy(cancelButton, function () {
-          return postAction('api/ticket_cancel.php', body, 'Ticket cancelado.', cancelBlock.error);
-        });
-      });
-      actions.appendChild(cancelBlock.root);
-    }
-
-    if (anyAction) { panel.appendChild(actions); }
     focusClose();
   }
 
@@ -753,10 +747,8 @@
     });
   }
 
-  function saveTicket(editable, finalState, formError, button) {
-    if (!editable) { return; }
-    clearFieldErrors(formError);
-
+  function saveFields(skipState) {
+    if (!ctx.editable) { return Promise.resolve(true); }
     var ticket = (ctx.detail && ctx.detail.ticket) || {};
     var body = {
       id: str(ticket.id, ctx.id),
@@ -771,35 +763,81 @@
       titulo: str(valueOf('tm-titulo'), ''),
       detalle: str(valueOf('tm-detalle'), '')
     };
-    // En Resuelto se pueden editar campos, pero no el estado (contrato § 12.5).
-    if (!finalState) {
+    // Si hay una acción Resolver/Cancelar, el estado lo define esa acción.
+    if (!ctx.finalState && !skipState) {
       body.estado_id = intOrNull(valueOf('tm-estado'));
     }
 
+    clearFieldErrors(ctx.formError);
+    return request('api/update_ticket.php', 'POST', body).then(function (result) {
+      if (result.status === 401) {
+        notify('Tu sesión expiró.', 'error');
+        window.location.href = 'index.php';
+        return false;
+      }
+      if (result.status === 200 && result.data && result.data.ok === true) {
+        return true;
+      }
+      var message = messageOf(result.status, result.data,
+        'No se pudieron guardar los cambios. Intentá nuevamente.');
+      var first = fieldErrors(result.data, ctx.formError);
+      showError(ctx.formError, message);
+      notify(message, 'error');
+      if (first && first.focus) { first.focus(); }
+      return false;
+    }).catch(function () {
+      var message = 'No se pudo conectar con el servidor. Revisá tu conexión e intentá de nuevo.';
+      showError(ctx.formError, message);
+      notify(message, 'error');
+      return false;
+    });
+  }
+
+  function saveAll(button) {
+    var resolve = checkedOf('tm-action-resolve');
+    var cancel = checkedOf('tm-action-cancel');
+    var text = str(valueOf('tm-action-text'), '').trim();
+    var errorNode = ctx.actionError || ctx.formError;
+
+    if (resolve && cancel) {
+      showError(errorNode, 'Elegí una sola acción: Resolver o Cancelar.');
+      return;
+    }
+    if (resolve && text.length < 3) {
+      showError(errorNode, 'Para resolver, ingresá un comentario de al menos 3 caracteres.');
+      return;
+    }
+    if (!ctx.editable && !resolve && !cancel && text === '') {
+      showError(ctx.formError, 'No hay cambios para guardar.');
+      return;
+    }
+    clearError(errorNode);
+
     withBusy(button, function () {
-      return request('api/update_ticket.php', 'POST', body).then(function (result) {
-        if (result.status === 401) {
-          notify('Tu sesión expiró.', 'error');
-          window.location.href = 'index.php';
-          return false;
+      return saveFields(resolve || cancel).then(function (ok) {
+        if (!ok) { return false; }
+        var ticketId = str((ctx.detail && ctx.detail.ticket && ctx.detail.ticket.id) || ctx.id, ctx.id);
+        if (resolve) {
+          return postAction('api/ticket_resolve.php', {
+            ticket_id: ticketId,
+            comentario: text,
+            resolver: true
+          }, 'Ticket resuelto.', errorNode);
         }
-        if (result.status === 200 && result.data && result.data.ok === true) {
-          notify('Ticket actualizado.', 'ok');
-          window.location.reload();
-          return true;
+        if (cancel) {
+          var body = { ticket_id: ticketId };
+          if (text !== '') { body.comentario = text; }
+          return postAction('api/ticket_cancel.php', body, 'Ticket cancelado.', errorNode);
         }
-        var message = messageOf(result.status, result.data,
-          'No se pudo guardar el ticket. Intentá nuevamente.');
-        var first = fieldErrors(result.data, formError);
-        showError(formError, message);
-        notify(message, 'error');
-        if (first && first.focus) { first.focus(); }
-        return false;
-      }).catch(function () {
-        var message = 'No se pudo conectar con el servidor. Revisá tu conexión e intentá de nuevo.';
-        showError(formError, message);
-        notify(message, 'error');
-        return false;
+        if (text !== '' && ctx.detail && ctx.detail.permisos && ctx.detail.permisos.comentar === true) {
+          return postAction('api/ticket_comment.php', {
+            ticket_id: ticketId,
+            comentario: text
+          }, 'Comentario agregado.', errorNode);
+        }
+        notify('Ticket actualizado.', 'ok');
+        window.location.reload();
+        return true;
       });
     });
   }

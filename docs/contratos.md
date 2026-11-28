@@ -849,21 +849,37 @@ porque no tienen esa columna). El modal no necesita otro endpoint de catálogos.
 - No permite editar `fecha_cierre`, `fecha_cierre_programado`, `creado_por`,
   `cargado_por_ia`, `ia_confianza`, `ia_razon`.
 
-### 12.6 Modal
+### 12.6 Modal (versión simplificada)
 
 - Se abre al hacer clic en una fila de `tickets.php`.
-- Cabecera: ID, estado, cliente, fecha de carga, cierre programado/real.
-- Formulario: fecha, hora, cliente, categoría, subtipo, proveedor, canal,
-  prioridad, estado, título, detalle. Solo admin y ticket editable.
-- Timeline de comentarios (usuario, fecha, tipo, texto).
-- Caja de comentario nuevo (admin/viewer, ticket no cerrado).
-- Acción Resolver: textarea + checkbox “Resolver” + botón.
-- Admin en Resuelto: “Cerrar ahora” (sin comentario).
-- Admin en Cerrado: “Reabrir” (comentario obligatorio).
-- Admin en ticket abierto: “Cancelar ticket” (comentario opcional).
-- Cerrado/Cancelado: lectura total; sin formulario editable ni comentarios
-  nuevos.
-- Responsive: modal full-screen en mobile; foco, Escape, scroll lock.
+- **Cabecera:** ID, título, fecha de carga, cierre programado/real. **Estado** y
+  **Cliente** se muestran como selects editables directamente en la cabecera
+  para admin (cliente siempre editable; estado solo si el ticket está abierto).
+  Viewer y estados finales los ven como texto/pill.
+- **Datos del ticket:** fecha, hora, categoría, subtipo, proveedor, canal,
+  prioridad, título y detalle. **No** incluye Cliente/Estado (están en la
+  cabecera) ni botón de guardado.
+- **Historial de comentarios:** igual que antes (usuario, tipo, fecha, texto).
+- **Acciones:** un **único textarea** “Comentario / motivo”, acompañado de
+  checkboxes **Resolver** y **Cancelar** mutuamente excluyentes (se puede
+  elegir uno, el otro o ninguno; nunca ambos). El textarea se usa para el
+  comentario de resolución (obligatorio), cancelación (opcional) o comentario
+  normal.
+- **Acciones de estado:** admin en Resuelto ve “Cerrar ahora” (sin comentario);
+  admin en Cerrado ve “Reabrir ticket” (usa el mismo textarea, comentario
+  obligatorio). El cierre manual y la reapertura no tienen botones adicionales
+  de guardado.
+- **Footer:** un único botón **“Guardar cambios”** al final del modal. Guarda
+  los campos editados y aplica la acción elegida:
+  - Resolver → update de campos + `ticket_resolve` con comentario.
+  - Cancelar → update de campos + `ticket_cancel` con comentario opcional.
+  - Sin acción + comentario → update de campos + `ticket_comment`.
+  - Sin acción ni comentario → update de campos.
+  - Viewer no edita campos; solo comenta/resuelve.
+- Cerrado/Cancelado: lectura total; sin footer de guardado. Cerrado permite
+  reabrir con comentario; Cancelado no se reabre en v1.
+- Responsive: modal full-screen en mobile; foco, Escape, scroll lock; footer
+  sticky al pie.
 
 ### 12.7 Cierre automático
 

@@ -1,9 +1,10 @@
 # Estado de ejecución — tkt Mady
 
-**Última actualización:** 2026-11-28 (v2 completa en local)
+**Última actualización:** 2026-11-28 (modal simplificado + pruebas manuales)
 **Gate actual:** Gates 9–12 — **DONE**
 **Próximo paso:** deploy productivo WP-61 (requiere FTP/acceso del usuario)
-**Estado local:** 755 tickets · 749 Cerrado · 6 Pendiente · 0 Resuelto; suite 23/0
+**Estado local:** 755 tickets · 749 Cerrado · 1 Pendiente · 1 En curso · 3 Resuelto · 1 Cancelado
+**Nota de datos:** las pruebas manuales del usuario cambiaron T0750/T0751/T0753 a Resuelto, T0752 a Cancelado y T0754 a En curso. **No se revierten.** La suite integral queda pausada por su preflight de datos; correr sobre DB de test/snapshot.
 
 ## Leyenda
 
@@ -58,7 +59,7 @@
 - Web: `http://127.0.0.1:8090` login 200; dashboard 200; admin 200; viewer 403 en admin.
 - DB: MariaDB 11.4.13, `tkt_mady` y `tkt_mady_test`; **755 tickets, 749 Cerrado, 6 Pendiente, 0 Resuelto**, contador 755.
 - Deploy histórico (CSV): 752 tickets, 749 Cerrado, 3 Pendiente, contador 752.
-- Suite: `bash tests/run_all.sh` → **23 suites, 0 fail**; smoke 53 OK.
+- Suite: `bash tests/run_all.sh` → **23 suites, 0 fail sobre snapshot previo**; smoke 53 OK. Después de las pruebas manuales del usuario, la suite se detiene en el preflight para no tocar datos reales.
 - QA visual: v1 68 mediciones + v2 30 página/ancho/tema + 20 modal, 0 overflow.
 - Seguridad: sin críticos/altos abiertos; v2 documentada en `docs/security-review.md` §7.
 - Extensiones: `pdo_mysql`, `curl`, `mbstring`, `zip`, `json`, `session`.
@@ -113,6 +114,9 @@ Agregar una línea por WP aceptado:
 2026-11-28 · WP-76a · OK · commits 5dc3da2/6870a93/1fd26bd · suite 23/0; F-020
 2026-11-28 · WP-76b · OK · docs QA/seguridad v2; F-021/F-022/F-023
 2026-11-28 · v2 local · COMPLETA · 755/749/6/0 · suite 23/0 · WP-61 pendiente usuario
+2026-11-28 · UI modal · OK · cabecera estado/cliente, un textarea, Resolver/Cancelar, footer único · harness 28/28
+2026-11-28 · Datos de usuario · T0750/T0751/T0753 Resuelto · T0752 Cancelado · T0754 En curso · T0755 Pendiente · preservados
+2026-11-28 · Suite integral · PAUSADA · preflight de datos; no revertir tickets reales
 ```
 
 ## Pendientes del usuario

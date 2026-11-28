@@ -297,3 +297,15 @@ para revisar después.
 - **Acción:** se re-ejecutaron en serie; 25/25 y 63/63.
 - **Estado:** CORREGIDO. La suite final 23/0 se corre en serie.
 
+### F-024 · Suite PHP · 2026-11-28 15:50
+
+- **Agente/modelo:** orquestador
+- **Síntoma:** al re-ejecutar `run_all.sh` después de cambiar el modal, 8 tests fallaron en su preflight de datos.
+- **Comando:** `docker compose exec -T web bash tests/run_all.sh`
+- **Error:** la data live cambió por pruebas manuales del usuario:
+  T0750/T0751/T0753 Resuelto, T0752 Cancelado, T0754 En curso, T0755 Pendiente.
+  Los tests de integración exigen un estado inicial limpio para no tocar datos reales.
+- **Archivos:** DB `tkt_mady` (datos de usuario), no código.
+- **Acción:** **no se revirtieron** los cambios del usuario. La suite queda pausada hasta correrla sobre una DB de test/snapshot. El cambio de modal se validó con harness 28/28.
+- **Estado:** ESPERADO / NO ES FALLA DE APP. No borrar ni revertir tickets reales.
+
