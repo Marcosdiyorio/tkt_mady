@@ -535,8 +535,9 @@ tabs heredado de v1/v2; no se cambió en v4.
 - `data-palette` se emite en servidor en `<html>`; el tema sigue en
   `data-theme` y el toggle no toca la paleta.
 - Mady usa `assets/img/mark-mady.svg`; las otras tres usan `mark.svg`.
-- **Contraste:** tokens de `docs/paletas.md` medidos en navegador; 32 elementos
-  (botones primary/danger/IA y pills alta/normal/resuelto/pendiente).
+- **Contraste:** tokens de `docs/paletas.md` medidos en navegador; 56 elementos
+  renderizados (7 por combinación × 8: botones primary/danger/IA y pills
+  alta/normal/resuelto/pendiente).
   Todos en AA salvo el par token `--on-high`/`--high` de Verde claro (4.30).
   Se corrigió **solo el botón** con
   `color-mix(in srgb, var(--high) 88%, #000)` → `#B14B40` y **5.32** con
