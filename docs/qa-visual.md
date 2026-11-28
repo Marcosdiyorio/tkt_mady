@@ -274,3 +274,184 @@ respetan roles y el bloqueo de Cerrado, y el contenido inyectado se escapa como
 texto. Único comportamiento intencional pendiente (heredado de v1): el scroll
 horizontal de `.tabs` en móvil, que requeriría un cambio global fuera de
 alcance de este WP.
+
+---
+
+## 9. v3 — Rediseño UX/UI (WP-85, reintento 2)
+
+**Fecha:** 2026-11-28. **Alcance:** verificación enfocada de los cinco fixes
+globales ya aplicados y documentación de la evidencia QA v3. **Solo
+documentación:** no se editaron CSS, PHP, JS ni tests; no se repitieron las
+~170 capturas. Se reutilizó la evidencia existente en `/tmp/opencode/v3-qa/` y
+se hizo una verificación puntual con CDP de ancho real para los tres fixes
+visuales.
+
+### 9.1 Metodología y viewports
+
+- Páginas autenticadas obtenidas por HTTP con cookies de `admin` y
+  `viewer`, guardadas como snapshots en `/tmp/opencode/v3-qa/snaps/` con
+  `<base href="http://127.0.0.1:8090/">`. `docs/ui-kit.html` se abrió por
+  `file://` (`.htaccess` devuelve 403 para `docs/` por HTTP).
+- Medición con Chromium headless 153 sobre CDP (`/tmp/opencode/v3-qa/cdp.py`,
+  `Emulation.setDeviceMetricsOverride`), con **viewports reales**
+  **360 / 390 / 768 / 1024 / 1440 px** × **claro / oscuro** (`data-theme`
+  forzado tras `load`). No se usó el wrapper con `<iframe>` de v1/v2.
+- Criterio: `document.documentElement.scrollWidth <= clientWidth` en documento
+  y `body`, y sin scroll interno en `.table-wrap` / `.config-table-wrap`; se
+  registraron además `offenders`, foco visible, `aria-modal`, scroll lock y
+  cierre por Escape / backdrop / X.
+- Contraste WCAG: luminancia relativa sobre el fondo efectivo resuelto
+  (mín. 4.5 para texto normal, 3.0 para texto grande). Los fondos
+  `color(srgb …)` de `color-mix` se convirtieron a RGB para calcular el ratio.
+- Los tres fixes visuales se reverificaron en vivo con caché deshabilitada
+  (`Network.setCacheDisabled`) y URLs con cache-buster
+  (`/tmp/opencode/v3-qa/verify_fixes.py`, datos en `metrics_fix_verify.json`).
+  **Nota de harness:** la primera corrida sin desactivar caché devolvió el
+  `--muted` viejo (`#647469`); con caché deshabilitada el servidor entrega
+  `#55655A`. Es un detalle de la caché del navegador de prueba, no de la app.
+- No se corrió `tests/run_all.sh`: la suite integral sigue pausada por F-024
+  (datos reales del usuario). Tampoco se crearon ni modificaron tickets.
+
+### 9.2 Matriz resumida
+
+`OK` = documento y contenedores de tabla sin overflow. La corrida original
+registró **120 mediciones, 118 OK y 2 FAIL** (únicamente UI kit a 768, con
+scroll interno de tabla). Tras el fix esas 2 miden `710/710` y `min-width:0`,
+por lo que el estado efectivo es **120/120 sin overflow**. Los anchos del
+contrato están cubiertos en ambos temas:
+
+| Página | 360 | 390 | 768 | 1024 | 1440 |
+|---|---|---|---|---|---|
+| Login (`index.php`, split) | OK L/D | OK L/D | OK L/D | OK L/D | OK L/D |
+| Dashboard v3 (KPIs, Pulso, actividad, histórico) | OK L/D | OK L/D | OK L/D | OK L/D | OK L/D |
+| Tickets v3 (10 columnas, Reciente) | OK L/D | OK L/D | OK L/D | OK L/D | OK L/D |
+| Carga rápida | OK L/D | OK L/D | OK L/D | OK L/D | OK L/D |
+| Carga completa | OK L/D | OK L/D | OK L/D | OK L/D | OK L/D |
+| Configuración → IA | OK L/D | OK L/D | OK L/D | OK L/D | OK L/D |
+| Configuración → Catálogos | OK L/D | OK L/D | OK L/D | OK L/D | OK L/D |
+| Configuración → Usuarios / Sistema | OK L/D | OK L/D | OK L/D | OK L/D | OK L/D |
+| Viewer: dashboard / Tickets / Carga rápida | OK L/D | OK L/D | OK L/D | OK L/D | OK L/D |
+| UI kit (`docs/ui-kit.html`) | OK L/D | OK L/D | OK L/D (corregido) | OK L/D | OK L/D |
+
+**Modales:** 48 mediciones = 6 escenarios × 4 anchos (360/390/768/1440) ×
+claro/oscuro: `dash_filters`, `tickets_filters`, `ticket_admin_open`,
+`ticket_admin_closed`, `ticket_viewer_open` y `client_picker`. Documento y
+`body` sin overflow en las 48; foco dentro del modal, scroll lock activo, y
+cierre por Escape, backdrop y X en todos. En 390 el panel ocupa el ancho
+completo (`fullScreenMobile: true`). Los `offenders` aislados son `<a>` de la
+barra `.tabs` (ver §9.6); el documento mide exactamente el viewport.
+
+Datos crudos: `/tmp/opencode/v3-qa/metrics_matrix.json` (120),
+`metrics_modals.json` (48), `metrics_checks.json` (checklist),
+`metrics_contrast.json` (offenders pre-fix) y `metrics_fix_verify.json`
+(verificación post-fix). No se commitean.
+
+### 9.3 Capturas
+
+En `/tmp/opencode/v3-qa/shots/` (**no commitear**), ~177 PNG: página/ancho/tema
+de las 12 claves de página (120), modales (56) y una de smoke. Ejemplos
+representativos:
+
+```text
+shots/dashboard_360_light.png        shots/dashboard_768_dark.png
+shots/dashboard_1440_light.png       shots/tickets_390_light.png
+shots/tickets_768_dark.png           shots/tickets_1440_dark.png
+shots/login_390_light.png            shots/login_1440_dark.png
+shots/carga_rapida_360_light.png     shots/carga_completa_1024_dark.png
+shots/config_ia_768_dark.png         shots/config_catalogos_1440_light.png
+shots/config_usuarios_390_dark.png   shots/ui_kit_768_light.png
+shots/viewer_dashboard_768_dark.png  shots/viewer_tickets_390_light.png
+shots/modal_dash_filters_360_light.png
+shots/modal_tickets_filters_1440_dark.png
+shots/modal_ticket_admin_open_390_dark.png
+shots/modal_ticket_admin_closed_1440_light.png
+shots/modal_ticket_viewer_open_1440_dark.png
+shots/modal_client_picker_390_dark.png
+```
+
+### 9.4 Issues encontrados y fixes aplicados
+
+Los cinco fixes ya estaban aplicados por el orquestador antes de este WP; se
+verifican acá y **no se volvieron a editar**.
+
+| # | Fix | Ubicación | Antes → Después | Verificación |
+|---|---|---|---|---|
+| 1 | `--muted` claro | `assets/css/style.css:40` | `#647469` → `#55655A` (AA sobre `--bg`) | Contraste `--muted` sobre `--bg #EDF0E9`: **4.30 → 5.37**; texto muted mínimo **5.20** en claro y **5.69** en oscuro (`#92A79A` sobre `#0D1713`: 7.15) |
+| 2 | Pills de Tickets y modal | `tickets.php:66-79` (`tickets_pill_style()`) y `assets/js/ticket-modal.js:449-455` | Fondo sólido del `color_hex` de DB + texto blanco → fondo tintado `color-mix(in srgb, <color> 16%, var(--card))`, **`color: var(--ink)`** y borde `color-mix(...45%, var(--line))` | 12 pills en Tickets, claro y oscuro: `color` calculado == `--ink` (`rgb(27,42,36)` / `rgb(230,239,231)`) en 12/12; ratio `--ink` sobre el tinte **10.0–13.0** (AA) |
+| 3 | UI kit a 768 | `docs/ui-kit.html:81-84` | Tabla con `min-width:760px` → `min-width:0`, `th/td` padding `7px 5px` y `font-size:12px` en `@media (max-width:768px)` | Antes: wrap `800/710` y tabla `760px` (scroll interno). Después: wrap **710/710**, tabla **670/670**, `min-width:0px`, documento **768/768**, claro y oscuro |
+| 4 | Histórico anual completo | `inc/dashboard_queries.php:265-280` (`dashboard_years()`) | Solo últimos 4 años → desde el primer al último año con datos (2022–2026) | `tests/dashboard_queries_test.php`: 60/60; view del Dashboard sin error en todos los presets |
+| 5 | Fallback de color de catálogos | `inc/config/catalogos.php:117` | `#4f7cff` (paleta v1) → `#1F6F5F` (marca v3) | `grep` sin `#4f7cff` en el código de UI; color v3 en la paleta del brief |
+
+Los offenders de `metrics_contrast.json` (texto `--muted` a 4.16–4.30 y pills
+blanco sobre verde/coral a 4.19–4.30) son la evidencia **pre-fix**; después de
+los fixes no quedan puntos bajo 4.5 en los elementos medidos.
+
+### 9.5 Checklist de aceptación §13.8
+
+| Criterio | Resultado | Evidencia (`metrics_checks.json` / `metrics_fix_verify.json`) |
+|---|---|---|
+| 360/390/768/1024/1440, claro/oscuro, sin overflow horizontal | **OK** | 120 mediciones efectivas sin overflow (118 originales + 2 corregidas); `doc.sw == doc.cw` en todos los anchos y temas |
+| Dashboard abre en últimos 30 días | **OK** | `period30: true`; barra al pie: «Período: Últimos 30 días 30/10/2026 al 28/11/2026 Personalizar» |
+| Filtros en modal desde barra inferior, sin filtros arriba | **OK** | Modal `dash_filters` con presets 7 d / 30 d / 90 d / este año / todo / personalizado; `Personalizar` se pinta rojo cuando hay filtros activos (`rgb(201,85,73)` en Tickets) |
+| Sin banners | **OK** | `noPendingBanner: true`, `noTicketCta: true`, `noExport: true` en Dashboard |
+| KPIs y gráficos nuevos | **OK** | KPIs «Abiertos ahora / Creados / Tiempo de resolución»; secciones «Pulso diario / Ahora / Movimientos recientes / Histórico por año»; 5 SVG generados por PHP |
+| Tickets sin columna Acción | **OK** | `hasAccion: false`, `verButtons: 0`, 10 encabezados, filas con `tabindex` que abren el modal |
+| Cliente sin cortes de una letra | **OK** | Desktop `nowrap` + `overflow-wrap:normal` + `min-width:150px`; mobile `normal` + `break-word` + `min-width:0` |
+| Badge de abiertos condicionado | **OK** | Sin filtros: visible «1 pendiente (abierto)». Con filtros: `badgeVisible: false`, `Personalizar` rojo/`is-active`; el contador filtrado sigue visible |
+| Configuración por engranaje entre Salir y tema, sin tab en nav | **OK** | Admin: orden «Salir → ⚙ Configuración → toggle tema», `configInNav: false`; viewer: 3 tabs y sin engranaje |
+| Login split | **OK** | `mainCls: "login-main"`, h1 «Ingresar», bloque de marca/declaración + formulario; sin tarjeta genérica centrada |
+| Cargas y Configuración restyladas | **OK** | Capturas de carga rápida/completa e IA/catálogos/usuarios en 5 anchos × 2 temas, sin overflow |
+| Modales (ABM, filtros, picker) | **OK** | 48 mediciones sin overflow; foco inicial dentro, `aria-modal="true"`, scroll lock, cierre por Escape/backdrop/X; footer sticky y full-screen en móvil |
+| Fuentes locales, sin CDN | **OK** | `fonts_loaded`: Bricolage / IBM Plex Sans / IBM Plex Mono = `true` (7 caras); `assets/css/fonts.css` local y `grep` de CDNs sin resultados |
+| Contraste y foco | **OK** | Puntos corregidos en AA (§9.4); 8 elementos con `outline: solid 2px` + ring de marca; `prefers-reduced-motion` respetado |
+
+**Observación (viewer):** en el modal ABM, el escenario `ticket_viewer_open`
+muestra el footer con un único botón **«Guardar cambios»** (`saveBtn: true`,
+botones `['×', 'Guardar cambios']` en 390 y 1440, claro y oscuro). Es correcto
+según §13.6 (estructura simplificada con **footer único**) y §12.6: el viewer
+no edita campos, pero usa ese footer para **comentar / resolver**. No es un
+botón de edición de campos. La medición es estructural: no evalúa permisos por
+estado (ésos están cubiertos por los tests de API, no corridos acá por F-024).
+
+### 9.6 Pendientes / observaciones
+
+- **Scroll horizontal intencional de `.tabs` a 360/390:** queda un `<a>` con
+  `left`/`right` algo fuera del viewport dentro de la barra (p. ej. `r=363` en
+  un viewport de 360), con `overflow-x:auto` en `assets/css/style.css`. No es
+  overflow de página (`doc 360/360`). Heredado de v1/v2; eliminarlo exige un
+  cambio global fuera del alcance de este WP. **No editado.**
+- **Suite integral no ejecutada:** `tests/run_all.sh` sigue pausada por F-024
+  (datos reales del usuario, no se revierten). Se corrieron solo los cuatro
+  tests indicados en el WP (§9.7).
+- **Viewer/resuelto no medido por separado** en el modal: supuesto
+  conservador igual que en v2; los permisos de viewer para resolver ya están
+  cubiertos por `viewer/abierto` y el estado Resuelto por `admin/resuelto`.
+
+### 9.7 Verificación
+
+```text
+docker compose exec -T web php tests/health.php
+  → OK: db true, storage_writable true, extensiones OK; exit 0
+docker compose exec -T web php tests/layout_test.php
+  → Resultado: 27 OK, 0 FAIL; exit 0
+docker compose exec -T web php tests/dashboard_queries_test.php
+  → Resumen: 60/60 verificaciones OK; exit 0
+docker compose exec -T web php tests/login_test.php
+  → Resultado: 24 OK, 0 FAIL; exit 0
+python3 /tmp/opencode/v3-qa/verify_fixes.py
+  → 3 fixes verificados en vivo (ver metrics_fix_verify.json)
+```
+
+`php -l` no aplica: el único archivo tocado en este WP es este documento
+Markdown. No se corrió `run_all.sh` (F-024). Todos los comandos terminaron con
+`exit 0`.
+
+### 9.8 Conclusión v3
+
+**Sin overflow horizontal de página y contraste AA en los puntos corregidos.**
+Los cinco fixes quedan verificados: `--muted` claro a 5.37 sobre `--bg`, pills
+con texto `--ink` sobre fondo tintado (≥10:1) en Tickets y modal, UI kit a 768
+sin scroll interno de tabla, histórico anual 2022–2026 y fallback de color v3.
+La matriz v3 efectiva es 120/120 sin overflow y los 48 modales tampoco
+desbordan. Únicos pendientes no bloqueantes: el scroll intencional de `.tabs`
+en móvil y la suite integral pausada por datos reales (F-024).
