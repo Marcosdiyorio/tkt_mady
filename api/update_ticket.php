@@ -60,6 +60,8 @@ try {
     json_error('validation', $e->getMessage(), 422, $e->fields);
 } catch (TicketForbiddenException $e) {
     json_error('forbidden', 'No tenés permisos para realizar esta acción.', 403);
+} catch (TicketConflictException $e) {
+    json_error('conflict', $e->getMessage(), 409);
 } catch (Throwable $e) {
     update_ticket_log_error('update_ticket', $e);
     json_error('server_error', 'No se pudo actualizar el ticket. Intentá nuevamente.', 500);
