@@ -1467,7 +1467,7 @@ Expires: 0
 |---|---|
 | WP-90 | `dashboard.php`, `assets/css/pages/dashboard.css`, `assets/js/dashboard.js`, `tests/dashboard_view_test.php` |
 | WP-91 | `carga_rapida.php`, `assets/css/pages/carga-rapida.css`, `assets/css/pages/client-picker.css`, `tests/carga_rapida_view_test.php` |
-| WP-92 | `sql/schema.sql`, `sql/seed.sql`, `sql/migrations/2026_11_28_apariencia.sql`, `inc/apariencia.php`, `inc/config/apariencia.php`, `views/config/apariencia.php`, `views/config/_tabs.php`, `configuracion.php`, `inc/layout_header.php`, `index.php`, `assets/css/style.css`, `assets/css/pages/config-apariencia.css`, `assets/img/mark-mady.svg`, `tests/apariencia_test.php`, `tests/schema_test.php`, `tests/README.md` |
+| WP-92 | `sql/schema.sql`, `sql/seed.sql`, `sql/migrations/2026_11_28_apariencia.sql`, `inc/apariencia.php`, `inc/config/apariencia.php`, `views/config/apariencia.php`, `views/config/_tabs.php`, `configuracion.php`, `inc/layout_header.php`, `index.php`, `assets/css/style.css`, `assets/css/pages/config-apariencia.css`, `assets/img/mark-mady.svg`, `tests/apariencia_test.php`, `tests/schema_test.php`, `tests/layout_test.php`, `tests/README.md` |
 | WP-93 | `inc/helpers.php`, `inc/response.php`, `api/quick_ticket.php`, `api/auth.php`, `api/get_clients.php`, `assets/js/quick-ticket.js`, `assets/js/client-picker.js`, `tests/session_release_test.php`, `tests/navigation_test.php` |
 | WP-94 | `docs/qa-visual.md`, `docs/ui-kit.html`, ajustes solo en `assets/css/pages/*.css` |
 | WP-95 | `docs/deploy.md`, `README.md` |
@@ -1527,7 +1527,9 @@ docker compose exec -T web php tests/schema_test.php          # 14 tablas
 `tests/schema_test.php` debe actualizarse en WP-92: pasa de 13 a 14 tablas y
 agrega `config_apariencia` (`id`, `paleta`, `actualizado_en`) a las columnas
 esperadas. `tests/README.md` debe decir “14 tablas” y mencionar la tabla nueva.
-No debe imprimir valores de configuración ni secretos.
+`tests/layout_test.php` debe aceptar el `<html>` con `data-palette` (por
+ejemplo, regex `data-theme="light"` + `data-palette="verde"` en vez de la
+cadena exacta actual). No debe imprimir valores de configuración ni secretos.
 
 No correr `run_all.sh` sobre `tkt_mady` vivo.
 
