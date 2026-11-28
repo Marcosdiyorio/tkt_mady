@@ -15,6 +15,7 @@ storage/tmp/*
 !storage/tmp/.gitkeep
 storage/*.sql
 storage/*.json
+storage/backups/
 *.log
 *.pid
 

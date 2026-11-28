@@ -4,8 +4,9 @@
  *
  * Uso:
  *   php sql/import_csv.php [--file=/ruta/tickets_final.csv] [--dry-run] [--emit-sql=/ruta/salida.sql]
+ *                         [--resueltos-a-cerrados]
  *
- * Contrato: docs/contratos.md § 2.4 y § 8. Solo CLI; por web responde 404.
+ * Contrato: docs/contratos.md § 2.4, § 8 y § 12.8. Solo CLI; por web responde 404.
  */
 declare(strict_types=1);
 
@@ -42,8 +43,8 @@ const CATALOG_COLUMNS = [
 const TICKET_COLUMNS = [
     'id', 'fecha', 'hora', 'cliente_id', 'categoria_id', 'subtipo_id',
     'proveedor_id', 'canal_id', 'prioridad_id', 'estado_id', 'titulo',
-    'detalle', 'fecha_resolucion', 'cargado_por_ia', 'ia_confianza',
-    'ia_razon', 'creado_por',
+    'detalle', 'fecha_resolucion', 'fecha_cierre_programado', 'fecha_cierre',
+    'cargado_por_ia', 'ia_confianza', 'ia_razon', 'creado_por',
 ];
 
 /** @var list<string> */
@@ -58,13 +59,14 @@ function fatal(string $message, int $code = 2): never
     exit($code);
 }
 
-/** @return array{file: string, dry-run: bool, emit-sql: string|null} */
+/** @return array{file: string, dry-run: bool, emit-sql: string|null, resueltos-a-cerrados: bool} */
 function parseArgs(array $argv): array
 {
     $opts = [
         'file' => __DIR__ . '/../tickets_final.csv',
         'dry-run' => false,
         'emit-sql' => null,
+        'resueltos-a-cerrados' => false,
     ];
 
     for ($i = 1, $n = count($argv); $i < $n; $i++) {
@@ -73,9 +75,13 @@ function parseArgs(array $argv): array
             $opts['dry-run'] = true;
             continue;
         }
+        if ($arg === '--resueltos-a-cerrados') {
+            $opts['resueltos-a-cerrados'] = true;
+            continue;
+        }
         if ($arg === '--help' || $arg === '-h') {
             echo 'Uso: php sql/import_csv.php [--file=/ruta/tickets_final.csv] '
-                . '[--dry-run] [--emit-sql=/ruta/salida.sql]' . PHP_EOL;
+                . '[--dry-run] [--emit-sql=/ruta/salida.sql] [--resueltos-a-cerrados]' . PHP_EOL;
             exit(0);
         }
         if (!str_starts_with($arg, '--')) {
@@ -155,6 +161,30 @@ function normalizeConfidence(string $value): string
     throw new RuntimeException('confianza no reconocida');
 }
 
+/**
+ * Tercer día hábil posterior a la resolución (contrato § 12.8).
+ * Misma regla que la migración de datos y que inc/ticket_workflow.php (WP-71):
+ * se saltan sábados y domingos; sin feriados en v1.
+ */
+function fechaCierreHabil(string $fechaResolucion): string
+{
+    $d = DateTimeImmutable::createFromFormat('!Y-m-d', $fechaResolucion);
+    $issues = DateTimeImmutable::getLastErrors();
+    if ($d === false || ($issues !== false
+        && ($issues['warning_count'] > 0 || $issues['error_count'] > 0))) {
+        throw new RuntimeException('fecha_resolucion inválida');
+    }
+    $n = 0;
+    while ($n < 3) {
+        $d = $d->modify('+1 day');
+        if ((int)$d->format('N') >= 6) {
+            continue;
+        }
+        $n++;
+    }
+    return $d->format('Y-m-d');
+}
+
 /** Resuelve (y crea cuando falta) los IDs de catálogo sin duplicar. */
 final class CatalogCache
 {
@@ -231,7 +261,13 @@ final class CatalogCache
 /** @param array<string, string> $row
  *  @return array<string, mixed>
  */
-function buildTicketRow(array $row, CatalogCache $catalogs, int $webId, int $creadoPor): array
+function buildTicketRow(
+    array $row,
+    CatalogCache $catalogs,
+    int $webId,
+    int $creadoPor,
+    bool $resueltosACerrados
+): array
 {
     $id = $row['id'];
     if (!preg_match('/^T\d{4,}$/', $id)) {
@@ -259,7 +295,13 @@ function buildTicketRow(array $row, CatalogCache $catalogs, int $webId, int $cre
         ? null
         : $catalogs->resolve('proveedores', $row['canal']);
     $prioridadId = $catalogs->resolve('prioridades', $row['prioridad']);
-    $estadoId = $catalogs->resolve('estados', $row['estado']);
+    // Flag v2: el estado "Resuelto" del CSV se importa como "Cerrado".
+    $mapearACerrado = $resueltosACerrados && $row['estado'] === 'Resuelto';
+    $estadoId = $catalogs->resolve('estados', $mapearACerrado ? 'Cerrado' : $row['estado']);
+    $fechaCierre = null;
+    if ($mapearACerrado && $fechaResolucion !== null) {
+        $fechaCierre = fechaCierreHabil($fechaResolucion);
+    }
     $confianza = normalizeConfidence($row['confianza']);
 
     $titulo = $row['titulo'];
@@ -281,6 +323,8 @@ function buildTicketRow(array $row, CatalogCache $catalogs, int $webId, int $cre
         'titulo' => $titulo,
         'detalle' => $row['detalle'] === '' ? null : $row['detalle'],
         'fecha_resolucion' => $fechaResolucion,
+        'fecha_cierre_programado' => null,
+        'fecha_cierre' => $fechaCierre,
         'cargado_por_ia' => 0,
         'ia_confianza' => $confianza,
         'ia_razon' => mb_substr($row['confianza'], 0, 255, 'UTF-8'),
@@ -445,7 +489,13 @@ function main(array $argv): int
             }
 
             try {
-                $ticket = buildTicketRow($row, $catalogs, $webId, $creadoPor);
+                $ticket = buildTicketRow(
+                    $row,
+                    $catalogs,
+                    $webId,
+                    $creadoPor,
+                    $opts['resueltos-a-cerrados']
+                );
             } catch (Throwable $e) {
                 $errors++;
                 if (count($errorSamples) < 5) {
@@ -511,6 +561,7 @@ function main(array $argv): int
     echo 'tkt Mady — importador de tickets' . PHP_EOL;
     echo 'Archivo: ' . basename($file) . PHP_EOL;
     echo 'Modo: ' . ($opts['dry-run'] ? 'simulación (dry-run, sin cambios)' : 'importación real') . PHP_EOL;
+    echo '--resueltos-a-cerrados: ' . ($opts['resueltos-a-cerrados'] ? 'activo' : 'inactivo') . PHP_EOL;
     echo 'Filas leídas: ' . $read . PHP_EOL;
     echo 'Tickets insertados: ' . $inserted . PHP_EOL;
     echo 'Tickets omitidos (ya existentes): ' . $skipped . PHP_EOL;

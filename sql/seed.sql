@@ -119,15 +119,17 @@ INSERT IGNORE INTO prioridades (id, nombre, color_hex) VALUES
     (2, 'Media',  '#f59e0b'),
     (3, 'Alta',   '#ef4444');
 
--- Estados (7) con es_final y colores
-INSERT IGNORE INTO estados (id, nombre, es_final, color_hex) VALUES
-    (1, 'Pendiente',  0, '#8b5cf6'),
-    (2, 'Planificado', 0, '#0ea5e9'),
-    (3, 'En curso',    0, '#f59e0b'),
-    (4, 'En espera',   0, '#64748b'),
-    (5, 'Resuelto',    1, '#16a34a'),
-    (6, 'Cerrado',     1, '#475569'),
-    (7, 'Cancelado',   1, '#ef4444');
+-- Estados (7) con orden, es_final, bloquea_edicion y colores (contrato § 12.2).
+-- INSERT IGNORE: al re-ejecutar el seed no se alteran las filas ya existentes;
+-- la actualización de una base v1 la hace sql/migrations/2026_11_28_tickets_abm.sql.
+INSERT IGNORE INTO estados (id, nombre, orden, es_final, bloquea_edicion, color_hex) VALUES
+    (1, 'Pendiente',  10, 0, 0, '#8b5cf6'),
+    (2, 'Planificado', 20, 0, 0, '#0ea5e9'),
+    (3, 'En curso',    30, 0, 0, '#f59e0b'),
+    (4, 'En espera',   40, 0, 0, '#64748b'),
+    (5, 'Resuelto',    50, 1, 0, '#16a34a'),
+    (6, 'Cerrado',     60, 1, 1, '#475569'),
+    (7, 'Cancelado',   70, 1, 1, '#ef4444');
 
 -- Configuración de IA (fila única id=1). Key vacía: se carga en Configuración.
 INSERT IGNORE INTO config_ia (id, api_key, modelo, prompt_sistema, temperatura) VALUES (

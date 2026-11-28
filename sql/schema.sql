@@ -1,6 +1,6 @@
 -- tkt Mady — esquema de base de datos
 -- Se importa sobre una base ya creada (tkt_mady). No crea la base ni hace USE.
--- Contrato: docs/contratos.md § 2.1. Compatible con MariaDB 11 y MySQL 8.
+-- Contrato: docs/contratos.md § 2.1 y § 12.2 (v2). Compatible con MariaDB 11 y MySQL 8.
 -- Charset/collation: utf8mb4 / utf8mb4_unicode_ci. Motor: InnoDB.
 
 CREATE TABLE usuarios (
@@ -62,7 +62,9 @@ CREATE TABLE prioridades (
 CREATE TABLE estados (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(50) UNIQUE NOT NULL,
+    orden TINYINT NOT NULL DEFAULT 50,
     es_final TINYINT(1) DEFAULT 0,
+    bloquea_edicion TINYINT(1) NOT NULL DEFAULT 0,
     color_hex VARCHAR(7)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -80,6 +82,8 @@ CREATE TABLE tickets (
     titulo VARCHAR(150) NOT NULL,
     detalle TEXT,
     fecha_resolucion DATE NULL,
+    fecha_cierre_programado DATE NULL,
+    fecha_cierre DATE NULL,
     cargado_por_ia TINYINT(1) DEFAULT 0,
     ia_confianza VARCHAR(20) NULL,
     ia_razon VARCHAR(255) NULL,
@@ -96,7 +100,8 @@ CREATE TABLE tickets (
     KEY idx_tickets_cliente (cliente_id),
     KEY idx_tickets_categoria (categoria_id),
     KEY idx_tickets_prioridad (prioridad_id),
-    KEY idx_tickets_estado (estado_id)
+    KEY idx_tickets_estado (estado_id),
+    KEY idx_tickets_cierre (estado_id, fecha_cierre_programado)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE historial_tickets (
@@ -108,6 +113,19 @@ CREATE TABLE historial_tickets (
     valor_nuevo TEXT,
     fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     KEY idx_historial_ticket (ticket_id),
+    FOREIGN KEY (ticket_id) REFERENCES tickets(id) ON DELETE CASCADE,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE ticket_comentarios (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    ticket_id VARCHAR(10) NOT NULL,
+    usuario_id INT NULL,
+    tipo ENUM('comentario','resolucion','cierre_automatico','reapertura')
+      NOT NULL DEFAULT 'comentario',
+    comentario TEXT NOT NULL,
+    creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_comentarios_ticket (ticket_id, creado_en),
     FOREIGN KEY (ticket_id) REFERENCES tickets(id) ON DELETE CASCADE,
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
