@@ -8,8 +8,8 @@
  *   3. views/config/{tab}.php -> render de la sección.
  *   4. layout_footer.php.
  *
- * Las secciones son propiedad de WP-44 (ia), WP-45 (catalogos) y WP-46
- * (usuarios). Este archivo y views/config/_tabs.php son del orquestador.
+ * Secciones: ia, apariencia (WP-92), catalogos, usuarios. Un tab desconocido
+ * cae a 'ia'. Este router y views/config/_tabs.php son del orquestador.
  */
 
 declare(strict_types=1);
@@ -20,6 +20,7 @@ $user = require_admin();
 
 $tabs = [
     'ia' => 'IA',
+    'apariencia' => 'Apariencia',
     'catalogos' => 'Catálogos',
     'usuarios' => 'Usuarios',
 ];
@@ -52,7 +53,7 @@ require __DIR__ . '/inc/layout_header.php';
   <div class="config-head">
     <div>
       <h1>Configuración</h1>
-      <p class="muted">Ajustes de IA, catálogos y usuarios de tkt Mady.</p>
+      <p class="muted">Ajustes de IA, apariencia, catálogos y usuarios de tkt Mady.</p>
     </div>
   </div>
 

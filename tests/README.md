@@ -33,7 +33,8 @@ docker compose exec -T web php tests/health.php
 |---|---|
 | `health.php` | entorno Docker: extensiones, DB y storage escribible |
 | `core_test.php` | librerías core (config, PDO, helpers, CSRF, guards) |
-| `schema_test.php` | esquema v2 (13 tablas, `ticket_comentarios`, `estados.orden`, `bloquea_edicion`, fechas de cierre), FKs/índices y conteos mínimos (sólo lectura) |
+| `schema_test.php` | esquema v4 (14 tablas, incluida `config_apariencia` con `id`, `paleta` y `actualizado_en`; además `ticket_comentarios`, `estados.orden`, `bloquea_edicion`, fechas de cierre), FKs/índices y conteos mínimos (sólo lectura) |
+| `apariencia_test.php` | 4 paletas y 5 swatches, whitelist, `current`, guardado en transacción con `ROLLBACK` y marca Mady (sin escrituras persistentes) |
 | `layout_test.php` | header/footer, tabs por rol y escape **(pendiente de actualizar a v2, ver abajo)** |
 | `login_test.php` | credenciales, throttle y rotación de sesión/CSRF |
 | `client_picker_test.php` | endpoint de clientes por HTTP |
@@ -74,6 +75,9 @@ no hay números fijos: el estado de referencia es 755 tickets, 6 abiertos,
 - El CSV histórico (`tickets_final.csv`) tiene 752 filas; la base local tiene
   755 tickets por altas posteriores. Las aserciones usan mínimos y comparación
   contra el estado previo, no el `752/3` de v1.
+- `config_apariencia` tiene una sola fila (`id=1`); `apariencia_test.php` la
+  escribe dentro de una transacción que siempre revierte, y deja `verde` (o el
+  valor previo) sin cambios persistentes.
 - `T0753`–`T0755` son altas locales reales: ningún test las modifica ni borra.
 - Los tests que crean filas (`tickets_test.php`) las limpian en `finally` y
   restauran `contador_tickets` y `ultima_vez_usado`.

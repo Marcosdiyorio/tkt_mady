@@ -77,8 +77,8 @@ if (!function_exists('layout_link_count')) {
 // --- Sesión y render (admin) -------------------------------------------------
 $adminHtml = render_layout(1, 'Panel <b>&" admin', 'dashboard');
 
-layout_check('doctype y lang es', str_contains($adminHtml, '<!doctype html>')
-    && str_contains($adminHtml, '<html lang="es" data-theme="light">'));
+layout_check('doctype, lang es y data-palette', str_contains($adminHtml, '<!doctype html>')
+    && preg_match('/<html lang="es" data-theme="light" data-palette="(?:verde|azul|sepia|mady)">/', $adminHtml) === 1);
 layout_check('marca tkt Mady', str_contains($adminHtml, '<div class="brand"')
     && str_contains($adminHtml, 'tkt Mady'));
 layout_check('título con título escapado', str_contains(

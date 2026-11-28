@@ -174,5 +174,8 @@ Devolvé únicamente el JSON, sin markdown ni explicación.',
     0.20
 );
 
+-- Apariencia global (contrato § 14.2): fila única, verde por defecto.
+INSERT IGNORE INTO config_apariencia (id, paleta) VALUES (1, 'verde');
+
 -- Contador de IDs de tickets. El importador lo deja en 752.
 INSERT IGNORE INTO contador_tickets (id, ultimo) VALUES (1, 0);

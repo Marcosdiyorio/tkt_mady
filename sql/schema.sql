@@ -19,6 +19,14 @@ CREATE TABLE config_ia (
     temperatura DECIMAL(3,2) DEFAULT 0.20
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Apariencia global (contrato § 14.2.1). Fila única id=1; la whitelist vive en PHP.
+CREATE TABLE config_apariencia (
+    id TINYINT NOT NULL PRIMARY KEY DEFAULT 1,
+    paleta VARCHAR(20) NOT NULL DEFAULT 'verde',
+    actualizado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE clientes (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(100) UNIQUE NOT NULL,

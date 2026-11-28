@@ -5,7 +5,7 @@
  *
  * Solo lectura: information_schema + COUNT(*). No inserta, actualiza ni borra
  * nada; imprimir "api_key" o hashes está fuera de alcance.
- * Contrato: docs/contratos.md § 2 y § 12.2 (schema v2).
+ * Contrato: docs/contratos.md § 2, § 12.2 (v2) y § 14.2.1 (apariencia v4).
  *
  * Los conteos de tickets son dinámicos: el dataset histórico del CSV tiene
  * 752 filas y la base local puede tener altas posteriores (755 en el estado
@@ -103,21 +103,22 @@ function st_column_type(PDO $pdo, string $table, string $column, string $expecte
 
 // --- 1. Tablas ---------------------------------------------------------------
 $expectedTables = [
-    'canales', 'categorias', 'clientes', 'config_ia', 'contador_tickets', 'estados',
-    'historial_tickets', 'prioridades', 'proveedores', 'subtipos',
-    'ticket_comentarios', 'tickets', 'usuarios',
+    'canales', 'categorias', 'clientes', 'config_apariencia', 'config_ia',
+    'contador_tickets', 'estados', 'historial_tickets', 'prioridades',
+    'proveedores', 'subtipos', 'ticket_comentarios', 'tickets', 'usuarios',
 ];
 $stmt = $pdo->query(
     "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()"
 );
 $actualTables = array_map('strval', $stmt->fetchAll(PDO::FETCH_COLUMN));
 sort($actualTables);
-st_check('13 tablas del contrato v2', $actualTables === $expectedTables,
+st_check('14 tablas del contrato v4', $actualTables === $expectedTables,
     'tablas=' . implode(', ', $actualTables));
 
 // --- 2. Columnas clave (conjunto exacto por tabla) ---------------------------
 $expectedColumns = [
     'usuarios' => ['id', 'username', 'password_hash', 'rol', 'activo'],
+    'config_apariencia' => ['id', 'paleta', 'actualizado_en'],
     'config_ia' => ['id', 'api_key', 'modelo', 'prompt_sistema', 'temperatura'],
     'clientes' => ['id', 'nombre', 'activo', 'ultima_vez_usado'],
     'categorias' => ['id', 'nombre', 'activo'],
@@ -283,11 +284,10 @@ foreach ($pdo->query(
     $conteosEstado[(string) $row['nombre']] = (int) $row['n'];
 }
 $cerrados = (int) ($conteosEstado['Cerrado'] ?? 0);
-$pendientes = (int) ($conteosEstado['Pendiente'] ?? 0);
-$resueltos = (int) ($conteosEstado['Resuelto'] ?? 0);
 st_check('tickets Cerrado >= 749 de la migración', $cerrados >= 749, 'obtenido=' . $cerrados);
-st_check('tickets Pendiente >= 3 del CSV', $pendientes >= 3, 'obtenido=' . $pendientes);
-st_check('tickets Resuelto = 0 tras la migración', $resueltos === 0, 'obtenido=' . $resueltos);
+// Los tickets pueden moverse de estado por uso real (F-024): no se fijan
+// Pendiente/Resuelto exactos. El baseline histórico queda cubierto por
+// Cerrado >= 749 y total >= 752; la suma por estado se valida abajo.
 st_check('conteos por estado cuadran con el total',
     array_sum($conteosEstado) === $totalTickets,
     'suma=' . array_sum($conteosEstado) . ' total=' . $totalTickets);
@@ -339,6 +339,21 @@ st_check('contador_tickets tiene una sola fila', st_count($pdo, 'contador_ticket
 $stmt = $pdo->query('SELECT COUNT(*) FROM config_ia WHERE id = 1');
 st_check('config_ia id=1 existe', (int) $stmt->fetchColumn() === 1);
 st_check('config_ia tiene una sola fila', st_count($pdo, 'config_ia') === 1);
+
+// Apariencia global v4 (contrato § 14.2.1): una sola fila y valor en whitelist.
+$aparienciaId = st_column_meta($pdo, 'config_apariencia', 'id');
+st_check('config_apariencia.id TINYINT PRIMARY KEY',
+    is_array($aparienciaId)
+    && strtolower((string) ($aparienciaId['DATA_TYPE'] ?? '')) === 'tinyint'
+    && ($aparienciaId['COLUMN_KEY'] ?? '') === 'PRI');
+st_column_type($pdo, 'config_apariencia', 'paleta', 'varchar');
+st_check('config_apariencia tiene una sola fila', st_count($pdo, 'config_apariencia') === 1);
+$paletaGuardada = (string) $pdo->query(
+    'SELECT paleta FROM config_apariencia WHERE id = 1'
+)->fetchColumn();
+st_check('config_apariencia id=1 con paleta válida',
+    in_array($paletaGuardada, ['verde', 'azul', 'sepia', 'mady'], true),
+    'paleta=' . $paletaGuardada);
 
 // La tabla de comentarios puede tener filas de los tests de workflow: sólo se
 // verifica que sea consultable y que sus tipos estén dentro del contrato.

@@ -17,6 +17,7 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/csrf.php';
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/apariencia.php';
 
 // Guard de sesión: si no viene un usuario explícito, se lee de la DB.
 if (!isset($user) || !is_array($user)) {
@@ -55,7 +56,7 @@ $flashTypeMap = [
 ];
 ?>
 <!doctype html>
-<html lang="es" data-theme="light">
+<html lang="es" data-theme="light" data-palette="<?= e(apariencia_current()) ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -103,7 +104,7 @@ $flashTypeMap = [
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img class="mark" src="assets/img/mark.svg" alt=""> tkt Mady</div>
+  <div class="brand"><img class="mark" src="<?= e(apariencia_mark()) ?>" alt=""> tkt Mady</div>
   <div class="header-right">
     <div class="user">
       <div class="avatar" aria-hidden="true"><?= e($initial) ?></div>

@@ -3,7 +3,12 @@
  * Pestañas internas de Configuración. Espera $tabs y $tab del router.
  */
 if (!isset($tabs) || !is_array($tabs)) {
-    $tabs = ['ia' => 'IA', 'catalogos' => 'Catálogos', 'usuarios' => 'Usuarios'];
+    $tabs = [
+        'ia' => 'IA',
+        'apariencia' => 'Apariencia',
+        'catalogos' => 'Catálogos',
+        'usuarios' => 'Usuarios',
+    ];
 }
 $tab = isset($tab) && is_string($tab) ? $tab : 'ia';
 ?>

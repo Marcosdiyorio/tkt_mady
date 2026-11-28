@@ -6,6 +6,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/inc/auth.php';
+require_once __DIR__ . '/inc/apariencia.php';
 
 if (current_user() !== null) {
     redirect('dashboard.php');
@@ -39,7 +40,7 @@ if ($loggedOut) {
 }
 ?>
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="light" data-palette="<?= e(apariencia_current()) ?>">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -62,7 +63,7 @@ if ($loggedOut) {
   <div class="login-shell">
     <aside class="login-brand" aria-label="tkt Mady">
       <div class="login-brand-top">
-        <div class="brand"><img class="mark" src="assets/img/mark.svg" alt=""> <span>tkt Mady</span></div>
+        <div class="brand"><img class="mark" src="<?= e(apariencia_mark()) ?>" alt=""> <span>tkt Mady</span></div>
       </div>
       <div class="login-brand-body">
         <p class="login-statement">Tu mesa de trabajo para cada ticket.</p>
