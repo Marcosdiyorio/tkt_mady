@@ -113,23 +113,25 @@ INSERT IGNORE INTO canales (id, nombre, activo) VALUES
     (4, 'Teléfono',   1),
     (5, 'Presencial', 1);
 
--- Prioridades (3) con sus colores
+-- Prioridades (3) con sus colores (paleta v3, brief § 2.3).
 INSERT IGNORE INTO prioridades (id, nombre, color_hex) VALUES
-    (1, 'Normal', '#4f7cff'),
-    (2, 'Media',  '#f59e0b'),
-    (3, 'Alta',   '#ef4444');
+    (1, 'Normal', '#1F6F5F'),
+    (2, 'Media',  '#E4A13A'),
+    (3, 'Alta',   '#C95549');
 
--- Estados (7) con orden, es_final, bloquea_edicion y colores (contrato § 12.2).
+-- Estados (7) con orden, es_final, bloquea_edicion y colores (contrato § 12.2,
+-- paleta v3 del brief § 2.3).
 -- INSERT IGNORE: al re-ejecutar el seed no se alteran las filas ya existentes;
--- la actualización de una base v1 la hace sql/migrations/2026_11_28_tickets_abm.sql.
+-- la actualización de colores de una base existente la hace
+-- sql/migrations/2026_11_28_ui_colors.sql.
 INSERT IGNORE INTO estados (id, nombre, orden, es_final, bloquea_edicion, color_hex) VALUES
-    (1, 'Pendiente',  10, 0, 0, '#8b5cf6'),
-    (2, 'Planificado', 20, 0, 0, '#0ea5e9'),
-    (3, 'En curso',    30, 0, 0, '#f59e0b'),
-    (4, 'En espera',   40, 0, 0, '#64748b'),
-    (5, 'Resuelto',    50, 1, 0, '#16a34a'),
-    (6, 'Cerrado',     60, 1, 1, '#475569'),
-    (7, 'Cancelado',   70, 1, 1, '#ef4444');
+    (1, 'Pendiente',  10, 0, 0, '#8064A8'),
+    (2, 'Planificado', 20, 0, 0, '#3E7EA6'),
+    (3, 'En curso',    30, 0, 0, '#E4A13A'),
+    (4, 'En espera',   40, 0, 0, '#7A8C80'),
+    (5, 'Resuelto',    50, 1, 0, '#2F8B69'),
+    (6, 'Cerrado',     60, 1, 1, '#45564D'),
+    (7, 'Cancelado',   70, 1, 1, '#C95549');
 
 -- Configuración de IA (fila única id=1). Key vacía: se carga en Configuración.
 INSERT IGNORE INTO config_ia (id, api_key, modelo, prompt_sistema, temperatura) VALUES (
