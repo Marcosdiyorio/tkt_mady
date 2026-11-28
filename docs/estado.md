@@ -1,8 +1,8 @@
 # Estado de ejecución — tkt Mady
 
-**Última actualización:** 2026-11-28 (WP-70b y WP-71a completados)
-**Gate actual:** Gate 7 — **DONE**; Gate 8 en curso (falta WP-71b)
-**Próximo WP:** WP-71b (filtros/orden + update API)
+**Última actualización:** 2026-11-28 (WP-71 completo)
+**Gate actual:** Gate 8 — **DONE**
+**Próximo WP:** WP-72 (Tickets/nav/dashboard), WP-73 (APIs) y WP-75 (cron/deploy) en paralelo
 **Deploy productivo:** WP-61, pendiente de FTP/acceso del usuario
 
 ## Leyenda
@@ -43,7 +43,7 @@
 | WP-70 | Schema v2 + migración 749 + importer | OK | 1 | 600825d | 749 Cerrado / 6 Pendiente; F-014 |
 | WP-70b | ABM estados: orden y bloqueo | OK | 1 | 0586cfe | 7 estados; F-015 |
 | WP-71a | Workflow, comentarios, resolver/cerrar/reabrir | OK | 1 | c90c1d8 | 63/63; auto-cierre |
-| WP-71b | Filtros/orden + update API | PENDIENTE | 0 | — | Depende 71a |
+| WP-71b | Filtros/orden + update API | OK | 1 | 2076f7a | 60/60; orden/tabs/q |
 | WP-72 | Tickets + nav + dashboard sin tabla | PENDIENTE | 0 | — | Depende WP-71 |
 | WP-73 | APIs detalle/comentar/resolver/cerrar/reabrir | PENDIENTE | 0 | — | Depende WP-71 |
 | WP-74 | Modal ABM | PENDIENTE | 0 | — | Depende WP-72/73 |
@@ -103,6 +103,7 @@ Agregar una línea por WP aceptado:
 2026-11-28 · Datos locales · 755 tickets · 6 Pendiente · 0 Resuelto · 749 Cerrado
 2026-11-28 · WP-70b · OK · commit 0586cfe · estados orden/bloqueo; F-015
 2026-11-28 · WP-71a · OK · commit c90c1d8 · workflow; 63/63
+2026-11-28 · WP-71b · OK · commit 2076f7a · filtros/orden/update API; 60/60
 ```
 
 ## Pendientes del usuario
