@@ -1,8 +1,8 @@
 # Estado de ejecución — tkt Mady
 
-**Última actualización:** 2026-11-28 (v3 fundación + shell OK)
-**Gate actual:** Gates 9–12 y 14–15 — **DONE**; faltan Gates 16–20
-**Próximo WP:** WP-82a/83/84 (Dashboard backend, Tickets, resto de páginas)
+**Última actualización:** 2026-11-28 (v3 Dashboard/Tickets/páginas OK)
+**Gate actual:** Gates 9–12 y 14–18 — **DONE**; faltan Gates 19–20
+**Próximo WP:** WP-85 (QA visual/UX) y WP-86 (deploy v3)
 **Estado local:** 755 tickets · 749 Cerrado · 1 Pendiente · 1 En curso · 3 Resuelto · 1 Cancelado
 **Nota de datos:** las pruebas manuales del usuario cambiaron T0750/T0751/T0753 a Resuelto, T0752 a Cancelado y T0754 a En curso. **No se revierten.** La suite integral queda pausada por su preflight de datos; correr sobre DB de test/snapshot.
 **Brief v3:** `docs/design-brief.md`.
@@ -55,9 +55,10 @@
 | WP-80a | Fundación visual v3: fuentes/tokens/marca/UI kit | OK | 1 | abe785b | Capturas UI kit |
 | WP-80b | Colores de catálogos v3 en DB/seed | OK | 1 | c879a8e | 7 estados + 3 prioridades |
 | WP-81 | Shell/header/nav: engranaje y quitar Config del nav | OK | 1 | 5742bfe | 4/3 tabs; F-025/F-026 |
-| WP-82 | Dashboard v3: reciente, KPIs, gráficos, actividad, filtros al pie | PENDIENTE | 0 | — | Depende WP-80/81 |
-| WP-83 | Tickets v3: sin Acción, cliente, badge condicionado, restyle | PENDIENTE | 0 | — | Depende WP-80/81 |
-| WP-84 | Restyle producto: login, cargas, Configuración, modales | PENDIENTE | 0 | — | Depende WP-80/81 |
+| WP-82a | Backend queries Dashboard v3 | OK | 1 | 1f0f5ea | 60/60; shapes |
+| WP-82b | Dashboard v3: KPIs, pulso, filtros al pie | OK | 1 | 4f2764f | F-028/F-031 |
+| WP-83 | Tickets v3: sin Acción, cliente, badge, restyle | OK | 1 | 6f7d4cb | 10 columnas; capturas |
+| WP-84 | Restyle login/cargas/config/modales | OK | 1 | 78ea29d + 0ccdd46 | F-029/F-030 |
 | WP-85 | QA visual/UX v3 y accesibilidad | PENDIENTE | 0 | — | Depende WP-80..84 |
 | WP-86 | Deploy v3: fuentes/assets/colores/docs | PENDIENTE | 0 | — | Depende WP-85 |
 | WP-61 | Smoke productivo | PENDIENTE-USUARIO | 0 | — | Requiere FTP/acceso |
@@ -131,6 +132,10 @@ Agregar una línea por WP aceptado:
 2026-11-28 · WP-80a · OK · commit abe785b · fuentes/tokens/marca/UI kit
 2026-11-28 · WP-80b · OK · commit c879a8e · colores de catálogos
 2026-11-28 · WP-81 · OK · commit 5742bfe · header/engranaje; F-025/F-026
+2026-11-28 · WP-82a · OK · commit 1f0f5ea · queries dashboard; 60/60
+2026-11-28 · WP-82b · OK · commit 4f2764f · dashboard v3; F-028/F-031
+2026-11-28 · WP-83 · OK · commit 6f7d4cb · tickets v3
+2026-11-28 · WP-84 · OK · commit 78ea29d + 0ccdd46 · restyle páginas; F-029/F-030
 ```
 
 ## Pendientes del usuario

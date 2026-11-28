@@ -331,3 +331,44 @@ para revisar después.
 - **Acción:** usar `http://127.0.0.1` (puerto 80 interno).
 - **Estado:** CORREGIDO. 20/20 checks HTTP.
 
+### F-028 · WP-82b · Intento 1 · 2026-11-28 14:50
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_ddcccc269ffeOjuCrDRgX5V303
+- **Síntoma:** el agente alcanzó el máximo de pasos después de verificar, sin reporte final completo.
+- **Comando:** límite de pasos del subagente.
+- **Error:** no técnico; archivos y verificaciones quedaron completos.
+- **Archivos:** dashboard v3 (5 archivos).
+- **Acción:** el orquestador revisó, corrigió `dashboard_years()` para incluir todos los años y commiteó.
+- **Estado:** CORREGIDO / ACEPTADO. Dashboard 200 en todos los presets; queries 60/60.
+
+### F-029 · WP-84 · Intento 1 · 2026-11-28 14:50
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_ddd613f5ffeT5Tziw3wxaOt8t
+- **Síntoma:** el agente alcanzó el máximo de pasos tras implementar/verificar el restyle; reportó PARCIAL.
+- **Comando:** límite de pasos del subagente.
+- **Error:** no técnico; 24 capturas y verificaciones HTTP completadas.
+- **Archivos:** login, cargas, configuración, modales y CSS de página.
+- **Acción:** el orquestador revisó, corrigió el fallback azul de catálogos y commiteó.
+- **Estado:** CORREGIDO / ACEPTADO. `php -l`, HTTP y grep de paleta OK.
+
+### F-030 · Integración · 2026-11-28 14:55
+
+- **Agente/modelo:** orquestador
+- **Síntoma:** `inc/config/catalogos.php` conservaba el fallback `#4f7cff` fuera de los archivos del WP-84.
+- **Comando:** `grep -R "#4f7cff"`.
+- **Error:** residuo de la paleta vieja.
+- **Archivos:** `inc/config/catalogos.php`.
+- **Acción:** fallback cambiado a `#1F6F5F`.
+- **Estado:** CORREGIDO. Sin `#4f7cff` en el código de UI.
+
+### F-031 · WP-82a/82b · 2026-11-28 14:55
+
+- **Síntoma:** `dashboard_years()` devolvía solo 4 años; el brief pide histórico de todos los años.
+- **Comando:** revisión del view.
+- **Error:** limitación heredada de la función v1.
+- **Archivos:** `inc/dashboard_queries.php`.
+- **Acción:** el orquestador cambió el cálculo para cubrir desde el primer al último año con datos.
+- **Estado:** CORREGIDO. Histórico 2022–2026.
+
