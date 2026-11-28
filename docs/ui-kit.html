@@ -3,127 +3,213 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>tkt Mady · Kit visual (referencia)</title>
-<!-- Tema antes del CSS para evitar flash -->
+<title>Kit visual v3 — tkt Mady</title>
+<!-- Tema antes del CSS para evitar destello. ?theme=dark fuerza el estado para QA. -->
 <script>
 (function () {
-  var t;
-  try { t = localStorage.getItem('theme'); } catch (e) { t = null; }
+  var t = null;
+  var match = /[?&]theme=(dark|light)/.exec(window.location.search);
+  if (match) { t = match[1]; }
+  if (!t) { try { t = localStorage.getItem('theme'); } catch (err) { t = null; } }
   if (t !== 'dark' && t !== 'light') {
     t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
   }
   document.documentElement.setAttribute('data-theme', t);
 })();
 </script>
+<link rel="stylesheet" href="../assets/css/fonts.css">
 <link rel="stylesheet" href="../assets/css/style.css">
 <style>
   /* Ajustes SOLO de esta página de referencia (no son CSS de aplicación). */
-  .kit-section { margin: 0 0 18px; }
+  .top { border-top: 3px solid var(--accent); }
+  .kit-tag {
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    border-left: 1px solid var(--line);
+    padding-left: 10px;
+  }
+  .kit-section { margin: 0 0 28px; }
   .kit-section > h2 {
-    font-size: 12px; text-transform: uppercase; letter-spacing: .06em;
-    color: var(--muted); margin: 0 0 10px;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 6px;
   }
-  .kit-note { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
-  .kit-intro { margin: 0 0 18px; max-width: 760px; }
-  .kit-intro p { color: var(--muted); margin: 0; }
-  .kit-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 8px; }
+  .kit-section > p.kit-note {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0 0 14px;
+    max-width: 760px;
+  }
+  .kit-intro { margin: 0 0 26px; max-width: 820px; }
+  .kit-intro h1 { margin: 0 0 8px; }
+  .kit-intro p { color: var(--muted); margin: 0; font-size: 14px; }
+  .kit-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .kit-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
   .kit-swatch {
-    border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
-    font-size: 11px; display: flex; align-items: center; gap: 8px;
-    overflow-wrap: anywhere; min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 9px 10px;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
   }
-  .kit-chip { width: 18px; height: 18px; border-radius: 5px; border: 1px solid var(--line); flex-shrink: 0; }
+  .kit-swatch code { font-size: 10px; color: var(--muted); }
+  .kit-chip { width: 20px; height: 20px; border-radius: 5px; border: 1px solid var(--line); flex-shrink: 0; }
   .kit-button-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .kit-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .kit-type { display: grid; gap: 12px; }
+  .kit-type .sample { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .kit-type .sample:last-child { border-bottom: 0; padding-bottom: 0; }
+  .kit-type .sample .meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .kit-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .kit-states { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .kit-states .right-panel { min-height: 300px; }
-  .kit-states .filled-state { gap: 10px; }
-  .kit-states .review-grid { gap: 8px; }
-  /* En el kit el formulario no se fija abajo: es una demo, no una pantalla real. */
-  #kit-form-actions.form-actions {
-    position: static; box-shadow: none; border: 0; padding: 14px 0 0; margin: 0;
+  .kit-states .right-panel { min-height: 260px; }
+  .btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  /* En el kit el formulario es una demo, no una pantalla real. */
+  #kitFormActions.form-actions {
+    position: static;
+    box-shadow: none;
+    border-top: 0;
+    padding: 14px 0 0;
+    margin: 0;
   }
-  @media (max-width: 768px) { .kit-states { grid-template-columns: 1fr; } }
+  @media (max-width: 768px) {
+    .kit-grid-2, .kit-states { grid-template-columns: 1fr; }
+    .kit-section > h2 { font-size: 20px; }
+  }
 </style>
 </head>
 <body>
 
 <header class="top">
-  <div class="brand"><div class="dot">M</div> tkt Mady <span class="muted" style="font-weight:400">· Kit visual</span></div>
+  <div class="brand">
+    <img class="mark" src="../assets/img/mark.svg" alt="" width="30" height="30">
+    <span>tkt Mady</span>
+    <span class="kit-tag">Kit visual</span>
+  </div>
   <div class="header-right">
     <div class="user">
-      <div class="avatar">M</div>
-      <span class="muted"><b>Admin</b> · admin</span>
+      <div class="avatar" aria-hidden="true">M</div>
+      <span class="muted"><b>Admin</b> <span class="role">admin</span></span>
     </div>
-    <button class="icon-btn" id="themeToggle" type="button" title="Cambiar tema" aria-label="Cambiar tema">☾</button>
     <button class="btn" type="button">Salir</button>
+    <a class="icon-btn" href="#componentes" aria-label="Configuración" title="Configuración">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.36a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.64 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.64 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.64a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.64a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.36 9v.03A1.7 1.7 0 0 0 21 10.06h.09a2 2 0 1 1 0 4H21A1.7 1.7 0 0 0 19.4 15Z"/></svg>
+    </a>
+    <button class="icon-btn" id="themeToggle" type="button" title="Cambiar tema" aria-label="Cambiar tema">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
   </div>
 </header>
 
 <nav class="tabs" aria-label="Navegación principal">
   <a class="active" href="#componentes">Componentes</a>
+  <a href="#tipografia">Tipografía</a>
   <a href="#formularios">Formularios</a>
+  <a href="#graficos">Gráficos</a>
+  <a href="#tabla">Tabla</a>
   <a href="#estados">Estados</a>
-  <a class="disabled" href="#" title="Solo admin">Solo admin</a>
 </nav>
 
 <main>
 
   <div class="kit-intro">
-    <h1 style="font-size:20px;margin-bottom:6px">Kit visual · tkt Mady</h1>
-    <p>Referencia de componentes con datos de ejemplo. Esta página no se despliega:
-       sirve para que cada pantalla reutilice las mismas clases de
-       <code>assets/css/style.css</code>. Probá el toggle de tema y reducí el ancho
-       para ver el comportamiento responsive.</p>
+    <h1>Kit visual v3</h1>
+    <p>Referencia de la identidad “mesa de taller”. Acá se prueban tokens, fuentes locales y componentes con datos de ejemplo. Nada se persiste.</p>
+    <div class="kit-links">
+      <a class="btn" href="?theme=light">Ver tema claro</a>
+      <a class="btn" href="?theme=dark">Ver tema oscuro</a>
+    </div>
   </div>
 
   <!-- ============================= TOKENS ============================= -->
   <section class="kit-section" id="tokens">
-    <h2>Tokens</h2>
+    <h2>Tokens de color</h2>
+    <p class="kit-note">Etiquetas con valores del tema claro (brief § 2). Las muestras muestran el tema activo. Los alias de estado siguen disponibles para el CSS de cada pantalla.</p>
     <div class="card">
       <div class="kit-swatches">
-        <div class="kit-swatch"><span class="kit-chip" style="background:var(--bg)"></span>--bg</div>
-        <div class="kit-swatch"><span class="kit-chip" style="background:var(--card)"></span>--card</div>
-        <div class="kit-swatch"><span class="kit-chip" style="background:var(--ink)"></span>--ink</div>
-        <div class="kit-swatch"><span class="kit-chip" style="background:var(--muted)"></span>--muted</div>
-        <div class="kit-swatch"><span class="kit-chip" style="background:var(--line)"></span>--line</div>
-        <div class="kit-swatch"><span class="kit-chip" style="background:var(--brand)"></span>--brand</div>
-        <div class="kit-swatch"><span class="kit-chip" style="background:var(--brand-2)"></span>--brand-2</div>
-        <div class="kit-swatch"><span class="kit-chip" style="background:var(--ok-bg)"></span>--ok-bg / --ok-fg</div>
-        <div class="kit-swatch"><span class="kit-chip" style="background:var(--warn-bg)"></span>--warn-bg / --warn-fg</div>
-        <div class="kit-swatch"><span class="kit-chip" style="background:var(--high-bg)"></span>--high-bg / --high-fg</div>
-        <div class="kit-swatch"><span class="kit-chip" style="background:var(--info-bg)"></span>--info-bg / --info-fg</div>
-        <div class="kit-swatch"><span class="kit-chip" style="background:var(--pending-bg)"></span>--pending-bg / --pending-fg</div>
-        <div class="kit-swatch"><span class="kit-chip" style="background:var(--ia-bg)"></span>--ia-bg / --ia-fg</div>
-        <div class="kit-swatch"><span class="kit-chip" style="background:var(--soft)"></span>--soft</div>
-        <div class="kit-swatch"><span class="kit-chip" style="background:var(--hover)"></span>--hover</div>
-        <div class="kit-swatch"><span class="kit-chip" style="background:var(--series-1)"></span>--series-1 … 5 / other</div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--bg)"></span><span>--bg <code>#EDF0E9</code></span></div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--bg-2)"></span><span>--bg-2 <code>#E4E9E1</code></span></div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--card)"></span><span>--card <code>#FCFDF9</code></span></div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--ink)"></span><span>--ink <code>#1B2A24</code></span></div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--muted)"></span><span>--muted <code>#647469</code></span></div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--line)"></span><span>--line <code>#D7DFD6</code></span></div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--brand)"></span><span>--brand <code>#1F6F5F</code></span></div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--brand-2)"></span><span>--brand-2 <code>#3E9B83</code></span></div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--accent)"></span><span>--accent <code>#E4A13A</code></span></div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--high)"></span><span>--high <code>#C95549</code></span></div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--info)"></span><span>--info <code>#3E7EA6</code></span></div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--pending)"></span><span>--pending <code>#8064A8</code></span></div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--ok)"></span><span>--ok <code>#2F8B69</code></span></div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--soft)"></span><span>--soft <code>#E7EDE5</code></span></div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--hover)"></span><span>--hover <code>#F3F6F0</code></span></div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--series-2)"></span><span>--series-1 a 6</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= TIPOGRAFÍA ============================= -->
+  <section class="kit-section" id="tipografia">
+    <h2>Tipografía local</h2>
+    <p class="kit-note">Bricolage Grotesque para display, IBM Plex Sans para interfaz e IBM Plex Mono para IDs y fechas. Sin CDN.</p>
+    <div class="card kit-type">
+      <div class="sample">
+        <h1>Pulso de la operación</h1>
+        <div class="meta">Display, Bricolage Grotesque 700, 32 px</div>
+      </div>
+      <div class="sample">
+        <h2>Tickets recientes</h2>
+        <div class="meta">Título de sección, Bricolage Grotesque 700, 24 px</div>
+      </div>
+      <div class="sample">
+        <h3>Revisá lo que armó la IA</h3>
+        <div class="meta">Título de tarjeta, Bricolage Grotesque 600, 18 px</div>
+      </div>
+      <div class="sample">
+        <p>Escribí el texto del reclamo, revisá la propuesta y guardá el ticket cuando esté listo.</p>
+        <div class="meta">Cuerpo, IBM Plex Sans 400, 14 px</div>
+      </div>
+      <div class="sample">
+        <p class="mono">T0755, 28/11/2026 09:41</p>
+        <div class="meta">Datos, IBM Plex Mono 500, tabular-nums</div>
       </div>
     </div>
   </section>
 
   <!-- ============================= BOTONES ============================= -->
   <section class="kit-section" id="componentes">
-    <h2>Botones, pills y banners</h2>
+    <h2>Botones, pills y avisos</h2>
+    <p class="kit-note">Altura 36 o 40 px, radio 8, sin degradados. El botón de IA es sólido ciruela.</p>
     <div class="card">
       <div class="kit-button-row">
-        <button class="btn" type="button">Por defecto</button>
-        <button class="btn primary" type="button">Primario</button>
-        <button class="btn ghost" type="button">Ghost</button>
-        <button class="btn ia" type="button">✨ Procesar con IA</button>
+        <button class="btn primary" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Guardar ticket
+        </button>
+        <button class="btn" type="button">Guardar y nuevo</button>
+        <button class="btn ghost" type="button">Cancelar</button>
+        <button class="btn ia" type="button">Procesar con IA</button>
+        <button class="btn danger" type="button">Cancelar ticket</button>
         <button class="btn" type="button" disabled>Deshabilitado</button>
-        <a class="btn" href="#componentes">Enlace botón</a>
+        <a class="btn" href="#tokens">Enlace botón</a>
       </div>
-      <button class="btn ia block" type="button" style="margin-top:12px">Bloque · ancho completo</button>
+      <button class="btn ia block" type="button" style="margin-top:12px">Ancho completo</button>
 
       <div class="kit-pills" style="margin-top:18px">
-        <span class="pill ok">Resuelto</span>
-        <span class="pill alta">Alta</span>
-        <span class="pill media">Media</span>
-        <span class="pill normal">Normal</span>
         <span class="pill pendiente">Pendiente</span>
         <span class="pill en-curso">En curso</span>
-        <span class="pill ia">✨ IA</span>
+        <span class="pill resuelto">Resuelto</span>
+        <span class="pill cerrado">Cerrado</span>
+        <span class="pill cancelado">Cancelado</span>
+        <span class="pill normal">Normal</span>
+        <span class="pill media">Media</span>
+        <span class="pill alta">Alta</span>
+        <span class="pill ia">IA</span>
       </div>
 
       <div class="kit-button-row" style="margin-top:18px">
@@ -133,64 +219,31 @@
       </div>
     </div>
 
-    <div class="pending-banner" style="margin-top:14px">
-      <div class="pb-icon">⚠</div>
-      <div class="pb-text">
-        <b>3 tickets pendientes de resolución</b>
-        <span class="muted">T0750 · T0751 · T0752 — requieren atención</span>
-      </div>
-      <button class="btn" type="button">Ver pendientes →</button>
-    </div>
-
-    <div class="warning-banner">
-      <span class="icon">⚠</span>
-      <span>Página de referencia: los datos son de ejemplo y no se persisten.</span>
+    <div class="warning-banner" style="margin-top:14px">
+      <span class="icon" aria-hidden="true">!</span>
+      <span>Página de referencia. Los datos son de ejemplo y no se guardan.</span>
     </div>
   </section>
 
-  <!-- ============================= FILTROS ============================= -->
+  <!-- ============================= CARDS Y KPIs ============================= -->
   <section class="kit-section">
-    <h2>Filtros y campos</h2>
-    <div class="filters">
-      <div class="field year">
-        <label>Año</label>
-        <select><option>Todos</option><option selected>2023</option><option>2022</option></select>
-      </div>
-      <div class="field"><label>Desde</label><input type="date" value="2023-01-01"></div>
-      <div class="field"><label>Hasta</label><input type="date" value="2023-09-30"></div>
-      <div class="field">
-        <label>Cliente</label>
-        <select><option>Todos</option><option>Empresa 01</option><option>Empresa 03</option><option>Empresa 02</option></select>
-      </div>
-      <div class="field">
-        <label>Prioridad</label>
-        <select><option>Todas</option><option>Alta</option><option>Media</option><option>Normal</option></select>
-      </div>
-      <div class="actions">
-        <button class="btn" type="button">Limpiar</button>
-        <button class="btn primary" type="button">⤓ Exportar XLS</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================= KPIs ============================= -->
-  <section class="kit-section">
-    <h2>KPIs</h2>
+    <h2>Tarjetas y KPIs</h2>
+    <p class="kit-note">Borde de 1 px, sin sombra por defecto. Radio 12 en tarjetas y 18 en KPIs y panel Pulso.</p>
     <div class="grid kpis">
       <div class="card kpi pending">
-        <div class="label">Pendientes</div>
-        <div class="value">3</div>
-        <div class="sub">2 en curso · 1 sin iniciar</div>
+        <div class="label">Abiertos ahora</div>
+        <div class="value">6</div>
+        <div class="sub">4 en curso, 2 pendientes</div>
       </div>
       <div class="card kpi">
-        <div class="label">Total (2023)</div>
-        <div class="value">124</div>
-        <div class="sub">vs. 131 en 2022 (-5%)</div>
+        <div class="label">Creados</div>
+        <div class="value">34</div>
+        <div class="sub">1,1 por día en el período</div>
       </div>
       <div class="card kpi">
-        <div class="label">Resueltos</div>
-        <div class="value" style="color:var(--ok-fg)">121</div>
-        <div class="sub">97,6% del total</div>
+        <div class="label">Cerrados</div>
+        <div class="value">29</div>
+        <div class="sub">85% de los creados</div>
       </div>
       <div class="card kpi">
         <div class="label">Tiempo medio</div>
@@ -198,49 +251,86 @@
         <div class="sub">mediana 2 días</div>
       </div>
     </div>
+
+    <div class="grid row2">
+      <div class="card pulse accent">
+        <div class="card-head">
+          <h3>Pulso diario</h3>
+          <span class="pill normal">Últimos 30 días</span>
+        </div>
+        <svg class="chart-svg" viewBox="0 0 640 190" role="img" aria-label="Creados y cerrados por día en los últimos 30 días">
+          <line class="grid-line" x1="0" y1="30" x2="640" y2="30"/>
+          <line class="grid-line" x1="0" y1="85" x2="640" y2="85"/>
+          <line class="grid-line" x1="0" y1="140" x2="640" y2="140"/>
+          <path class="series-area" d="M0 150 L45 130 L90 138 L135 96 L180 104 L225 70 L270 82 L315 48 L360 62 L405 40 L450 58 L495 34 L540 52 L585 26 L640 44 L640 170 L0 170 Z"/>
+          <path class="series-line" d="M0 150 L45 130 L90 138 L135 96 L180 104 L225 70 L270 82 L315 48 L360 62 L405 40 L450 58 L495 34 L540 52 L585 26 L640 44"/>
+          <path class="series-line second" d="M0 162 L45 152 L90 156 L135 138 L180 126 L225 118 L270 106 L315 92 L360 88 L405 70 L450 76 L495 58 L540 64 L585 46 L640 54"/>
+          <text class="axis-label" x="2" y="184">01/11</text>
+          <text class="axis-label" x="300" y="184">15/11</text>
+          <text class="axis-label" x="585" y="184">30/11</text>
+        </svg>
+        <p class="kit-note" style="margin-top:8px">Un solo gesto fuerte: dos series, grid mínimo y etiquetas cada quince días.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Ahora</h3></div>
+        <div class="donut-wrap">
+          <div class="donut" role="img" aria-label="Normal 72%, media 12%, alta 16%"
+               style="background:conic-gradient(var(--brand) 0 72%, var(--accent) 72% 84%, var(--high) 84% 100%)">
+            <div class="donut-center"><div><b>124</b><small>abiertos</small></div></div>
+          </div>
+          <div class="legend">
+            <div><i style="background:var(--brand)"></i>Normal 89</div>
+            <div><i style="background:var(--accent)"></i>Media 15</div>
+            <div><i style="background:var(--high)"></i>Alta 20</div>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- ============================= GRÁFICOS ============================= -->
-  <section class="kit-section">
-    <h2>Gráficos CSS</h2>
-    <div class="grid row2">
+  <section class="kit-section" id="graficos">
+    <h2>Gráficos y barras</h2>
+    <p class="kit-note">SVG y CSS puro, series con los tokens <code>--series-*</code>. Sin sombras ni degradados decorativos.</p>
+    <div class="grid row3">
       <div class="card">
-        <h3>Evolución mensual <span class="muted" style="font-weight:400">· 2023</span></h3>
-        <div class="chart">
-          <div class="col"><b>4</b><div class="bar" style="height:16%"></div><span>Ene</span></div>
-          <div class="col"><b>8</b><div class="bar" style="height:32%"></div><span>Feb</span></div>
-          <div class="col"><b>22</b><div class="bar" style="height:88%"></div><span>Mar</span></div>
-          <div class="col"><b>10</b><div class="bar" style="height:40%"></div><span>Abr</span></div>
-          <div class="col"><b>8</b><div class="bar" style="height:32%"></div><span>May</span></div>
-          <div class="col"><b>6</b><div class="bar" style="height:24%"></div><span>Jun</span></div>
-          <div class="col"><b>8</b><div class="bar" style="height:32%"></div><span>Jul</span></div>
-          <div class="col"><b>25</b><div class="bar" style="height:100%"></div><span>Ago</span></div>
-          <div class="col"><b>12</b><div class="bar" style="height:48%"></div><span>Sep</span></div>
-          <div class="col"><b>0</b><div class="bar" style="height:4%"></div><span>Oct</span></div>
-          <div class="col"><b>0</b><div class="bar" style="height:4%"></div><span>Nov</span></div>
-          <div class="col"><b>0</b><div class="bar" style="height:4%"></div><span>Dic</span></div>
+        <h3>Categorías</h3>
+        <div class="hbars">
+          <div class="hbar"><span>Logística</span><div class="track"><div class="fill" style="width:100%"></div></div><span>45</span></div>
+          <div class="hbar"><span>Soporte</span><div class="track"><div class="fill" style="width:53%"></div></div><span>24</span></div>
+          <div class="hbar"><span>Reportes</span><div class="track"><div class="fill" style="width:44%"></div></div><span>20</span></div>
+          <div class="hbar"><span>Cotización</span><div class="track"><div class="fill" style="width:27%"></div></div><span>12</span></div>
         </div>
       </div>
-
+      <div class="card">
+        <h3>Clientes</h3>
+        <div class="hbars">
+          <div class="hbar"><span>Empresa 01</span><div class="track"><div class="fill" style="width:100%"></div></div><span>48</span></div>
+          <div class="hbar"><span>Empresa 03</span><div class="track"><div class="fill" style="width:50%"></div></div><span>24</span></div>
+          <div class="hbar"><span>Empresa 02</span><div class="track"><div class="fill" style="width:27%"></div></div><span>13</span></div>
+          <div class="hbar"><span>Empresa 07</span><div class="track"><div class="fill" style="width:20%"></div></div><span>10</span></div>
+        </div>
+      </div>
       <div class="card">
         <h3>Histórico por año</h3>
-        <div class="year-row"><b>2022</b><div class="track"><div class="fill" style="width:100%"></div></div><span class="delta">131</span></div>
-        <div class="year-row"><b>2023</b><div class="track"><div class="fill" style="width:94.6%"></div></div><span class="delta down">124 ▼</span></div>
-        <div class="year-row"><b>2024</b><div class="track"><div class="fill" style="width:22%"></div></div><span class="delta up">29 ▲</span></div>
-        <p class="muted" style="font-size:11px;margin:12px 0 0">Promedio mensual: 10,9 tickets · pico: mar-2023 (22)</p>
+        <div class="year-row"><b>2023</b><div class="track"><div class="fill" style="width:100%"></div></div><span class="delta">131</span></div>
+        <div class="year-row"><b>2024</b><div class="track"><div class="fill" style="width:94.6%"></div></div><span class="delta down">124</span></div>
+        <div class="year-row"><b>2025</b><div class="track"><div class="fill" style="width:22%"></div></div><span class="delta up">29</span></div>
+        <div class="year-row"><b>2026</b><div class="track"><div class="fill" style="width:48%"></div></div><span class="delta up">63</span></div>
       </div>
     </div>
 
-    <div class="card" style="margin-bottom:14px">
-      <h3>Barras apiladas por categoría <span class="muted" style="font-weight:400">· top 5 + Otros</span></h3>
+    <div class="card" style="margin-top:14px">
+      <h3>Barras apiladas por categoría</h3>
       <div class="chart" style="height:140px">
         <div class="col"><b>8</b><div class="bar stack" style="height:32%"><i class="series-1" style="height:50%"></i><i class="series-2" style="height:25%"></i><i class="series-other" style="height:25%"></i></div><span>Ene</span></div>
         <div class="col"><b>14</b><div class="bar stack" style="height:56%"><i class="series-1" style="height:40%"></i><i class="series-3" style="height:30%"></i><i class="series-4" style="height:20%"></i><i class="series-other" style="height:10%"></i></div><span>Feb</span></div>
         <div class="col"><b>22</b><div class="bar stack" style="height:88%"><i class="series-1" style="height:45%"></i><i class="series-2" style="height:20%"></i><i class="series-5" style="height:20%"></i><i class="series-other" style="height:15%"></i></div><span>Mar</span></div>
-        <div class="col"><b>25</b><div class="bar stack" style="height:100%"><i class="series-1" style="height:35%"></i><i class="series-2" style="height:25%"></i><i class="series-3" style="height:20%"></i><i class="series-4" style="height:12%"></i><i class="series-other" style="height:8%"></i></div><span>Ago</span></div>
+        <div class="col"><b>25</b><div class="bar stack" style="height:100%"><i class="series-1" style="height:35%"></i><i class="series-2" style="height:25%"></i><i class="series-3" style="height:20%"></i><i class="series-4" style="height:12%"></i><i class="series-other" style="height:8%"></i></div><span>Abr</span></div>
+        <div class="col"><b>17</b><div class="bar stack" style="height:68%"><i class="series-1" style="height:55%"></i><i class="series-6" style="height:25%"></i><i class="series-other" style="height:20%"></i></div><span>May</span></div>
       </div>
       <div class="kit-pills" style="margin-top:12px">
-        <span class="muted" style="font-size:11px">Series:</span>
+        <span class="muted" style="font-size:11px">Series</span>
         <span class="pill"><i class="series-1" style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px"></i>Logística</span>
         <span class="pill"><i class="series-2" style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px"></i>Soporte</span>
         <span class="pill"><i class="series-3" style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px"></i>Reportes</span>
@@ -249,81 +339,53 @@
         <span class="pill"><i class="series-other" style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px"></i>Otros</span>
       </div>
     </div>
-
-    <div class="grid row3">
-      <div class="card">
-        <h3>Por prioridad</h3>
-        <div class="donut-wrap">
-          <div class="donut" role="img" aria-label="Normal 72%, Media 12%, Alta 16%"
-               style="background:conic-gradient(var(--brand) 0 72%, var(--warn) 72% 84%, var(--high) 84% 100%)">
-            <div class="donut-center"><div><b>124</b><small>total</small></div></div>
-          </div>
-          <div class="legend">
-            <div><i style="background:var(--brand)"></i>Normal · 89 (72%)</div>
-            <div><i style="background:var(--warn)"></i>Media · 15 (12%)</div>
-            <div><i style="background:var(--high)"></i>Alta · 20 (16%)</div>
-          </div>
-        </div>
-      </div>
-      <div class="card">
-        <h3>Por categoría</h3>
-        <div class="hbars">
-          <div class="hbar"><span>Logística</span><div class="track"><div class="fill" style="width:100%"></div></div><span>45</span></div>
-          <div class="hbar"><span>Soporte</span><div class="track"><div class="fill" style="width:53%"></div></div><span>24</span></div>
-          <div class="hbar"><span>Reportes</span><div class="track"><div class="fill" style="width:44%"></div></div><span>20</span></div>
-          <div class="hbar"><span>Gest. Terceros</span><div class="track"><div class="fill" style="width:36%"></div></div><span>16</span></div>
-          <div class="hbar"><span>Cotización</span><div class="track"><div class="fill" style="width:27%"></div></div><span>12</span></div>
-        </div>
-      </div>
-      <div class="card">
-        <h3>Top clientes</h3>
-        <div class="hbars">
-          <div class="hbar"><span>Empresa 01</span><div class="track"><div class="fill" style="width:100%"></div></div><span>48</span></div>
-          <div class="hbar"><span>Empresa 03</span><div class="track"><div class="fill" style="width:50%"></div></div><span>24</span></div>
-          <div class="hbar"><span>Hosp. Italiano</span><div class="track"><div class="fill" style="width:40%"></div></div><span>19</span></div>
-          <div class="hbar"><span>Empresa 02</span><div class="track"><div class="fill" style="width:27%"></div></div><span>13</span></div>
-          <div class="hbar"><span>Empresa 07</span><div class="track"><div class="fill" style="width:20%"></div></div><span>10</span></div>
-        </div>
-      </div>
-    </div>
   </section>
 
   <!-- ============================= TABLA ============================= -->
-  <section class="kit-section">
-    <h2>Tabla (se convierte en tarjetas con data-label)</h2>
+  <section class="kit-section" id="tabla">
+    <h2>Tabla de tickets</h2>
+    <p class="kit-note">Sin columna Acción. El ID y la fecha van en mono, los encabezados en sentence case.</p>
     <div class="card">
       <div class="card-head">
-        <h3>Tickets</h3>
-        <div class="seg" role="group" aria-label="Filtro de tickets">
-          <button class="active" type="button">Pendientes <span class="badge">3</span></button>
+        <h3>Tickets <span class="muted" style="font-family:var(--font-ui);font-size:12px;font-weight:400">6</span></h3>
+        <div class="seg" role="group" aria-label="Tabs de tickets">
+          <button type="button">Abiertos</button>
+          <button type="button">Resueltos</button>
+          <button type="button">Cerrados</button>
+          <button class="active" type="button">Reciente</button>
           <button type="button">Todos</button>
-          <button type="button">Recientes</button>
         </div>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>ID</th><th>Fecha</th><th>Cliente</th><th>Categoría</th><th>Prioridad</th><th>Estado</th><th>Título</th></tr></thead>
+          <thead><tr><th>ID</th><th>Fecha y hora</th><th>Cliente</th><th>Categoría</th><th>Prioridad</th><th>Estado</th><th>Título</th></tr></thead>
           <tbody>
             <tr class="is-pending">
-              <td data-label="ID"><b>T0752</b></td><td data-label="Fecha">20/11/2026</td>
-              <td data-label="Cliente">Empresa 02</td><td data-label="Categoría">Logística</td>
+              <td data-label="ID"><b>T0755</b></td>
+              <td data-label="Fecha y hora">28/11/2026 09:41</td>
+              <td data-label="Cliente">Empresa 01</td>
+              <td data-label="Categoría">Logística</td>
               <td data-label="Prioridad"><span class="pill normal">Normal</span></td>
               <td data-label="Estado"><span class="pill pendiente">Pendiente</span></td>
-              <td data-label="Título">Entregar insumo de impresión — Empresa 02</td>
+              <td data-label="Título">Entregar insumo de impresión</td>
             </tr>
             <tr class="is-pending">
-              <td data-label="ID"><b>T0751</b></td><td data-label="Fecha">19/11/2026</td>
-              <td data-label="Cliente">Empresa 01</td><td data-label="Categoría">Soporte</td>
+              <td data-label="ID"><b>T0754</b></td>
+              <td data-label="Fecha y hora">27/11/2026 14:18</td>
+              <td data-label="Cliente">Empresa 05</td>
+              <td data-label="Categoría">Soporte</td>
               <td data-label="Prioridad"><span class="pill alta">Alta</span></td>
               <td data-label="Estado"><span class="pill en-curso">En curso</span></td>
-              <td data-label="Título">Resolver incidencia: impresora no responde</td>
+              <td data-label="Título">Impresora sin respuesta en recepción</td>
             </tr>
             <tr>
-              <td data-label="ID"><b>T0750</b></td><td data-label="Fecha">18/11/2026</td>
-              <td data-label="Cliente">Empresa 03</td><td data-label="Categoría">Logística</td>
-              <td data-label="Prioridad"><span class="pill normal">Normal</span></td>
-              <td data-label="Estado"><span class="pill ok">Resuelto</span></td>
-              <td data-label="Título">Entregar impresora — Empresa 03</td>
+              <td data-label="ID"><b>T0753</b></td>
+              <td data-label="Fecha y hora">26/11/2026 11:05</td>
+              <td data-label="Cliente">Empresa 03</td>
+              <td data-label="Categoría">Logística</td>
+              <td data-label="Prioridad"><span class="pill media">Media</span></td>
+              <td data-label="Estado"><span class="pill resuelto">Resuelto</span></td>
+              <td data-label="Título">Entregar impresora</td>
             </tr>
           </tbody>
         </table>
@@ -334,87 +396,70 @@
   <!-- ============================= FORMULARIOS ============================= -->
   <section class="kit-section" id="formularios">
     <h2>Formularios</h2>
-    <div class="toolbar">
-      <div class="breadcrumb">Carga · <b>Nuevo ticket</b></div>
-      <div class="toolbar-actions">
-        <button class="btn" type="button">Importar CSV</button>
-        <button class="btn ghost" type="button">Plantilla</button>
-      </div>
-    </div>
-
+    <p class="kit-note">Labels en sentence case de 11 px, borde de 1 px y foco con el anillo de marca.</p>
     <div class="card" style="margin-bottom:14px">
       <h3>Identificación y clasificación</h3>
       <form class="form-grid" onsubmit="return false">
         <div class="field">
-          <label>Fecha <span class="req">*</span></label>
-          <input type="date" value="2026-11-23" required>
+          <label for="kitFecha">Fecha <span class="req">*</span></label>
+          <input id="kitFecha" type="date" value="2026-11-28" required>
         </div>
         <div class="field">
-          <label>Hora <span class="req">*</span></label>
-          <input type="time" value="10:30" required>
+          <label for="kitHora">Hora <span class="req">*</span></label>
+          <input id="kitHora" type="time" value="09:41" required>
         </div>
         <div class="field">
-          <label>Cliente <span class="req">*</span></label>
-          <select required><option value="">— Elegir —</option><option selected>Empresa 01</option><option>Empresa 03</option></select>
+          <label for="kitCliente">Cliente <span class="req">*</span></label>
+          <select id="kitCliente" required><option value="">Elegir cliente</option><option selected>Empresa 01</option><option>Empresa 03</option></select>
         </div>
         <div class="field">
-          <label>Categoría <span class="req">*</span></label>
-          <select required><option value="">— Elegir —</option><option selected>Logística</option><option>Soporte</option></select>
+          <label for="kitCategoria">Categoría <span class="req">*</span></label>
+          <select id="kitCategoria" required><option value="">Elegir categoría</option><option selected>Logística</option><option>Soporte</option></select>
         </div>
         <div class="field">
-          <label>Subtipo</label>
-          <select><option value="">— Opcional —</option><option selected>Envío / Retiro / Mensajería</option></select>
-          <span class="help">Se filtra según la categoría elegida.</span>
+          <label for="kitPrioridad">Prioridad <span class="req">*</span></label>
+          <select id="kitPrioridad" required><option selected>Normal</option><option>Media</option><option>Alta</option></select>
         </div>
         <div class="field">
-          <label>Prioridad <span class="req">*</span></label>
-          <select required><option selected>Normal</option><option>Media</option><option>Alta</option></select>
-        </div>
-        <div class="field">
-          <label>Estado <span class="req">*</span></label>
-          <select required><option selected>Pendiente</option><option>En curso</option><option>Resuelto</option></select>
-        </div>
-        <div class="field">
-          <label>Fecha de resolución</label>
-          <input type="date">
-          <span class="help">Se completa al pasar a un estado final.</span>
+          <label for="kitEstado">Estado <span class="req">*</span></label>
+          <select id="kitEstado" required><option selected>Pendiente</option><option>En curso</option><option>Resuelto</option></select>
         </div>
         <div class="field full">
-          <label>Título <span class="req">*</span></label>
-          <input required maxlength="120" value="Entregar tóner — Empresa 01">
-          <span class="help">Máximo 120 caracteres · visible en el dashboard.</span>
+          <label for="kitTitulo">Título <span class="req">*</span></label>
+          <input id="kitTitulo" required maxlength="120" value="Entregar tóner, Empresa 01">
+          <span class="help">Visible en el dashboard. Máximo 120 caracteres.</span>
         </div>
         <div class="field full">
-          <label>Detalle</label>
-          <textarea rows="3" placeholder="Lo que pidió o reportó el cliente…">Se coordina la entrega de un tóner para la impresora del cliente.</textarea>
+          <label for="kitDetalle">Detalle</label>
+          <textarea id="kitDetalle" rows="3" placeholder="Lo que pidió o reportó el cliente…">Se coordina la entrega de un tóner para la impresora del cliente.</textarea>
         </div>
       </form>
     </div>
 
     <div class="form-section">
-      <h3>Revisión asistida <span class="hint">campos de solo lectura cuando vienen de IA</span></h3>
+      <h3>Revisión asistida <span class="hint">campos que vienen de la IA</span></h3>
       <div class="review-grid">
         <div class="review-field full">
-          <div class="rlabel">Título <span class="ia-badge">✨ IA</span></div>
-          <input class="rvalue" value="Entregar tóner — Empresa 01" readonly>
+          <div class="rlabel">Título <span class="ia-badge">IA</span></div>
+          <input class="rvalue" value="Entregar tóner, Empresa 01" readonly>
         </div>
         <div class="review-field">
-          <div class="rlabel">Categoría <span class="ia-badge">✨ IA</span></div>
+          <div class="rlabel">Categoría <span class="ia-badge">IA</span></div>
           <input class="rvalue" value="Logística" readonly>
         </div>
         <div class="review-field">
-          <div class="rlabel">Confianza <span class="ia-badge">✨ IA</span></div>
+          <div class="rlabel">Confianza <span class="ia-badge">IA</span></div>
           <span class="confidence" style="align-self:flex-start"><span class="dot-c"></span>Alta</span>
         </div>
       </div>
-      <div class="razon" style="margin-top:12px">El texto menciona “tóner” e “impresora”, por eso se clasificó en Logística.</div>
+      <div class="razon" style="margin-top:12px">El texto menciona tóner e impresora, por eso se clasificó en Logística.</div>
       <details class="source" style="margin-top:12px">
         <summary>Ver texto original</summary>
         <div class="src-text">Llamó un contacto de Empresa 01, necesita que le llevemos un tóner para la 464 mañana a la mañana.</div>
       </details>
     </div>
 
-    <div class="form-actions" id="kit-form-actions">
+    <div class="form-actions" id="kitFormActions">
       <button class="btn ghost" type="button">Cancelar</button>
       <button class="btn" type="button">Guardar y nuevo</button>
       <button class="btn primary" type="button">Guardar ticket</button>
@@ -423,7 +468,8 @@
 
   <!-- ============================= ESTADOS ============================= -->
   <section class="kit-section" id="estados">
-    <h2>Estados, pasos, picker y sidebar</h2>
+    <h2>Estados y picker</h2>
+    <p class="kit-note">Pasos compactos, paneles de carga y selector de clientes con la misma familia visual.</p>
 
     <div class="steps">
       <div class="st active"><span class="num">1</span> Contame qué pasó</div>
@@ -436,40 +482,38 @@
     <div class="kit-states">
       <div class="card right-panel">
         <div class="empty-state">
-          <div class="illustration">✨</div>
+          <div class="illustration" aria-hidden="true">
+            <img src="../assets/img/mark.svg" alt="" width="56" height="56">
+          </div>
           <h3>Tu ticket aparece acá</h3>
-          <p>Elegí el cliente, escribí el texto y tocá <b>Procesar con IA</b>.</p>
+          <p>Elegí el cliente, escribí el texto y tocá Procesar con IA.</p>
         </div>
       </div>
-
       <div class="card right-panel">
         <div class="loading-state">
           <div class="spinner" role="status" aria-label="Cargando"></div>
-          <h3>La IA está leyendo el texto…</h3>
+          <h3>La IA está leyendo el texto</h3>
           <p>Clasificando categoría, prioridad y redactando el título.</p>
           <div class="loading-timer">1.2s</div>
         </div>
       </div>
-
       <div class="card right-panel">
         <div class="error-state">
-          <div class="icon">!</div>
-          <h3>Límite de requests alcanzado</h3>
+          <div class="icon" aria-hidden="true">!</div>
+          <h3>Límite de pedidos alcanzado</h3>
           <p>Esperá unos segundos e intentá de nuevo. <code>429 Too Many Requests</code></p>
           <button class="btn" type="button">Reintentar</button>
         </div>
       </div>
-
       <div class="card right-panel">
         <div class="filled-state">
           <div class="filled-head">
             <div>
-              <h2>Entregar tóner — Empresa 01</h2>
-              <div class="sub">Revisá y editá cualquier cosa antes de guardar.</div>
+              <h2>Entregar tóner, Empresa 01</h2>
+              <div class="sub">Revisá y editá antes de guardar.</div>
             </div>
-            <span class="confidence"><span class="dot-c"></span>IA · confianza alta</span>
+            <span class="confidence"><span class="dot-c"></span>Confianza alta</span>
           </div>
-          <div class="razon">El texto menciona “tóner” e “impresora” → Logística.</div>
           <div class="review-grid">
             <div class="review-field">
               <div class="rlabel">Categoría</div>
@@ -479,66 +523,62 @@
               <div class="rlabel">Prioridad</div>
               <select class="rvalue"><option>Normal</option><option selected>Media</option><option>Alta</option></select>
             </div>
-            <div class="review-field full">
-              <div class="rlabel">Detalle</div>
-              <textarea class="rvalue" rows="2">Se coordina la entrega de un tóner para la impresora del cliente.</textarea>
-            </div>
           </div>
           <div class="actions">
             <button class="btn ghost" type="button">Descartar</button>
-            <button class="btn" type="button">↻ Reprocesar</button>
-            <button class="btn primary" type="button">Guardar ticket ✓</button>
+            <button class="btn" type="button">Reprocesar</button>
+            <button class="btn primary" type="button">Guardar ticket</button>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="grid row2" style="margin-top:14px">
+    <div class="kit-grid-2" style="margin-top:14px">
       <div class="card">
-        <h3>Picker de clientes (base <code>.cp-*</code>)</h3>
+        <h3>Picker de clientes</h3>
         <div class="field" style="max-width:420px">
-          <label>Cliente</label>
-          <select class="cp-native"><option value="">— Elegir cliente —</option><option selected>Empresa 01</option><option>Empresa 03</option></select>
-          <span class="help">Escritorio: select nativo. Mobile: disparador + modal.</span>
+          <label for="kitPickerNative">Cliente</label>
+          <select id="kitPickerNative" class="cp-native"><option value="">Elegir cliente</option><option selected>Empresa 01</option><option>Empresa 03</option></select>
+          <span class="help">Escritorio: select nativo. Mobile: disparador y modal.</span>
         </div>
         <button class="btn cp-trigger" type="button" id="cpTrigger" style="max-width:420px;margin-top:10px">
-          <span class="cp-value">Empresa 01</span><span aria-hidden="true">▾</span>
+          <span class="cp-value">Empresa 01</span><span aria-hidden="true">⌄</span>
         </button>
         <div class="cp-panel" id="cpPanel" style="max-width:420px;margin-top:8px">
           <div class="cp-group-title">Recientes</div>
           <ul class="cp-list">
-            <li><button class="cp-item is-selected" type="button" aria-selected="true"><span class="cp-name">Empresa 01</span><span>✓</span></button></li>
+            <li><button class="cp-item is-selected" type="button" aria-selected="true"><span class="cp-name">Empresa 01</span><span aria-hidden="true">✓</span></button></li>
             <li><button class="cp-item" type="button" aria-selected="false"><span class="cp-name">Empresa 03</span></button></li>
             <li><button class="cp-item" type="button" aria-selected="false"><span class="cp-name">Empresa 05</span></button></li>
           </ul>
-          <button class="btn ghost cp-more" type="button">+ Ver todos</button>
+          <button class="btn ghost cp-more" type="button">Ver todos</button>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-head"><h3>Últimos cargados</h3><a href="#">Ver todos →</a></div>
+        <div class="card-head"><h3>Últimos tickets</h3><a href="#tabla">Ver todos</a></div>
         <div class="mini-list">
           <div class="mini-ticket">
-            <div class="row1"><span class="id">T0750</span><span class="pill ok">Resuelto</span></div>
-            <div class="title">Entregar impresora — Empresa 03</div>
-            <div class="row2"><span class="cli">Empresa 03</span><span class="cli">18/11</span></div>
+            <div class="row1"><span class="id">T0753</span><span class="pill resuelto">Resuelto</span></div>
+            <div class="title">Entregar impresora, Empresa 03</div>
+            <div class="row2"><span class="cli">Empresa 03</span><span class="cli">26/11</span></div>
           </div>
           <div class="mini-ticket">
-            <div class="row1"><span class="id">T0749</span><span class="pill ok">Resuelto</span></div>
-            <div class="title">Alta de usuario / acceso</div>
-            <div class="row2"><span class="cli">Empresa 05</span><span class="cli">17/11</span></div>
+            <div class="row1"><span class="id">T0752</span><span class="pill cerrado">Cerrado</span></div>
+            <div class="title">Alta de usuario y acceso</div>
+            <div class="row2"><span class="cli">Empresa 05</span><span class="cli">25/11</span></div>
           </div>
         </div>
         <h3 style="margin-top:16px">Atajos</h3>
         <div class="shortcuts">
-          <a class="shortcut" href="#formularios">＋ Nuevo ticket <span class="arrow">›</span></a>
-          <a class="shortcut" href="#componentes">⤓ Exportar últimos 100 <span class="arrow">›</span></a>
+          <a class="shortcut" href="#formularios">Nuevo ticket <span class="mono" aria-hidden="true">01</span></a>
+          <a class="shortcut" href="#tabla">Ver tabla <span class="mono" aria-hidden="true">02</span></a>
         </div>
       </div>
     </div>
   </section>
 
-  <p class="footer-note">Kit visual · tkt Mady · referencia interna (no se despliega)</p>
+  <p class="footer-note">Kit visual v3, referencia interna, no se despliega</p>
 </main>
 
 <!-- ============================= MODALES ============================= -->
@@ -546,15 +586,20 @@
   <div class="modal-backdrop" data-close></div>
   <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="demoModalTitle">
     <div class="modal-head">
-      <h2 id="demoModalTitle">Modal de ejemplo</h2>
-      <button class="icon-btn" type="button" data-close aria-label="Cerrar">×</button>
+      <h2 id="demoModalTitle">Ticket T0755</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Cerrar" title="Cerrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
     </div>
-    <p class="muted">Usá <code>.modal</code> + <code>.modal-backdrop</code> + <code>.modal-panel</code>.
-       El panel tiene <code>role="dialog"</code>, <code>aria-modal</code> y cierra con Escape
-       o tocando el fondo.</p>
-    <div class="form-actions" style="position:static;padding:14px 0 0;margin:0">
+    <p class="muted">Usá <code>.modal</code>, <code>.modal-backdrop</code> y <code>.modal-panel</code>. El panel tiene <code>role="dialog"</code> y <code>aria-modal</code>, y cierra con Escape o tocando el fondo.</p>
+    <div class="field" style="margin-top:14px">
+      <label for="demoComentario">Comentario</label>
+      <textarea id="demoComentario" rows="3" placeholder="Escribí una novedad del ticket…"></textarea>
+    </div>
+    <div class="form-actions" style="position:static;padding:14px 0 0;margin:0;box-shadow:none;border-top:0">
       <button class="btn ghost" type="button" data-close>Cancelar</button>
-      <button class="btn primary" type="button" data-close>Confirmar</button>
+      <button class="btn danger" type="button" data-close>Cancelar ticket</button>
+      <button class="btn primary" type="button" data-close>Resolver ticket</button>
     </div>
   </div>
 </div>
@@ -564,7 +609,9 @@
   <div class="modal-panel cp-modal-panel" role="dialog" aria-modal="true" aria-labelledby="pickerModalTitle">
     <div class="modal-head">
       <h2 id="pickerModalTitle">Elegir cliente</h2>
-      <button class="icon-btn" type="button" data-close aria-label="Cerrar">×</button>
+      <button class="icon-btn" type="button" data-close aria-label="Cerrar" title="Cerrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
     </div>
     <input class="field cp-search" type="search" id="pickerSearch" placeholder="Buscar cliente…" aria-label="Buscar cliente">
     <ul class="cp-list" id="pickerList">
@@ -581,57 +628,39 @@
   </div>
 </div>
 
-<div class="toast" id="demoToast" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="../assets/js/app.js"></script>
 <script>
 (function () {
   'use strict';
 
-  /* Tema */
-  var root = document.documentElement;
-  var toggle = document.getElementById('themeToggle');
-  function applyTheme(t) {
-    root.setAttribute('data-theme', t);
-    toggle.textContent = t === 'dark' ? '☀' : '☾';
-  }
-  applyTheme(root.getAttribute('data-theme') || 'light');
-  toggle.addEventListener('click', function () {
-    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    applyTheme(next);
-    try { localStorage.setItem('theme', next); } catch (e) { /* modo privado */ }
-  });
-
-  /* Toast */
-  var toast = document.getElementById('demoToast');
-  var toastTimer = null;
   document.getElementById('btnToast').addEventListener('click', function () {
-    toast.textContent = '✓ Ticket guardado (ejemplo)';
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+    window.tktMady.toast('Ticket guardado', 'ok');
   });
 
-  /* Modales: apertura, cierre, Escape y foco inicial */
+  /* Modales: apertura, cierre, Escape, backdrop y foco inicial. */
   var lastFocused = null;
   function openModal(modal) {
     lastFocused = document.activeElement;
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
-    var first = modal.querySelector('input, button:not([data-close])') || modal.querySelector('[data-close]');
-    if (first) first.focus();
+    var first = modal.querySelector('input:not([type="search"]), textarea, button:not([data-close])') ||
+                modal.querySelector('[data-close]');
+    if (first) { first.focus(); }
   }
   function closeModal(modal) {
     modal.hidden = true;
     document.body.style.overflow = '';
-    if (lastFocused) lastFocused.focus();
+    if (lastFocused) { lastFocused.focus(); }
   }
   function wireModal(id) {
     var modal = document.getElementById(id);
     modal.addEventListener('click', function (ev) {
-      if (ev.target.closest('[data-close]')) closeModal(modal);
+      if (ev.target.closest('[data-close]')) { closeModal(modal); }
     });
     modal.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape') closeModal(modal);
+      if (ev.key === 'Escape') { closeModal(modal); }
     });
     return modal;
   }
@@ -640,7 +669,7 @@
   document.getElementById('btnModal').addEventListener('click', function () { openModal(demoModal); });
   document.getElementById('btnModalPicker').addEventListener('click', function () { openModal(pickerModal); });
 
-  /* Buscador del picker (solo demo) */
+  /* Buscador del picker (solo demo). */
   var search = document.getElementById('pickerSearch');
   var items = Array.prototype.slice.call(document.querySelectorAll('#pickerList .cp-item'));
   var empty = document.getElementById('pickerEmpty');
@@ -650,20 +679,25 @@
     items.forEach(function (item) {
       var match = item.textContent.toLowerCase().indexOf(q) !== -1;
       item.parentElement.hidden = !match;
-      if (match) visible++;
+      if (match) { visible++; }
     });
     empty.hidden = visible !== 0;
   });
 
-  /* Disparador móvil del picker: repite el patrón del modal */
   document.getElementById('cpTrigger').addEventListener('click', function () { openModal(pickerModal); });
   document.getElementById('cpPanel').querySelector('.cp-more').addEventListener('click', function () { openModal(pickerModal); });
 
-  /* Tabs de demo: solo marcan la activa visualmente */
-  document.querySelectorAll('nav.tabs a:not(.disabled)').forEach(function (a) {
-    a.addEventListener('click', function () {
-      document.querySelectorAll('nav.tabs a').forEach(function (x) { x.classList.remove('active'); });
-      a.classList.add('active');
+  /* Tabs de demostración. */
+  document.querySelectorAll('.seg button').forEach(function (button) {
+    button.addEventListener('click', function () {
+      document.querySelectorAll('.seg button').forEach(function (other) { other.classList.remove('active'); });
+      button.classList.add('active');
+    });
+  });
+  document.querySelectorAll('nav.tabs a').forEach(function (link) {
+    link.addEventListener('click', function () {
+      document.querySelectorAll('nav.tabs a').forEach(function (other) { other.classList.remove('active'); });
+      link.classList.add('active');
     });
   });
 })();

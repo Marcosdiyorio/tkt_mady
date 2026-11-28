@@ -1,5 +1,6 @@
 /*
- * tkt Mady · JS global (WP-12b).
+ * tkt Mady · JS global (v3).
+ * Tema (localStorage + preferencia del sistema), flashes y toast.
  * Sin dependencias, sin handlers inline, sin logging de depuración.
  */
 (function () {
@@ -7,10 +8,10 @@
 
   var THEME_KEY = 'theme';
   var toastTimer = null;
+  var mediaDark = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)')) || null;
 
   function systemTheme() {
-    return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
-      ? 'dark' : 'light';
+    return mediaDark && mediaDark.matches ? 'dark' : 'light';
   }
 
   function readStoredTheme() {
@@ -25,21 +26,32 @@
     return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
   }
 
+  /* El header puede traer un SVG (o spans de icono) dentro del toggle.
+     En ese caso NO se toca textContent: CSS muestra el sol o la luna
+     según data-theme. Solo se actualizan las etiquetas accesibles. */
   function syncToggle(toggle, theme) {
+    if (!toggle) { return; }
     var dark = theme === 'dark';
-    var icon = dark ? '☀' : '☾';
     var label = dark ? 'Activar tema claro' : 'Activar tema oscuro';
-    if (toggle.textContent !== icon) { toggle.textContent = icon; }
+
+    if (toggle.children.length === 0) {
+      var icon = dark ? '☀' : '☾';
+      if (toggle.textContent !== icon) { toggle.textContent = icon; }
+    }
     toggle.setAttribute('aria-label', label);
     toggle.setAttribute('title', label);
   }
 
+  function applyTheme(theme, toggle) {
+    document.documentElement.setAttribute('data-theme', theme);
+    syncToggle(toggle, theme);
+  }
+
   function initTheme() {
     var toggle = document.getElementById('themeToggle');
-    if (!toggle) { return; }
 
     /* El script inline del header ya aplicó el tema sin FOUC; acá solo se
-       sincroniza el icono y se prepara el toggle. */
+       sincronizan las etiquetas y se prepara el toggle. */
     if (!document.documentElement.hasAttribute('data-theme')) {
       var stored = readStoredTheme();
       var initial = (stored === 'dark' || stored === 'light') ? stored : systemTheme();
@@ -47,12 +59,21 @@
     }
     syncToggle(toggle, currentTheme());
 
-    toggle.addEventListener('click', function () {
-      var next = currentTheme() === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      storeTheme(next);
-      syncToggle(toggle, next);
-    });
+    if (toggle) {
+      toggle.addEventListener('click', function () {
+        var next = currentTheme() === 'dark' ? 'light' : 'dark';
+        applyTheme(next, toggle);
+        storeTheme(next);
+      });
+    }
+
+    /* Seguir al sistema solo mientras el usuario no haya elegido tema. */
+    if (mediaDark && mediaDark.addEventListener) {
+      mediaDark.addEventListener('change', function () {
+        if (readStoredTheme() !== null) { return; }
+        applyTheme(systemTheme(), toggle);
+      });
+    }
   }
 
   function closeFlash(node) {
