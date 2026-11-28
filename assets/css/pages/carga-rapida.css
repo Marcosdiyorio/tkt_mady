@@ -6,12 +6,13 @@
 @import url("client-picker.css");
 
 .qr-page { min-width: 0; }
+.qr-page .layout { align-items: stretch; }
 
 /* --- Pasos compactos ------------------------------------------------------- */
 .qr-page .steps {
   gap: 10px;
-  margin: 0 0 18px;
-  padding: 0 0 14px;
+  margin: 0 0 12px;
+  padding: 0 0 10px;
   border-bottom: 1px solid var(--line);
   font-family: var(--font-ui);
   font-size: 12px;
@@ -41,11 +42,12 @@
 .qr-page .qr-left {
   display: flex;
   flex-direction: column;
+  gap: 12px;
   min-width: 0;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 22px 22px 20px;
+  padding: 20px 22px 18px;
   box-shadow: none;
 }
 
@@ -64,8 +66,6 @@
   line-height: 1.5;
 }
 
-.qr-page .qr-client-field { margin-bottom: 18px; }
-
 .qr-page .qr-text-field label,
 .qr-page .qr-client-field label {
   font-family: var(--font-ui);
@@ -76,7 +76,7 @@
 }
 
 .qr-page .qr-text-field textarea {
-  min-height: 172px;
+  min-height: 140px;
   font-family: var(--font-ui);
   font-size: 13px;
   line-height: 1.55;
@@ -100,9 +100,18 @@
   text-align: center;
 }
 
+/* Ritmo vertical uniforme: la columna izquierda usa sólo el gap de 12 px.
+   Va después de las reglas individuales para que ningún margen doble quede. */
+.qr-page .qr-left h1,
+.qr-page .qr-left .lead,
+.qr-page .qr-client-field,
+.qr-page .qr-text-field,
+.qr-page #btnProcess,
+.qr-page .hint-bottom { margin: 0; }
+
 /* --- Panel derecho y estados ---------------------------------------------- */
 .qr-page .right-panel {
-  min-height: 560px;
+  min-height: clamp(320px, 46vh, 460px);
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
@@ -219,12 +228,14 @@
 
 /* --- responsive 360–1440 --------------------------------------------------- */
 @media (max-width: 960px) {
-  .qr-page .right-panel { min-height: 440px; }
+  .qr-page .right-panel { min-height: 340px; }
 }
 
 @media (max-width: 640px) {
   .qr-page .qr-left,
   .qr-page .right-panel { padding: 16px; }
+  .qr-page .right-panel { min-height: 300px; }
+  .qr-page .qr-text-field textarea { min-height: 120px; }
   .qr-page .review-field textarea.rvalue { min-height: 84px; }
   .qr-page .actions { gap: 8px; }
   .qr-page .actions .btn { flex: 1 1 120px; }
@@ -234,7 +245,7 @@
 
 @media (max-width: 480px) {
   .qr-page .steps .sep { display: none; }
-  .qr-page .qr-text-field textarea { min-height: 150px; }
+  .qr-page .qr-text-field textarea { min-height: 120px; }
   .qr-page .confidence { font-size: 10px; padding: 4px 8px; }
   .qr-page .review-grid { gap: 10px; }
   .qr-page .actions .btn { padding: 9px 10px; font-size: 12px; }

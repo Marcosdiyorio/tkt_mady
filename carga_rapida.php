@@ -57,7 +57,7 @@ require __DIR__ . '/inc/layout_header.php';
 
       <div class="field qr-text-field">
         <label for="texto">Texto libre <span class="req">*</span></label>
-        <textarea id="texto" name="texto" rows="7" maxlength="5000" placeholder="Ej: Llamó un contacto de Empresa 01, necesita que le llevemos un tóner mañana a la mañana."></textarea>
+        <textarea id="texto" name="texto" rows="6" maxlength="5000" placeholder="Ej: Llamó un contacto de Empresa 01, necesita que le llevemos un tóner mañana a la mañana."></textarea>
         <span class="help">Escribí como si fuera un WhatsApp. Entre 10 y 5000 caracteres.</span>
       </div>
 
