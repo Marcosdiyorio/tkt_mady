@@ -1,5 +1,5 @@
 /* ==========================================================================
-   tkt Mady · Configuración → Usuarios + Sistema (WP-46)
+   tkt Mady · Configuración → Usuarios + Sistema v3 (WP-46)
    Se carga después de config.css. Todo va scoped a .config-page.
    ========================================================================== */
 
@@ -14,31 +14,25 @@
 
 .config-page .users-section-head h2 {
   margin: 0 0 4px;
-  font-size: 16px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
 }
 
-.config-page .users-section .lead {
-  margin: 0;
-}
+.config-page .users-section .lead { margin: 0; }
 
-.config-page .users-table td {
-  vertical-align: middle;
-}
+.config-page .users-table td { vertical-align: middle; }
 
 .config-page .users-table .users-id {
   color: var(--muted);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.config-page .users-table .cell-actions {
-  min-width: 210px;
-}
-
-.config-page .users-table .actions {
-  align-items: center;
-}
+.config-page .users-table .cell-actions { min-width: 210px; }
+.config-page .users-table .actions { align-items: center; }
 
 .config-page .btn-compact {
   padding: 6px 10px;
@@ -63,13 +57,8 @@
   background: var(--soft);
 }
 
-.config-page .users-inline-form .field {
-  margin-bottom: 10px;
-}
-
-.config-page .users-inline-form .field input {
-  max-width: 320px;
-}
+.config-page .users-inline-form .field { margin-bottom: 10px; }
+.config-page .users-inline-form .field input { max-width: 320px; }
 
 .config-page .form-actions {
   display: flex;
@@ -86,9 +75,7 @@
 }
 
 .config-page .users-panel[hidden],
-.config-page .users-inline-form[hidden] {
-  display: none;
-}
+.config-page .users-inline-form[hidden] { display: none; }
 
 .config-page .users-panel {
   border-top: 1px solid var(--line);
@@ -102,14 +89,18 @@
   align-items: start;
 }
 
-.config-page .users-form-grid .field {
-  min-width: 0;
+.config-page .users-form-grid .field { min-width: 0; }
+
+.config-page .users-form-grid .field label,
+.config-page .users-inline-form .field label {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
-.config-page .system-section {
-  margin-top: 14px;
-}
-
+.config-page .system-section { margin-top: 14px; }
 .config-page .system-section .system-grid dd {
   display: flex;
   flex-wrap: wrap;
@@ -145,26 +136,13 @@
 }
 
 @media (max-width: 640px) {
-  .config-page .users-section-head {
-    flex-direction: column;
-  }
-
-  .config-page .users-form-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .config-page .users-form-tabs .btn {
-    flex: 1 1 auto;
-  }
-
-  .config-page .users-inline-form .field input {
-    max-width: none;
-  }
+  .config-page .users-section-head { flex-direction: column; }
+  .config-page .users-form-grid { grid-template-columns: 1fr; }
+  .config-page .users-form-tabs .btn { flex: 1 1 auto; }
+  .config-page .users-inline-form .field input { max-width: none; }
 
   /* La tabla se convierte en tarjetas con etiquetas data-label. */
-  .config-page .users-table thead {
-    display: none;
-  }
+  .config-page .users-table thead { display: none; }
 
   .config-page .users-table,
   .config-page .users-table tbody,
@@ -176,7 +154,7 @@
 
   .config-page .users-table tr {
     border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius);
     padding: 10px 12px;
     margin-bottom: 10px;
   }
@@ -188,35 +166,26 @@
   }
 
   .config-page .users-table td[data-label]::before {
-    content: attr(data-label) ': ';
+    content: attr(data-label);
     color: var(--muted);
+    font-family: var(--font-ui);
     font-size: 11px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: .03em;
+    letter-spacing: 0;
+    text-transform: none;
+    margin-right: 6px;
   }
 
-  .config-page .users-table td.cell-actions::before {
-    display: none;
-  }
-
-  .config-page .users-table .cell-actions {
-    min-width: 0;
-  }
-
+  .config-page .users-table td.cell-actions::before { display: none; }
+  .config-page .users-table .cell-actions { min-width: 0; }
   .config-page .users-table .actions {
     flex-direction: column;
     align-items: stretch;
   }
-
   .config-page .users-table .actions .btn,
-  .config-page .users-table .actions form {
-    width: 100%;
-  }
+  .config-page .users-table .actions form { width: 100%; }
 }
 
 @media (min-width: 1440px) {
-  .config-page .users-form-grid {
-    gap: 16px;
-  }
+  .config-page .users-form-grid { gap: 16px; }
 }

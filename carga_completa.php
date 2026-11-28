@@ -104,7 +104,7 @@ $renderEstadoOptions = static function (array $rows, int $selected): string {
 require __DIR__ . '/inc/layout_header.php';
 ?>
 <div class="toolbar">
-  <div class="breadcrumb">Carga completa · <b><?= $isEdit ? 'Editar ' . e($ticket['id']) : 'Nuevo ticket' ?></b></div>
+  <div class="breadcrumb"><span class="crumb-main">Carga completa</span><span class="crumb-detail"><?= $isEdit ? 'Editar ' . e($ticket['id']) : 'Nuevo ticket' ?></span></div>
 </div>
 
 <form id="ticketForm" class="cc-form"

@@ -1,7 +1,7 @@
 /* ==========================================================================
-   tkt Mady · Configuración (layout compartido)
-   Se carga después de assets/css/style.css. Las secciones (WP-44/45/46)
-   agregan su propio CSS específico.
+   tkt Mady · Configuración v3 (layout compartido)
+   Se carga después de assets/css/style.css. Las secciones (IA, catálogos,
+   usuarios) agregan su propio CSS. Sólo tokens del brief § 2 y fuentes locales.
    ========================================================================== */
 
 .config-page {
@@ -17,18 +17,23 @@
 }
 
 .config-head h1 {
-  margin: 0 0 2px;
-  font-size: 22px;
-  line-height: 1.2;
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 2.4vw, 32px);
+  font-weight: 700;
+  line-height: 1.15;
 }
 
 .config-head p {
   margin: 0;
+  font-family: var(--font-ui);
   font-size: 13px;
+  line-height: 1.5;
 }
 
+/* Pestañas internas: misma familia que el shell, sin mayúsculas. */
 .config-tabs {
-  margin: 0 0 16px;
+  margin: 0 0 18px;
   padding: 0;
   background: transparent;
   border-bottom: 1px solid var(--line);
@@ -37,7 +42,7 @@
 .config-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 14px;
+  gap: 16px;
   align-items: start;
 }
 
@@ -48,21 +53,27 @@
 .config-section {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg, 14px);
-  padding: 18px;
-  box-shadow: var(--shadow);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: none;
+  min-width: 0;
 }
 
 .config-section h2,
 .config-section h3 {
-  margin: 0 0 4px;
-  font-size: 16px;
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
 }
 
 .config-section .lead {
-  margin: 0 0 14px;
+  margin: 0 0 16px;
   color: var(--muted);
+  font-family: var(--font-ui);
   font-size: 13px;
+  line-height: 1.5;
 }
 
 .config-actions {
@@ -74,9 +85,10 @@
 }
 
 .config-note {
+  font-family: var(--font-ui);
   font-size: 12px;
   color: var(--muted);
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .config-divider {
@@ -100,23 +112,25 @@
 .config-table {
   width: 100%;
   border-collapse: collapse;
+  font-family: var(--font-ui);
   font-size: 13px;
 }
 
 .config-table th,
 .config-table td {
   text-align: left;
-  padding: 9px 10px;
+  padding: 10px;
   border-bottom: 1px solid var(--line);
   vertical-align: middle;
 }
 
 .config-table th {
   color: var(--muted);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: .04em;
+  font-family: var(--font-ui);
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .config-table tr:last-child td {
@@ -137,10 +151,13 @@
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  padding: 2px 8px;
+  padding: 3px 9px;
+  font-family: var(--font-ui);
   font-size: 11px;
+  font-weight: 600;
   background: var(--soft);
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .config-badge.on {
@@ -154,9 +171,9 @@
 }
 
 .key-mask {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
-  letter-spacing: .04em;
+  font-variant-numeric: tabular-nums;
 }
 
 .model-row {
@@ -176,6 +193,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px 16px;
+  font-family: var(--font-ui);
   font-size: 13px;
 }
 
@@ -201,6 +219,7 @@
   }
   .config-section {
     padding: 14px;
+    border-radius: var(--radius);
   }
   .system-grid {
     grid-template-columns: 1fr;

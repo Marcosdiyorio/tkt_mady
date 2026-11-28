@@ -1,7 +1,7 @@
 /* ==========================================================================
-   tkt Mady · login standalone (WP-20)
-   Se carga DESPUÉS de assets/css/style.css. Solo ajusta el centrado y la
-   tarjeta de acceso; el resto de componentes vienen del design system.
+   tkt Mady · login standalone v3 (split: marca/statement + formulario)
+   Se carga DESPUÉS de assets/css/style.css. Usa sólo tokens del brief § 2
+   y las fuentes locales. Sin tarjeta genérica centrada ni degradados.
    ========================================================================== */
 
 .login-page {
@@ -10,58 +10,121 @@
   min-height: 100vh;
   min-height: 100dvh;
   background: var(--bg);
+  color: var(--ink);
 }
 
 .login-shell {
+  position: relative;
   flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
   width: 100%;
   min-width: 0;
 }
 
-.login-top {
-  width: 100%;
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 16px 20px;
+/* --- Panel de marca --------------------------------------------------------- */
+.login-brand {
+  position: relative;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
+  gap: 32px;
   min-width: 0;
+  overflow: hidden;
+  padding: 38px clamp(24px, 5vw, 72px) 34px;
+  background: var(--brand);
+  color: var(--on-brand);
 }
 
+/* Textura discreta de tickets apilados: bordes finos, sin degradados. */
+.login-brand::before,
+.login-brand::after {
+  content: "";
+  position: absolute;
+  width: 230px;
+  height: 140px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius);
+  opacity: .14;
+  pointer-events: none;
+}
+.login-brand::before { right: -60px; bottom: 78px; transform: rotate(-8deg); }
+.login-brand::after { right: -18px; bottom: 46px; transform: rotate(-3deg); }
+
+.login-brand > * { position: relative; z-index: 1; min-width: 0; }
+
+.login-brand .brand {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+}
+.login-brand .brand .mark { width: 34px; height: 34px; }
+
+.login-brand-body { max-width: min(100%, 560px); }
+
+.login-statement {
+  margin: 0 0 16px;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3.3vw, 46px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+}
+
+.login-brand-copy {
+  max-width: 42ch;
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.6;
+  opacity: .9;
+}
+
+.login-brand-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  font-size: 12px;
+  font-weight: 500;
+  opacity: .82;
+}
+
+/* --- Panel del formulario --------------------------------------------------- */
 .login-main {
-  flex: 1 1 auto;
-  width: 100%;
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 0 16px 28px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
-  gap: 12px;
+  padding: 24px clamp(20px, 4vw, 64px) 40px;
+}
+
+.login-form-top {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 12px;
   min-width: 0;
 }
 
-.login-card {
-  width: min(100%, 420px);
-  padding: 28px 26px 24px;
+.login-form-inner {
+  width: min(100%, 400px);
   min-width: 0;
+  margin: 0 auto;
 }
 
-.login-card h1 {
-  font-size: 22px;
-  line-height: 1.2;
-  margin: 0 0 4px;
+.login-form-inner h1 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 2.6vw, 34px);
+  font-weight: 700;
+  line-height: 1.15;
 }
 
 .login-sub {
+  margin: 0 0 26px;
   color: var(--muted);
   font-size: 13px;
-  margin: 0 0 20px;
+  line-height: 1.5;
 }
 
 /* --- Alertas (error / sesión cerrada) -------------------------------------- */
@@ -69,61 +132,117 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin: 0 0 18px;
+  margin: 0 0 20px;
   min-width: 0;
 }
 
 .login-alert {
-  border-radius: 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   padding: 10px 12px;
   font-size: 12.5px;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
-
 .login-alert.error {
   background: var(--high-bg);
   color: var(--high-fg);
-  border: 1px solid var(--high);
+  border-color: var(--high);
 }
-
 .login-alert.ok {
   background: var(--ok-bg);
   color: var(--ok-fg);
-  border: 1px solid var(--ok);
+  border-color: var(--ok);
 }
 
 /* --- Formulario ------------------------------------------------------------ */
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
 }
 
 .login-form .field { flex: 1 1 auto; }
-.login-form input { padding: 11px 12px; }
-.login-form .btn { padding: 11px 14px; font-size: 14px; }
+
+.login-form .field label {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.login-form input {
+  min-height: 42px;
+  padding: 10px 12px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  transition: border-color .15s, box-shadow .15s;
+}
+.login-form input::placeholder { color: var(--muted); opacity: .85; }
+.login-form input:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-ring);
+}
+
+.login-form .btn {
+  min-height: 42px;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
 
 .login-note {
-  margin: 18px 0 0;
+  margin: 20px 0 0;
   padding-top: 14px;
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 12px;
-  line-height: 1.5;
-  text-align: center;
+  line-height: 1.55;
   overflow-wrap: anywhere;
 }
 
+.login-form-inner .footer-note {
+  margin: 14px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
 /* --- Responsive ------------------------------------------------------------ */
-@media (max-width: 640px) {
-  .login-main { padding: 8px 14px 24px; }
+@media (max-width: 860px) {
+  .login-shell { grid-template-columns: minmax(0, 1fr); }
+  .login-brand {
+    padding: 20px 20px 18px;
+    gap: 10px;
+  }
+  .login-brand::before,
+  .login-brand::after { display: none; }
+  .login-brand-body { max-width: 36ch; }
+  .login-statement { margin: 0; font-size: clamp(22px, 5vw, 30px); }
+  .login-brand-copy,
+  .login-brand-foot { display: none; }
+  .login-form-top {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 2;
+    margin: 0;
+  }
+  .login-main { padding: 32px 16px 40px; }
+  .login-form-inner { width: min(100%, 420px); }
 }
 
 @media (max-width: 480px) {
-  .login-top { padding: 12px 12px; }
-  .login-main { padding: 4px 11px 20px; }
-  .login-card { padding: 22px 18px 20px; }
-  .login-card h1 { font-size: 20px; }
+  .login-brand { padding: 18px 14px 16px; }
+  .login-brand .brand { font-size: 18px; }
+  .login-brand .brand .mark { width: 28px; height: 28px; }
+  .login-main { padding: 28px 14px 32px; }
+  .login-form-inner h1 { font-size: 27px; }
+  .login-sub { margin-bottom: 20px; }
 }

@@ -18,6 +18,10 @@ $cat = config_catalogos_current();
 $labels = config_catalogos_labels();
 [$sectionLabel, $itemLabel] = $labels[$cat] ?? ['Clientes', 'cliente'];
 
+/* Normal v3 (petróleo). Es el color con el que se crean prioridades/estados
+   nuevos: el formulario lo envía y la acción lo guarda en color_hex. */
+$defaultColor = '#1F6F5F';
+
 $rows = config_catalogos_rows($cat);
 $counts = config_catalogos_ticket_counts($cat);
 $categorias = $cat === 'subtipos' ? config_catalogos_rows('categorias') : [];
@@ -33,7 +37,7 @@ $pageJs[] = 'assets/js/config-catalogos.js';
 
 /** Campos compartidos por el alta y la edición; $idPrefix evita ids duplicados. */
 $renderCatalogFields = static function (array $row, string $idPrefix, bool $isEdit) use (
-    $cat, $isSubtipos, $isColor, $categorias, $itemLabel
+    $cat, $isSubtipos, $isColor, $categorias, $itemLabel, $defaultColor
 ): void {
     $nombre = (string) ($row['nombre'] ?? '');
     ?>
@@ -68,7 +72,7 @@ $renderCatalogFields = static function (array $row, string $idPrefix, bool $isEd
     <?php endif; ?>
 
     <?php if ($isColor): ?>
-      <?php $color = config_catalogos_safe_color($row['color_hex'] ?? null); ?>
+      <?php $color = config_catalogos_safe_color($row['color_hex'] ?? $defaultColor); ?>
       <div class="field">
         <label for="<?= e($idPrefix) ?>-color">Color</label>
         <div class="cat-color-field">
@@ -178,7 +182,7 @@ $renderCatalogFields = static function (array $row, string $idPrefix, bool $isEd
           <?php endif; ?>
 
           <?php if ($isColor): ?>
-            <?php $color = config_catalogos_safe_color($row['color_hex'] ?? null); ?>
+            <?php $color = config_catalogos_safe_color($row['color_hex'] ?? $defaultColor); ?>
             <td data-label="Color">
               <span class="cat-color-dot" style="background-color: <?= e($color) ?>"></span>
               <span class="cat-color-code"><?= e($color) ?></span>

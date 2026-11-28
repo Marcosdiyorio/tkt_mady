@@ -1,5 +1,5 @@
 /* ==========================================================================
-   tkt Mady · Configuración → IA (WP-44)
+   tkt Mady · Configuración → IA v3 (WP-44)
    Se carga después de config.css. Todo queda scoped bajo .ia-config.
    ========================================================================== */
 
@@ -14,8 +14,14 @@
   min-width: 0;
 }
 
-.ia-config .field {
-  margin-bottom: 14px;
+.ia-config .field { margin-bottom: 14px; }
+
+.ia-config .field label {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .ia-config .key-row {
@@ -34,27 +40,28 @@
   color: var(--ink);
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 2px 9px;
+  border-radius: var(--radius-sm);
+  padding: 3px 9px;
   white-space: nowrap;
 }
 
-.ia-config .model-row {
-  align-items: flex-start;
-}
-
-.ia-config .model-row .btn {
-  flex: 0 0 auto;
-}
+.ia-config .model-row { align-items: flex-start; }
+.ia-config .model-row .btn { flex: 0 0 auto; }
 
 .ia-config textarea {
   min-height: 220px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.55;
 }
 
 .ia-config .ia-status {
   display: block;
   min-height: 1.2em;
   margin: 6px 0 0;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
@@ -67,10 +74,7 @@
   border-color: var(--high);
   color: var(--high-fg);
 }
-
-.ia-config .btn.danger:hover {
-  background: var(--high-bg);
-}
+.ia-config .btn.danger:hover { background: var(--high-bg); }
 
 .ia-config .config-actions {
   margin-top: auto;
@@ -82,21 +86,11 @@
     flex-direction: column;
     align-items: flex-start;
   }
-
   .ia-config .model-row {
     flex-direction: column;
     align-items: stretch;
   }
-
-  .ia-config .model-row .btn {
-    width: 100%;
-  }
-
-  .ia-config textarea {
-    min-height: 180px;
-  }
-
-  .ia-config .config-actions .btn {
-    flex: 1 1 140px;
-  }
+  .ia-config .model-row .btn { width: 100%; }
+  .ia-config textarea { min-height: 180px; }
+  .ia-config .config-actions .btn { flex: 1 1 140px; }
 }

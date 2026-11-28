@@ -60,15 +60,31 @@ if ($loggedOut) {
 </head>
 <body class="login-page">
   <div class="login-shell">
-    <header class="login-top">
-      <div class="brand"><div class="dot">M</div><span>tkt Mady</span></div>
-      <button class="icon-btn" id="themeToggle" type="button" title="Cambiar tema" aria-label="Cambiar tema">☾</button>
-    </header>
+    <aside class="login-brand" aria-label="tkt Mady">
+      <div class="login-brand-top">
+        <div class="brand"><img class="mark" src="assets/img/mark.svg" alt=""> <span>tkt Mady</span></div>
+      </div>
+      <div class="login-brand-body">
+        <p class="login-statement">Tu mesa de trabajo para cada ticket.</p>
+        <p class="login-brand-copy">Registrá lo que llega, clasificá el pedido y seguí lo que necesita atención. Simple, claro y siempre a mano.</p>
+      </div>
+      <div class="login-brand-foot">
+        <span>Gestor de tickets</span>
+        <span>Uso interno del equipo</span>
+      </div>
+    </aside>
 
     <main class="login-main">
-      <section class="card login-card">
+      <div class="login-form-top">
+        <button class="icon-btn" id="themeToggle" type="button" title="Cambiar tema" aria-label="Cambiar tema">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
+        </button>
+      </div>
+
+      <div class="login-form-inner">
         <h1>Ingresar</h1>
-        <p class="login-sub">Acceso al gestor de tickets de tkt Mady.</p>
+        <p class="login-sub">Accedé al gestor de tickets de tkt Mady.</p>
 
         <?php if ($messages !== []): ?>
         <div class="login-alerts">
@@ -94,9 +110,8 @@ if ($loggedOut) {
         </form>
 
         <p class="login-note">Acceso restringido al equipo de tkt Mady. Si necesitás credenciales, contactá al administrador.</p>
-      </section>
-
-      <p class="footer-note">tkt Mady · Gestor de tickets</p>
+        <p class="footer-note">Gestor de tickets</p>
+      </div>
     </main>
   </div>
 
@@ -105,7 +120,12 @@ if ($loggedOut) {
     'use strict';
     var root = document.documentElement;
     var btn = document.getElementById('themeToggle');
-    function sync() { btn.textContent = root.getAttribute('data-theme') === 'dark' ? '☀' : '☾'; }
+    function sync() {
+      var dark = root.getAttribute('data-theme') === 'dark';
+      var label = dark ? 'Usar tema claro' : 'Usar tema oscuro';
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+    }
     sync();
     btn.addEventListener('click', function () {
       var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';

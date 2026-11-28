@@ -1,9 +1,9 @@
 /* ==========================================================================
-   tkt Mady · modal ABM de tickets (WP-74)
-   Contrato: docs/contratos.md § 12.6.
-
-   Todo queda scoped bajo #ticketModal. No se redefinen tokens globales:
-   se usan los de assets/css/style.css para light/dark.
+   tkt Mady · modal ABM de tickets v3 (WP-74)
+   Contrato: docs/contratos.md § 12.6. Estructura simplificada intacta:
+   cabecera con estado/cliente, un textarea, Resolver/Cancelar excluyentes y
+   footer único. Sólo tokens, tipografía, foco y footer sticky.
+   Todo queda scoped bajo #ticketModal; no se redefinen tokens globales.
    ========================================================================== */
 
 #ticketModal .tm-backdrop {
@@ -21,6 +21,10 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
 }
 
 /* --- cabecera y metadatos -------------------------------------------------- */
@@ -28,12 +32,12 @@
 #ticketModal .tm-head {
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 20px 12px;
+  padding: 18px 22px 14px;
   background: var(--card);
   border-bottom: 1px solid var(--line);
   min-width: 0;
@@ -42,13 +46,17 @@
 #ticketModal .tm-head-title { min-width: 0; flex: 1 1 auto; }
 #ticketModal .tm-title {
   margin: 0;
-  font-size: 17px;
+  font-family: var(--font-display);
+  font-size: 20px;
   font-weight: 700;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 #ticketModal .tm-subtitle {
-  margin: 3px 0 0;
+  margin: 4px 0 0;
+  font-family: var(--font-ui);
   font-size: 12px;
+  line-height: 1.5;
   color: var(--muted);
   overflow-wrap: anywhere;
 }
@@ -57,8 +65,8 @@
 #ticketModal .tm-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 18px;
-  padding: 12px 20px;
+  gap: 12px 20px;
+  padding: 14px 22px;
   background: var(--hover);
   border-bottom: 1px solid var(--line);
   min-width: 0;
@@ -66,34 +74,44 @@
 #ticketModal .tm-meta-item {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 5px;
   min-width: 0;
   max-width: 100%;
 }
 #ticketModal .tm-meta-label {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: .04em;
-  font-weight: 700;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted);
 }
 #ticketModal .tm-meta-value {
+  font-family: var(--font-ui);
   font-size: 13px;
   color: var(--ink);
   overflow-wrap: anywhere;
+}
+/* IDs y fechas de la cabecera: datos técnicos en mono. */
+#ticketModal .tm-meta-item .tm-meta-value time,
+#ticketModal .tm-meta-item .tm-meta-value .mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 #ticketModal .tm-meta-item:has(select) { min-width: 150px; }
 #ticketModal .tm-meta-select {
   width: 100%;
   min-width: 140px;
   max-width: 280px;
+  min-height: 36px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  padding: 5px 8px;
+  padding: 7px 9px;
   background: var(--card);
   color: var(--ink);
-  font: inherit;
-  font-size: 12px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  transition: border-color .15s, box-shadow .15s;
 }
 #ticketModal .tm-meta-select:focus {
   outline: none;
@@ -109,11 +127,12 @@
 #ticketModal .tm-pill {
   display: inline-block;
   align-self: flex-start;
-  padding: 2px 9px;
-  border: 1px solid transparent;
+  padding: 3px 10px;
+  border: 0;
   border-radius: 999px;
+  font-family: var(--font-ui);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
   background: var(--soft);
   color: var(--ink);
@@ -122,7 +141,7 @@
 /* --- secciones y formulario ------------------------------------------------ */
 
 #ticketModal .tm-section {
-  padding: 16px 20px;
+  padding: 18px 22px;
   border-bottom: 1px solid var(--line);
   min-width: 0;
 }
@@ -130,9 +149,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 12px;
-  font-size: 14px;
-  font-weight: 600;
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 #ticketModal .tm-section-title::before {
@@ -140,7 +160,7 @@
   width: 3px;
   height: 15px;
   border-radius: 2px;
-  background: var(--brand);
+  background: var(--accent);
   flex: 0 0 auto;
 }
 
@@ -157,15 +177,16 @@
 #ticketModal .tm-field {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
 }
 #ticketModal .tm-field label {
-  font-size: 11px;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: .04em;
+  font-family: var(--font-ui);
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
   overflow-wrap: anywhere;
 }
 #ticketModal .tm-field input,
@@ -178,9 +199,14 @@
   padding: 9px 10px;
   background: var(--card);
   color: var(--ink);
-  font: inherit;
+  font-family: var(--font-ui);
   font-size: 13px;
   transition: border-color .15s, box-shadow .15s;
+}
+#ticketModal .tm-field input[type="date"],
+#ticketModal .tm-field input[type="time"] {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 #ticketModal .tm-field textarea {
   resize: vertical;
@@ -203,7 +229,11 @@
   cursor: default;
   opacity: 1;
 }
-#ticketModal .tm-hint { font-size: 11px; color: var(--muted); }
+#ticketModal .tm-hint {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--muted);
+}
 #ticketModal .tm-field.has-error input,
 #ticketModal .tm-field.has-error select,
 #ticketModal .tm-field.has-error textarea { border-color: var(--high); }
@@ -211,6 +241,7 @@
 #ticketModal .tm-field-error,
 #ticketModal .tm-form-error,
 #ticketModal .tm-action-error {
+  font-family: var(--font-ui);
   font-size: 11px;
   color: var(--high-fg);
   overflow-wrap: anywhere;
@@ -232,6 +263,10 @@
   padding-top: 14px;
   margin-top: 14px;
   border-top: 1px solid var(--line);
+}
+#ticketModal .tm-form-actions .btn {
+  font-family: var(--font-ui);
+  font-weight: 600;
 }
 
 /* --- timeline de comentarios ----------------------------------------------- */
@@ -268,10 +303,19 @@
   margin-bottom: 6px;
   min-width: 0;
 }
-#ticketModal .tm-comment-user { font-size: 12px; font-weight: 700; }
-#ticketModal .tm-comment-date { font-size: 11px; color: var(--muted); }
+#ticketModal .tm-comment-user {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+}
+#ticketModal .tm-comment-date {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
 #ticketModal .tm-comment-text {
   margin: 0;
+  font-family: var(--font-ui);
   font-size: 13px;
   line-height: 1.5;
   white-space: pre-wrap;
@@ -280,10 +324,11 @@
 
 #ticketModal .tm-badge {
   display: inline-block;
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: 999px;
+  font-family: var(--font-ui);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   background: var(--info-bg);
   color: var(--info-fg);
   white-space: nowrap;
@@ -307,8 +352,19 @@
   min-width: 0;
 }
 #ticketModal .tm-action-block:last-child { margin-bottom: 0; }
-#ticketModal .tm-action-title { margin: 0; font-size: 13px; font-weight: 600; }
-#ticketModal .tm-action-desc { margin: 0; font-size: 12px; line-height: 1.45; }
+#ticketModal .tm-action-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+}
+#ticketModal .tm-action-desc {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
 #ticketModal .tm-action-block textarea {
   width: 100%;
   min-width: 0;
@@ -317,7 +373,7 @@
   padding: 9px 10px;
   background: var(--card);
   color: var(--ink);
-  font: inherit;
+  font-family: var(--font-ui);
   font-size: 13px;
   resize: vertical;
   min-height: 70px;
@@ -337,11 +393,12 @@
   min-width: 0;
 }
 #ticketModal .tm-action-field label {
-  font-size: 11px;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: .04em;
+  font-family: var(--font-ui);
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
 }
 #ticketModal .tm-action-options {
   display: flex;
@@ -359,24 +416,30 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  font-family: var(--font-ui);
   font-size: 13px;
   cursor: pointer;
 }
 #ticketModal .tm-check input { width: 16px; height: 16px; accent-color: var(--brand); }
 
-/* --- footer del modal ------------------------------------------------------ */
+/* --- footer del modal: siempre al pie, con fondo sólido -------------------- */
 #ticketModal .tm-footer {
   position: sticky;
   bottom: 0;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  padding: 12px 20px;
+  padding: 14px 22px;
   background: var(--card);
   border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 18px var(--brand-ring);
 }
-#ticketModal .tm-footer .btn { min-width: 160px; }
+#ticketModal .tm-footer .btn {
+  min-width: 160px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+}
 
 /* --- loading y error ------------------------------------------------------- */
 
@@ -390,8 +453,19 @@
   text-align: center;
   min-width: 0;
 }
-#ticketModal .tm-state h3 { margin: 0; font-size: 15px; font-weight: 600; }
-#ticketModal .tm-state p { margin: 0; font-size: 13px; max-width: 380px; line-height: 1.5; }
+#ticketModal .tm-state h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+}
+#ticketModal .tm-state p {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  max-width: 380px;
+  line-height: 1.5;
+}
 #ticketModal .tm-spinner {
   width: 42px;
   height: 42px;
@@ -410,6 +484,7 @@
   place-items: center;
   background: var(--high-bg);
   color: var(--high-fg);
+  font-family: var(--font-display);
   font-size: 24px;
   font-weight: 700;
 }
@@ -433,7 +508,7 @@
     box-shadow: none;
   }
   #ticketModal .tm-head { padding: 14px 14px 10px; }
-  #ticketModal .tm-title { font-size: 16px; }
+  #ticketModal .tm-title { font-size: 17px; }
   #ticketModal .tm-meta { padding: 10px 14px; gap: 8px 14px; }
   #ticketModal .tm-section { padding: 14px; }
   #ticketModal .tm-form-actions { position: static; }
@@ -449,7 +524,7 @@
   #ticketModal .tm-meta { padding: 9px 11px; }
   #ticketModal .tm-section { padding: 12px 11px; }
   #ticketModal .tm-action-block { padding: 10px; }
-  #ticketModal .tm-title { font-size: 15px; }
+  #ticketModal .tm-title { font-size: 16px; }
   #ticketModal .tm-meta-value { font-size: 12px; }
 }
 

@@ -1,4 +1,5 @@
-/* tkt Mady — client picker (WP-21). Cargar después de assets/css/style.css. */
+/* tkt Mady — client picker v3. Cargar después de assets/css/style.css.
+   Misma familia visual del producto: tokens, tipografía local, mobile y dark. */
 
 /* [hidden] debe ganar aunque .modal defina display:grid en style.css. */
 .cp-modal[hidden],
@@ -10,12 +11,14 @@
 .cp > .cp-native {
     display: none;
     width: 100%;
+    font-family: var(--font-ui);
 }
 
 .cp > .cp-trigger {
     display: flex;
     align-items: center;
     gap: 8px;
+    font-family: var(--font-ui);
 }
 
 .cp-trigger .cp-caret {
@@ -35,6 +38,11 @@
     flex-direction: column;
     max-height: min(70vh, 430px);
     max-height: min(70dvh, 430px);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    padding: 10px;
 }
 
 /* La lista scrollea; "+ Ver todos" queda siempre visible al final. */
@@ -47,12 +55,50 @@
     flex: 0 0 auto;
     position: sticky;
     bottom: 0;
+    background: var(--card);
+}
+
+/* Etiquetas y datos en sentence case, sin tracking decorativo. */
+.cp-panel .cp-group-title {
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--muted);
+    padding: 6px 8px;
+}
+
+.cp-item {
+    font-family: var(--font-ui);
+    font-size: 13px;
+}
+.cp-item:hover,
+.cp-item:focus-visible { background: var(--hover); }
+.cp-item[aria-selected="true"],
+.cp-item.is-selected {
+    background: var(--soft);
+    color: var(--brand);
+    font-weight: 600;
 }
 
 .cp-item .cp-meta {
     flex: 0 0 auto;
+    font-family: var(--font-mono);
     font-size: 11px;
+    font-variant-numeric: tabular-nums;
     color: var(--muted);
+}
+
+.cp-empty {
+    font-family: var(--font-ui);
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.cp-search input,
+.cp-search {
+    font-family: var(--font-ui);
 }
 
 .cp-loading {
@@ -60,6 +106,9 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    color: var(--muted);
 }
 
 .cp-loading::before {
@@ -76,37 +125,30 @@
     to { transform: rotate(360deg); }
 }
 
-/* Modal full-screen: la lista ocupa el alto disponible y hace scroll. */
+/* Modal full-screen en mobile: la lista ocupa el alto disponible y hace scroll.
+   En dark los fondos y bordes vienen de tokens; no hay reglas de color fijas. */
+.cp-modal .modal-panel {
+    background: var(--card);
+    border-color: var(--line);
+    color: var(--ink);
+}
 .cp-modal .cp-modal-list {
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
 }
-
-.cp-modal .cp-search {
-    flex: 0 0 auto;
-}
-
-.cp-modal .cp-close {
-    flex: 0 0 auto;
-}
+.cp-modal .cp-search { flex: 0 0 auto; }
+.cp-modal .cp-close { flex: 0 0 auto; }
 
 @media (min-width: 768px) {
-    .cp > .cp-native {
-        display: block;
-    }
-
+    .cp > .cp-native { display: block; }
     .cp > .cp-trigger,
-    .cp > .cp-panel {
-        display: none !important;
-    }
+    .cp > .cp-panel { display: none !important; }
 
     /* style.css vuelve full-screen el modal en 768px; el picker lo mantiene
        como diálogo centrado a partir del breakpoint desktop. */
-    .cp-modal {
-        padding: 16px;
-    }
-
+    .cp-modal { padding: 16px; }
     .cp-modal .modal-panel {
         width: min(100%, 560px);
         height: auto;
@@ -115,4 +157,8 @@
         border: 1px solid var(--line);
         border-radius: var(--radius-lg);
     }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cp-loading::before { animation: none; }
 }
