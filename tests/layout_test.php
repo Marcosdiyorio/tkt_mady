@@ -105,13 +105,14 @@ layout_check('logout con CSRF', preg_match(
     $adminHtml
 ) === 1);
 layout_check('botón Salir', str_contains($adminHtml, '>Salir</button>'));
-layout_check('usuario y rol en header', str_contains($adminHtml, '<b>admin</b> · admin'));
+layout_check('usuario y rol en header', str_contains($adminHtml, '<b>admin</b>')
+    && str_contains($adminHtml, '>admin</span>'));
 layout_check('avatar con inicial', str_contains($adminHtml, '<div class="avatar" aria-hidden="true">M</div>'));
 
 $adminNav = layout_nav_html($adminHtml);
-layout_check('admin: 5 tabs', layout_link_count($adminNav) === 5, 'obtenidos ' . layout_link_count($adminNav));
-layout_check('admin: tabs de administración', str_contains($adminNav, 'carga_completa.php')
-    && str_contains($adminNav, 'configuracion.php'));
+layout_check('admin: 4 tabs', layout_link_count($adminNav) === 4, 'obtenidos ' . layout_link_count($adminNav));
+layout_check('admin: tab de administración', str_contains($adminNav, 'carga_completa.php')
+    && !str_contains($adminNav, 'configuracion.php'));
 layout_check('tabs sin disabled', !str_contains($adminNav, 'disabled'));
 layout_check('admin: tab dashboard activo', preg_match(
     '/<a class="active"[^>]*href="dashboard\.php"/',
@@ -130,7 +131,8 @@ layout_check('viewer: tab carga rápida activo', preg_match(
     '/<a class="active"[^>]*href="carga_rapida\.php"/',
     $viewerNav
 ) === 1);
-layout_check('viewer: usuario y rol', str_contains($viewerHtml, '<b>viewer</b> · viewer'));
+layout_check('viewer: usuario y rol', str_contains($viewerHtml, '<b>viewer</b>')
+    && str_contains($viewerHtml, '>viewer</span>'));
 layout_check('flash con tipo y escapado', str_contains(
     $viewerHtml,
     '<div class="flash flash-error" role="status">Falla de prueba &amp; &lt;b&gt;</div>'

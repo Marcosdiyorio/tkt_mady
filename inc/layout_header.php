@@ -42,8 +42,10 @@ $navItems = [
     ['key' => 'tickets', 'label' => 'Tickets', 'href' => 'tickets.php', 'admin' => false],
     ['key' => 'carga_rapida', 'label' => 'Carga rápida', 'href' => 'carga_rapida.php', 'admin' => false],
     ['key' => 'carga_completa', 'label' => 'Carga completa', 'href' => 'carga_completa.php', 'admin' => true],
-    ['key' => 'configuracion', 'label' => 'Configuración', 'href' => 'configuracion.php', 'admin' => true],
 ];
+
+// Configuración no es tab: el engranaje del header se marca activo con este key.
+$configActive = $activeNav === 'configuracion';
 
 $flashTypeMap = [
     'ok' => 'ok', 'success' => 'ok', 'exito' => 'ok', 'xito' => 'ok',
@@ -94,21 +96,35 @@ $flashTypeMap = [
 .flash-stack .flash-info { background: var(--info-bg); color: var(--info-fg); border-color: var(--info); }
 .flash-stack .flash-out { opacity: 0; transform: translateY(-4px); }
 @media (prefers-reduced-motion: reduce) { .flash-stack .flash { transition: none; } }
+/* Engranaje activo en Configuración y rol del usuario sin punto medio. */
+.icon-btn.is-active { background: var(--soft); border-color: var(--brand); color: var(--brand); }
+.user .role { color: var(--muted); }
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="dot">M</span> tkt Mady</div>
+  <div class="brand"><img class="mark" src="assets/img/mark.svg" alt=""> tkt Mady</div>
   <div class="header-right">
     <div class="user">
       <div class="avatar" aria-hidden="true"><?= e($initial) ?></div>
-      <span class="muted"><b><?= e($username) ?></b> · <?= e($rol) ?></span>
+      <span><b><?= e($username) ?></b> <span class="role muted"><?= e($rol) ?></span></span>
     </div>
-    <button class="icon-btn" id="themeToggle" type="button" title="Cambiar tema" aria-label="Cambiar tema">☾</button>
     <form method="post" action="logout.php" class="logout-form">
       <?= csrf_field() ?>
       <button class="btn" type="submit">Salir</button>
     </form>
+<?php if ($isAdmin): ?>
+    <a class="icon-btn<?= $configActive ? ' is-active' : '' ?>" href="configuracion.php" title="Configuración" aria-label="Configuración"<?= $configActive ? ' aria-current="page"' : '' ?>>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </a>
+<?php endif; ?>
+    <button class="icon-btn" id="themeToggle" type="button" title="Cambiar tema" aria-label="Cambiar tema">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
+    </button>
   </div>
 </header>
 <nav class="tabs" aria-label="Navegación principal">
