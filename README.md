@@ -4,7 +4,9 @@ Gestor de tickets de soporte en PHP 8 + MariaDB/MySQL, sin frameworks ni
 dependencias externas. Reemplaza el manejo actual en CSV.
 
 - **Producto:** tkt Mady
-- **Producción prevista:** https://tkt.diyorio.com.ar
+- **Producción prevista:** https://tkt.diyorio.com.ar (DNS/docroot pendientes)
+- **Repositorio:** https://github.com/Marcosdiyorio/tkt_mady
+- **Hosting confirmado:** PHP 8.4.x · MariaDB 11.x · cPanel · FTP/FTPS `<ftp_host>:21` (detalle sin secretos en `docs/produccion.md`)
 - **Roles:** `admin` (admin) y `viewer` (viewer)
 - **Pantallas:** Dashboard, Tickets (ABM), Carga rápida (IA), Carga completa (admin), Configuración (admin, por engranaje)
 - **IA:** Groq, configurada exclusivamente desde Configuración y guardada en la base

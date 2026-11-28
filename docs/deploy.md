@@ -6,6 +6,14 @@
 Brief visual obligatorio: `docs/design-brief.md`. Incluye además el workflow v2
 (Tickets/ABM y cierre automático, `docs/contratos.md` § 12).
 
+**Datos confirmados del hosting:** PHP **8.4.x**, MariaDB **11.x**,
+`utf8mb4`, conexión `localhost` por UNIX socket, usuario DB
+`<account>@localhost`, cPanel `cpsrvd <version_cpanel>`, FTP/FTPS
+`<ftp_host>:21` usuario `<ftp_user_old>`, repo
+`https://github.com/Marcosdiyorio/tkt_mady`. Detalle sin secretos en
+`docs/produccion.md`. El nombre/contraseña de la base y el docroot del
+subdominio están **pendientes de confirmar**.
+
 **Resultado esperado (producción, instalación fresca):** **752 tickets · 749
 Cerrado · 3 Pendiente · 0 Resuelto**, contador `752` y próximo ID `T0753` · dos
 usuarios (admin/viewer) · Groq configurado desde la propia app · **cron diario de
@@ -58,9 +66,9 @@ Confirmar en cPanel → **Select PHP Version** (o el panel de PHP del proveedor)
 
 | Requisito | Valor / comprobación |
 |---|---|
-| PHP | **8.1 o superior** (desarrollo verificado con 8.3.37) |
-| Base de datos | MariaDB o MySQL actual, con `utf8mb4` / `utf8mb4_unicode_ci` |
-| Extensión `pdo_mysql` | obligatoria: conexión a la base |
+| PHP | **8.1 o superior** (desarrollo 8.3.37; producción confirmada **8.4.x**) |
+| Base de datos | MariaDB o MySQL actual, con `utf8mb4` / `utf8mb4_unicode_ci` (producción **MariaDB 11.x**, localhost por socket) |
+| Extensión `pdo_mysql` | obligatoria: conexión a la base (producción muestra `mysqli`; confirmar `pdo_mysql` en Select PHP Version) |
 | Extensión `curl` | obligatoria: consultas a la API de Groq |
 | Extensión `mbstring` | obligatoria: acentos y normalización del importador |
 | Extensión `zip` | necesaria para el export `.xlsx`. **Si falta, cae a CSV UTF-8 con BOM y `;`** (la app lo detecta sola; se ve en Configuración → Sistema) |
