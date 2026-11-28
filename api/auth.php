@@ -91,6 +91,10 @@ if ($user === null) {
 login_user($user);          // regenera ID de sesión y rota el token CSRF
 login_throttle_clear($username, $ip);
 
+// La sesión ya tiene todo lo necesario. El cierre automático puede tardar y no
+// escribe en $_SESSION: se libera el lock antes de ejecutarlo.
+session_release();
+
 // Fallback de cierre automático (contrato § 12.7): una corrida por día con lock.
 // Es best-effort: nunca agrega salida ni rompe un login que ya fue exitoso.
 try {

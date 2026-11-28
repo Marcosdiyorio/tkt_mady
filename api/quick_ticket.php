@@ -69,6 +69,10 @@ if (count($recientes) >= 10) {
 $recientes[] = $ahora;
 $_SESSION['_groq_calls'] = $recientes;
 
+// El rate limit ya quedó registrado. Groq puede tardar hasta 25 s: liberar el
+// lock de sesión antes de la llamada permite que otras pestañas naveguen.
+session_release();
+
 try {
     $resultado = groq_suggest($clienteId, $texto, (bool) config('groq.fake', false));
 } catch (GroqException $e) {

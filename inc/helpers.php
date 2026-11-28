@@ -83,10 +83,49 @@ if (!function_exists('is_api_request')) {
     }
 }
 
+if (!function_exists('send_no_store_headers')) {
+    /**
+     * Emite los headers anti-caché una sola vez por request y sin warnings.
+     * Se llama antes de cualquier salida (desde session_start_safe() y desde
+     * json_response()). Si ya hay salida, no intenta escribir headers.
+     */
+    function send_no_store_headers(): void
+    {
+        static $sent = false;
+        if ($sent) {
+            return;
+        }
+        $sent = true;
+        if (headers_sent()) {
+            return;
+        }
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+    }
+}
+
+if (!function_exists('session_release')) {
+    /**
+     * Libera el lock exclusivo del archivo de sesión conservando $_SESSION en
+     * memoria. Es seguro llamarla varias veces y sin sesión activa.
+     */
+    function session_release(): void
+    {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+    }
+}
+
 if (!function_exists('session_start_safe')) {
     /** Inicia la sesión con cookieHttpOnly/SameSite/Secure y timeout de 2h. */
     function session_start_safe(): void
     {
+        // Anti-caché antes de cualquier salida, incluso si la sesión ya estaba
+        // activa: el flag estático evita duplicar headers.
+        send_no_store_headers();
+
         if (session_status() === PHP_SESSION_ACTIVE) {
             return;
         }

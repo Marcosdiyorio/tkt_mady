@@ -14,6 +14,10 @@ require_once __DIR__ . '/../inc/auth.php';
 
 require_login();
 
+// Solo lectura: no se vuelve a escribir en $_SESSION, así que se libera el lock
+// antes de la consulta para no bloquear otras pestañas del mismo usuario.
+session_release();
+
 $recent = isset($_GET['recent']) && is_scalar($_GET['recent'])
     && (string) $_GET['recent'] === '1';
 

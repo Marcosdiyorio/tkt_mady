@@ -56,6 +56,30 @@
         return meta ? str(meta.getAttribute('content')) : '';
     }
 
+    /** Evento change con fallback para navegadores sin constructor Event. */
+    function dispatchChange(input) {
+        if (!input || typeof input.dispatchEvent !== 'function') { return; }
+        var event = null;
+        try {
+            if (typeof window.Event === 'function') {
+                event = new Event('change', { bubbles: true });
+            }
+        } catch (err) {
+            event = null;
+        }
+        if (!event) {
+            try {
+                event = document.createEvent('Event');
+                if (typeof event.initEvent === 'function') {
+                    event.initEvent('change', true, true);
+                }
+            } catch (err2) {
+                event = null;
+            }
+        }
+        if (event) { input.dispatchEvent(event); }
+    }
+
     function toast(message, kind) {
         if (window.tktMady && typeof window.tktMady.toast === 'function') {
             window.tktMady.toast(message, kind);
@@ -357,7 +381,10 @@
     }
 
     function procesar() {
-        if (!puedeProcesar() || state.busy) { return; }
+        // Guard de doble clic: se fija de forma sincrónica, antes de cualquier
+        // await, para que la primera pulsación siempre arranque el proceso.
+        if (state.busy || !puedeProcesar()) { return; }
+        state.busy = true;
 
         var clienteId = intId(el.clienteId.value);
         var texto = el.texto.value.trim();
@@ -442,6 +469,8 @@
             var select = document.querySelector('#cliente-picker .cp-native');
             if (select) { select.value = ''; }
             setText(byId('cliente_nombre'), 'Seleccionar cliente');
+            // El reset también notifica el cambio para recalcular el botón.
+            dispatchChange(el.clienteId);
         }
 
         el.titulo.value = '';
@@ -511,6 +540,7 @@
                 allUrl: 'api/get_clients.php'
             });
         }
+        refreshProcessButton();
 
         el.clienteId.addEventListener('change', refreshProcessButton);
         el.texto.addEventListener('input', refreshProcessButton);
@@ -522,6 +552,21 @@
         el.categoria.addEventListener('change', updateSubtypes);
         el.confianza.addEventListener('change', updateConfidence);
         el.titulo.addEventListener('input', function () { setText(el.reviewTitle, el.titulo.value); });
+
+        // Al volver desde la caché del navegador (Atrás/Adelante) puede
+        // quedar un spinner o un botón deshabilitado de un request previo.
+        window.addEventListener('pageshow', function (event) {
+            if (event && event.persisted) {
+                stopTimer();
+                state.busy = false;
+                setBusy(false);
+                setState(state.sugerencia ? 'filled' : 'empty');
+            }
+            refreshProcessButton();
+        });
+        window.addEventListener('focus', refreshProcessButton);
+        el.clienteId.addEventListener('focus', refreshProcessButton);
+        el.texto.addEventListener('focus', refreshProcessButton);
 
         updateSubtypes();
         updateConfidence();

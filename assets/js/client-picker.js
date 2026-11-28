@@ -17,7 +17,39 @@
     var RECENT_KEY = 'tktmady_recent_clients';
     var RECENT_LIMIT = 8;
     var DEBOUNCE_MS = 250;
+    var HTTP_TIMEOUT_MS = 12000;
     var instanceCounter = 0;
+
+    /**
+     * Dispara un evento change con burbujeo. Si el constructor Event no está
+     * disponible (o falla), se usa document.createEvent como fallback.
+     */
+    function dispatchChange(input) {
+        if (!input || typeof input.dispatchEvent !== 'function') {
+            return;
+        }
+        var event = null;
+        try {
+            if (typeof window.Event === 'function') {
+                event = new Event('change', { bubbles: true });
+            }
+        } catch (err) {
+            event = null;
+        }
+        if (!event) {
+            try {
+                event = document.createEvent('Event');
+                if (typeof event.initEvent === 'function') {
+                    event.initEvent('change', true, true);
+                }
+            } catch (err2) {
+                event = null;
+            }
+        }
+        if (event) {
+            input.dispatchEvent(event);
+        }
+    }
 
     function nextId(prefix) {
         instanceCounter += 1;
@@ -114,10 +146,29 @@
     }
 
     function httpJson(url) {
-        return window.fetch(url, {
+        var controller = (typeof window.AbortController === 'function')
+            ? new window.AbortController() : null;
+        var timeoutId = null;
+        var options = {
             credentials: 'same-origin',
             headers: { 'Accept': 'application/json' }
-        }).then(function (response) {
+        };
+        if (controller) {
+            options.signal = controller.signal;
+            timeoutId = window.setTimeout(function () {
+                controller.abort();
+            }, HTTP_TIMEOUT_MS);
+        }
+
+        function clearTimer() {
+            if (timeoutId !== null) {
+                window.clearTimeout(timeoutId);
+                timeoutId = null;
+            }
+        }
+
+        return window.fetch(url, options).then(function (response) {
+            clearTimer();
             if (response.status === 401) {
                 redirectToLogin();
                 var authError = new Error('session_expired');
@@ -129,10 +180,16 @@
             }
             return response.json();
         }).then(function (data) {
+            clearTimer();
             if (!data || data.ok !== true || !Array.isArray(data.clientes)) {
                 throw new Error('bad_payload');
             }
             return data.clientes.filter(isClient).map(normalize);
+        }).catch(function (err) {
+            // Cubre tanto errores HTTP/JSON como la eliminación por timeout.
+            // En caso de abort el caller cae a los recientes locales.
+            clearTimer();
+            throw err;
         });
     }
 
@@ -205,6 +262,11 @@
             state.selectedName = typeof initial.nombre === 'string' ? initial.nombre : '';
         } else if (initial !== undefined && initial !== null && initial !== '') {
             state.selectedId = parseInt(String(initial), 10) || 0;
+        }
+        // El valor inicial del servidor debe quedar reflejado en el hidden,
+        // venga como id o como objeto {id, nombre}.
+        if (hiddenInput && state.selectedId) {
+            hiddenInput.value = String(state.selectedId);
         }
 
         function findIn(list, id) {
@@ -299,13 +361,7 @@
             }
             setVisible(client.nombre);
             rememberRecent(client);
-            if (hiddenInput) {
-                try {
-                    hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
-                } catch (err) {
-                    /* navegador sin Event constructor: el valor ya quedó seteado */
-                }
-            }
+            dispatchChange(hiddenInput);
         }
 
         function showLoading(container, text) {
@@ -622,6 +678,7 @@
                         hiddenInput.value = '';
                     }
                     setVisible('Seleccionar cliente');
+                    dispatchChange(hiddenInput);
                     return;
                 }
                 var client = findIn(state.all, id) || findIn(state.recent, id);
@@ -689,6 +746,10 @@
                 local.forEach(ensureOption);
             }
         });
+
+        // El valor inicial también se notifica: ningún consumidor debe quedar
+        // con el botón deshabilitado por no haber recibido el change inicial.
+        dispatchChange(hiddenInput);
 
         return {
             refresh: function () {
