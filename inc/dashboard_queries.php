@@ -386,3 +386,413 @@ if (!function_exists('dashboard_hbar_rows')) {
         return ['items' => $items, 'max' => $max];
     }
 }
+
+/* ------------------------------------------------------------------------- *
+ * Dashboard v3 (WP-82a — contrato § 13.4 y brief § 4.1).
+ *
+ * Las funciones nuevas trabajan sobre un "período" que se deriva de los
+ * filtros: desde/hasta explícitos, año, o —si no hay rango— los últimos 30
+ * días. Los tickets "creados" se cuentan por t.fecha con
+ * ticket_filters_where(); los "finalizados" se cuentan por su fecha de
+ * resolución efectiva (fecha_cierre para Cerrado, fecha_resolucion para
+ * Resuelto) aplicando los mismos filtros de cliente/categoría/prioridad/estado
+ * pero **sin** el filtro de fecha de creación (ni el tab "recientes").
+ * Todas las consultas son agregadas y con parámetros preparados: sin N+1.
+ * ------------------------------------------------------------------------- */
+
+if (!function_exists('dashboard_default_period')) {
+    /** Período por defecto del dashboard v3: últimos 30 días (inclusivos). */
+    function dashboard_default_period(): array
+    {
+        $hoy = new DateTimeImmutable('today');
+
+        return [
+            'preset' => '30d',
+            'label' => 'Últimos 30 días',
+            'desde' => $hoy->modify('-29 days')->format('Y-m-d'),
+            'hasta' => $hoy->format('Y-m-d'),
+            'days' => 30,
+        ];
+    }
+}
+
+if (!function_exists('dashboard_period_range')) {
+    /**
+     * Rango efectivo del dashboard.
+     *
+     * Prioridad: desde/hasta explícitos > year > últimos 30 días.
+     * Devuelve desde, hasta (Y-m-d), days (inclusivo, mínimo 1), preset
+     * ('custom'|'year'|'30d'), label y default (true cuando se aplicó el
+     * período por defecto).
+     */
+    function dashboard_period_range(array $filters): array
+    {
+        $hoy = (new DateTimeImmutable('today'))->format('Y-m-d');
+        $desdeRaw = ticket_valid_date($filters['desde'] ?? null);
+        $hastaRaw = ticket_valid_date($filters['hasta'] ?? null);
+        $year = null;
+        if (isset($filters['year']) && is_scalar($filters['year']) && !is_bool($filters['year'])) {
+            $candidate = (int) $filters['year'];
+            if ($candidate >= 2000 && $candidate <= 2100) {
+                $year = $candidate;
+            }
+        }
+
+        if ($desdeRaw !== null || $hastaRaw !== null) {
+            $desde = $desdeRaw ?? $hastaRaw;
+            $hasta = $hastaRaw ?? $hoy;
+            if ($hasta < $desde) {
+                [$desde, $hasta] = [$hasta, $desde];
+            }
+            $preset = 'custom';
+            $label = $desde . ' al ' . $hasta;
+        } elseif ($year !== null) {
+            $desde = sprintf('%04d-01-01', $year);
+            $hasta = sprintf('%04d-12-31', $year);
+            if ($hasta > $hoy) {
+                $hasta = $hoy;
+            }
+            if ($hasta < $desde) {
+                $hasta = $desde;
+            }
+            $preset = 'year';
+            $label = (int) date('Y') === $year ? 'Este año' : 'Año ' . $year;
+        } else {
+            $default = dashboard_default_period();
+            $desde = (string) $default['desde'];
+            $hasta = (string) $default['hasta'];
+            $preset = '30d';
+            $label = (string) $default['label'];
+        }
+
+        $inicio = DateTimeImmutable::createFromFormat('!Y-m-d', $desde);
+        $fin = DateTimeImmutable::createFromFormat('!Y-m-d', $hasta);
+        if (!$inicio instanceof DateTimeImmutable || !$fin instanceof DateTimeImmutable) {
+            $default = dashboard_default_period();
+            $desde = (string) $default['desde'];
+            $hasta = (string) $default['hasta'];
+            $inicio = DateTimeImmutable::createFromFormat('!Y-m-d', $desde);
+            $fin = DateTimeImmutable::createFromFormat('!Y-m-d', $hasta);
+            $preset = '30d';
+            $label = (string) $default['label'];
+        }
+        $days = max(1, (int) $inicio->diff($fin)->format('%a') + 1);
+
+        return [
+            'desde' => $desde,
+            'hasta' => $hasta,
+            'days' => $days,
+            'preset' => $preset,
+            'label' => $label,
+            'default' => $preset === '30d',
+        ];
+    }
+}
+
+if (!function_exists('dashboard_creation_filters')) {
+    /**
+     * Filtros para la serie de "creados": el período se aplica sobre t.fecha.
+     * Se ignoran year (ya cubierto por el rango) y tab (el dashboard v3 no
+     * usa tabs; "recientes" volvería a filtrar por fecha de creación).
+     */
+    function dashboard_creation_filters(array $filters, array $range): array
+    {
+        $result = $filters;
+        unset($result['year'], $result['tab']);
+        $result['desde'] = (string) ($range['desde'] ?? '');
+        $result['hasta'] = (string) ($range['hasta'] ?? '');
+
+        return $result;
+    }
+}
+
+if (!function_exists('dashboard_resolution_date_sql')) {
+    /**
+     * Fecha de resolución efectiva: fecha_cierre para Cerrado (con fallback a
+     * fecha_resolucion) y fecha_resolucion para el resto (Resuelto).
+     */
+    function dashboard_resolution_date_sql(): string
+    {
+        return "CASE WHEN e.nombre = 'Cerrado' THEN COALESCE(t.fecha_cierre, t.fecha_resolucion) "
+            . 'ELSE t.fecha_resolucion END';
+    }
+}
+
+if (!function_exists('dashboard_finalized_where')) {
+    /**
+     * WHERE para finalizados del período, sin filtro de fecha de creación.
+     * Devuelve [fragmento WHERE, parámetros]. Requiere los joins de estados
+     * (e) y clientes (c) que usa ticket_filters_where para q.
+     */
+    function dashboard_finalized_where(array $filters, array $range): array
+    {
+        $result = $filters;
+        unset($result['year'], $result['desde'], $result['hasta'], $result['tab']);
+        [$where, $params] = ticket_filters_where($result);
+        $where .= " AND e.nombre IN ('Resuelto', 'Cerrado')"
+            . ' AND ' . dashboard_resolution_date_sql() . ' BETWEEN ? AND ?';
+        $params[] = (string) ($range['desde'] ?? '');
+        $params[] = (string) ($range['hasta'] ?? '');
+
+        return [$where, $params];
+    }
+}
+
+if (!function_exists('dashboard_open_now')) {
+    /**
+     * Abiertos ahora: total global de tickets en estados no finales, desglose
+     * por estado (orden de estados.orden) y antigüedad del más viejo.
+     *
+     * Claves: total, by_estado[id,nombre,color_hex,total], oldest_days.
+     */
+    function dashboard_open_now(): array
+    {
+        $stmt = db()->query(
+            'SELECT e.id, e.nombre, e.color_hex, COUNT(t.id) AS total '
+            . 'FROM estados e LEFT JOIN tickets t ON t.estado_id = e.id '
+            . 'WHERE e.es_final = 0 GROUP BY e.id, e.nombre, e.color_hex, e.orden '
+            . 'ORDER BY e.orden ASC, e.nombre ASC'
+        );
+        $byEstado = [];
+        $total = 0;
+        foreach ($stmt->fetchAll() as $fila) {
+            $cantidad = (int) ($fila['total'] ?? 0);
+            $total += $cantidad;
+            $byEstado[] = [
+                'id' => (int) ($fila['id'] ?? 0),
+                'nombre' => (string) ($fila['nombre'] ?? ''),
+                'color_hex' => dashboard_safe_hex($fila['color_hex'] !== null ? (string) $fila['color_hex'] : null),
+                'total' => $cantidad,
+            ];
+        }
+
+        $oldest = db()->query(
+            'SELECT DATEDIFF(CURDATE(), MIN(t.fecha)) FROM tickets t '
+            . 'JOIN estados e ON e.id = t.estado_id WHERE e.es_final = 0'
+        )->fetchColumn();
+        $oldestDays = $oldest === false || $oldest === null ? null : max(0, (int) $oldest);
+
+        return ['total' => $total, 'by_estado' => $byEstado, 'oldest_days' => $oldestDays];
+    }
+}
+
+if (!function_exists('dashboard_period_stats')) {
+    /**
+     * KPIs del período filtrado.
+     *
+     * Claves: creados, finalizados, resueltos, cerrados, finalizados_pct,
+     * tiempo_medio, tiempo_mediana, tiempo_n, dias, promedio_diario.
+     * finalizados_pct y promedio_diario son porcentaje/cantidad por día; el
+     * porcentaje se expresa 0–100, igual que dashboard_stats().
+     */
+    function dashboard_period_stats(array $filters): array
+    {
+        $range = dashboard_period_range($filters);
+        $dias = (int) $range['days'];
+
+        [$where, $params] = ticket_filters_where(dashboard_creation_filters($filters, $range));
+        $stmt = db()->prepare(
+            'SELECT COUNT(*) FROM tickets t JOIN estados e ON e.id = t.estado_id '
+            . 'JOIN clientes c ON c.id = t.cliente_id WHERE ' . $where
+        );
+        $stmt->execute($params);
+        $creados = (int) $stmt->fetchColumn();
+
+        [$finalWhere, $finalParams] = dashboard_finalized_where($filters, $range);
+        $base = ' FROM tickets t JOIN estados e ON e.id = t.estado_id '
+            . 'JOIN clientes c ON c.id = t.cliente_id WHERE ' . $finalWhere;
+        $stmt = db()->prepare(
+            'SELECT SUM(CASE WHEN e.nombre = \'Resuelto\' THEN 1 ELSE 0 END) AS resueltos, '
+            . "SUM(CASE WHEN e.nombre = 'Cerrado' THEN 1 ELSE 0 END) AS cerrados" . $base
+        );
+        $stmt->execute($finalParams);
+        $fila = $stmt->fetch();
+        $resueltos = (int) ($fila['resueltos'] ?? 0);
+        $cerrados = (int) ($fila['cerrados'] ?? 0);
+        $finalizados = $resueltos + $cerrados;
+
+        // Días de resolución de los finalizados del período (una sola consulta).
+        $stmt = db()->prepare(
+            'SELECT DATEDIFF(t.fecha_resolucion, t.fecha) AS dias' . $base
+            . ' AND t.fecha_resolucion IS NOT NULL ORDER BY dias ASC'
+        );
+        $stmt->execute($finalParams);
+        $diasResolucion = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+        $tiempoN = count($diasResolucion);
+        $medio = $tiempoN > 0 ? (float) (array_sum($diasResolucion) / $tiempoN) : null;
+        $mediana = null;
+        if ($tiempoN > 0) {
+            $mitad = intdiv($tiempoN, 2);
+            $mediana = $tiempoN % 2 === 1
+                ? (float) $diasResolucion[$mitad]
+                : (float) (($diasResolucion[$mitad - 1] + $diasResolucion[$mitad]) / 2);
+        }
+
+        return [
+            'creados' => $creados,
+            'finalizados' => $finalizados,
+            'resueltos' => $resueltos,
+            'cerrados' => $cerrados,
+            'finalizados_pct' => $creados > 0 ? ($finalizados / $creados) * 100 : 0.0,
+            'tiempo_medio' => $medio,
+            'tiempo_mediana' => $mediana,
+            'tiempo_n' => $tiempoN,
+            'dias' => $dias,
+            'promedio_diario' => (float) ($creados / max($dias, 1)),
+        ];
+    }
+}
+
+if (!function_exists('dashboard_daily')) {
+    /**
+     * Pulso diario: creados vs finalizados. Hasta 120 días un punto por día
+     * (clave Y-m-d, etiqueta dd/mm); más de 120 días, un punto por mes
+     * (clave YYYY-MM, etiqueta Mmm). Se incluyen los días/meses sin datos.
+     *
+     * Claves: bucket, days[key,label,creados,finalizados], max.
+     */
+    function dashboard_daily(array $filters): array
+    {
+        $range = dashboard_period_range($filters);
+        $bucket = (int) $range['days'] <= 120 ? 'day' : 'month';
+        $creadosExpr = $bucket === 'day' ? 'DATE(t.fecha)' : "DATE_FORMAT(t.fecha, '%Y-%m')";
+        $resExpr = dashboard_resolution_date_sql();
+        $finalizadosExpr = $bucket === 'day'
+            ? 'DATE(' . $resExpr . ')'
+            : "DATE_FORMAT(" . $resExpr . ", '%Y-%m')";
+
+        $joins = ' FROM tickets t JOIN estados e ON e.id = t.estado_id '
+            . 'JOIN clientes c ON c.id = t.cliente_id ';
+
+        [$where, $params] = ticket_filters_where(dashboard_creation_filters($filters, $range));
+        $stmt = db()->prepare('SELECT ' . $creadosExpr . ' AS clave, COUNT(*) AS total'
+            . $joins . 'WHERE ' . $where . ' GROUP BY clave');
+        $stmt->execute($params);
+        $creadosPorClave = [];
+        foreach ($stmt->fetchAll() as $fila) {
+            $creadosPorClave[(string) $fila['clave']] = (int) $fila['total'];
+        }
+
+        [$finalWhere, $finalParams] = dashboard_finalized_where($filters, $range);
+        $stmt = db()->prepare('SELECT ' . $finalizadosExpr . ' AS clave, COUNT(*) AS total'
+            . $joins . 'WHERE ' . $finalWhere . ' GROUP BY clave');
+        $stmt->execute($finalParams);
+        $finalizadosPorClave = [];
+        foreach ($stmt->fetchAll() as $fila) {
+            $finalizadosPorClave[(string) $fila['clave']] = (int) $fila['total'];
+        }
+
+        $meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+        $inicio = DateTimeImmutable::createFromFormat('!Y-m-d', (string) $range['desde']);
+        $fin = DateTimeImmutable::createFromFormat('!Y-m-d', (string) $range['hasta']);
+        $puntos = [];
+        $max = 0;
+
+        if ($bucket === 'day') {
+            for ($cursor = $inicio; $cursor !== false && $cursor <= $fin; $cursor = $cursor->modify('+1 day')) {
+                $clave = $cursor->format('Y-m-d');
+                $creados = (int) ($creadosPorClave[$clave] ?? 0);
+                $finalizados = (int) ($finalizadosPorClave[$clave] ?? 0);
+                $max = max($max, $creados, $finalizados);
+                $puntos[] = [
+                    'key' => $clave,
+                    'label' => $cursor->format('d/m'),
+                    'creados' => $creados,
+                    'finalizados' => $finalizados,
+                ];
+            }
+        } else {
+            $primerMes = DateTimeImmutable::createFromFormat('!Y-m-d', substr((string) $range['desde'], 0, 7) . '-01');
+            $ultimoMes = DateTimeImmutable::createFromFormat('!Y-m-d', substr((string) $range['hasta'], 0, 7) . '-01');
+            for ($cursor = $primerMes; $cursor !== false && $cursor <= $ultimoMes; $cursor = $cursor->modify('+1 month')) {
+                $clave = $cursor->format('Y-m');
+                $creados = (int) ($creadosPorClave[$clave] ?? 0);
+                $finalizados = (int) ($finalizadosPorClave[$clave] ?? 0);
+                $max = max($max, $creados, $finalizados);
+                $puntos[] = [
+                    'key' => $clave,
+                    'label' => $meses[(int) $cursor->format('n') - 1],
+                    'creados' => $creados,
+                    'finalizados' => $finalizados,
+                ];
+            }
+        }
+
+        return ['bucket' => $bucket, 'days' => $puntos, 'max' => $max];
+    }
+}
+
+if (!function_exists('dashboard_status')) {
+    /**
+     * Tickets creados en el período agrupados por estado actual.
+     * Claves por fila: id, nombre, color_hex, total, pct (0–100 sobre el
+     * total creado del período). Orden por estados.orden.
+     */
+    function dashboard_status(array $filters): array
+    {
+        $range = dashboard_period_range($filters);
+        [$where, $params] = ticket_filters_where(dashboard_creation_filters($filters, $range));
+        $stmt = db()->prepare(
+            'SELECT e.id, e.nombre, e.color_hex, COUNT(*) AS total FROM tickets t '
+            . 'JOIN estados e ON e.id = t.estado_id '
+            . 'JOIN clientes c ON c.id = t.cliente_id WHERE ' . $where
+            . ' GROUP BY e.id, e.nombre, e.color_hex, e.orden ORDER BY e.orden ASC, e.nombre ASC'
+        );
+        $stmt->execute($params);
+        $filas = $stmt->fetchAll();
+
+        $total = 0;
+        foreach ($filas as $fila) {
+            $total += (int) ($fila['total'] ?? 0);
+        }
+        $items = [];
+        foreach ($filas as $fila) {
+            $cantidad = (int) ($fila['total'] ?? 0);
+            $items[] = [
+                'id' => (int) ($fila['id'] ?? 0),
+                'nombre' => (string) ($fila['nombre'] ?? ''),
+                'color_hex' => dashboard_safe_hex($fila['color_hex'] !== null ? (string) $fila['color_hex'] : null),
+                'total' => $cantidad,
+                'pct' => $total > 0 ? ($cantidad / $total) * 100 : 0.0,
+            ];
+        }
+
+        return $items;
+    }
+}
+
+if (!function_exists('dashboard_recent_activity')) {
+    /**
+     * Últimos comentarios/eventos de ticket_comentarios (1–20).
+     * Claves: id, ticket_id, titulo, usuario, tipo, comentario, creado_en.
+     * usuario = username o 'Sistema' cuando no hay usuario (ej. cierre auto).
+     */
+    function dashboard_recent_activity(int $limit = 6): array
+    {
+        $limit = max(1, min($limit, 20));
+        $stmt = db()->prepare(
+            'SELECT tc.id, tc.ticket_id, t.titulo, COALESCE(u.username, \'Sistema\') AS usuario, '
+            . 'tc.tipo, tc.comentario, tc.creado_en FROM ticket_comentarios tc '
+            . 'JOIN tickets t ON t.id = tc.ticket_id '
+            . 'LEFT JOIN usuarios u ON u.id = tc.usuario_id '
+            . 'ORDER BY tc.creado_en DESC, tc.id DESC LIMIT ?'
+        );
+        $stmt->bindValue(1, $limit, PDO::PARAM_INT);
+        $stmt->execute();
+
+        $items = [];
+        foreach ($stmt->fetchAll() as $fila) {
+            $items[] = [
+                'id' => (int) ($fila['id'] ?? 0),
+                'ticket_id' => (string) ($fila['ticket_id'] ?? ''),
+                'titulo' => (string) ($fila['titulo'] ?? ''),
+                'usuario' => ($fila['usuario'] ?? null) === null ? null : (string) $fila['usuario'],
+                'tipo' => (string) ($fila['tipo'] ?? ''),
+                'comentario' => (string) ($fila['comentario'] ?? ''),
+                'creado_en' => (string) ($fila['creado_en'] ?? ''),
+            ];
+        }
+
+        return $items;
+    }
+}
