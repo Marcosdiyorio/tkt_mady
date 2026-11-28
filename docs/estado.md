@@ -49,7 +49,7 @@
 | WP-74 | Modal ABM | OK | 1 | a785f13 | + fix e2a5802; F-019 |
 | WP-75 | Cron + fallback login + deploy | OK | 1 | ed15334 | 25/25; F-018 |
 | WP-76a | Tests, suite v2 y regresión | OK | 1 | 5dc3da2 + fixes | 23 suites, 0 fail; F-020 |
-| WP-76b | QA visual y seguridad v2 | OK | 2 | — | Docs §8/§7; F-021..F-023 |
+| WP-76b | QA visual y seguridad v2 | OK | 2 | 843c3f7 | Docs §8/§7; F-021..F-023 |
 | WP-61 | Smoke productivo | PENDIENTE-USUARIO | 0 | — | Requiere FTP/acceso |
 
 ## Entorno verificado
