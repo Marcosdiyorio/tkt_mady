@@ -114,7 +114,7 @@ if (!function_exists('config_catalogos_safe_color')) {
             return strtolower(trim($raw));
         }
 
-        return '#4f7cff';
+        return '#1F6F5F';
     }
 }
 
