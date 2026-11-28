@@ -1,4 +1,4 @@
-# tkt Mady — Brief de diseño v3
+# tkt Mady — Brief de diseño v3/v4
 
 **Producto:** tkt Mady, mesa de tickets de soporte para una empresa de servicios de
 impresión y TI.
@@ -7,9 +7,10 @@ desktop y celular.
 **Trabajo principal:** ver qué requiere atención ahora, registrar y resolver
 tickets rápido, y conservar un historial confiable.
 
-Este documento es la fuente de verdad visual para la oleada v3. Las páginas y
-componentes deben seguirlo; si algo no está acá, se resuelve con los principios
-de abajo, no inventando un estilo nuevo.
+Este documento es la fuente de verdad visual para la oleada v3 y los ajustes
+v4. Las páginas y componentes deben seguirlo; si algo no está acá, se resuelve
+con los principios de abajo, no inventando un estilo nuevo. Las paletas v4
+tienen su fuente de verdad en `docs/paletas.md`.
 
 ---
 
@@ -147,6 +148,28 @@ que pills, donuts y tablas usen la misma paleta:
 | Media | `#E4A13A` |
 | Alta | `#C95549` |
 
+### 2.4 Paletas v4
+
+La apariencia es **global** (Configuración → Apariencia, solo admin) y se
+resuelve en servidor con `data-palette`. El modo claro/oscuro sigue siendo por
+navegador con `data-theme`.
+
+| Paleta | Carácter | Fuente |
+|---|---|---|
+| **Verde** | Eucalipto, petróleo, marigold, coral. La actual. | v3 |
+| **Azul** | Frío y técnico; azul profundo con ámbar de señal. | v4 |
+| **Sepia** | Papel de archivo, tinta cálida, mostaza. | v4 |
+| **Mady** | Negro/violeta/naranja/cian; dark fiel a `desa/diyorio` + variante clara derivada. | `desa/diyorio` |
+
+- Tokens exactos, orden de cascada y contraste AA: **`docs/paletas.md`**.
+- No se cambian componentes, tipografías ni los colores de estados/prioridades
+  de la DB. Las paletas solo redefinen tokens.
+- La marca se conserva en Verde/Azul/Sepia. Mady oscuro puede usar
+  `mark-mady.svg` (violeta/cian/naranja) si QA lo requiere.
+- El login también carga la paleta global, sin flash.
+- Prohibido: leer la paleta de localStorage/cookie, agregar una quinta paleta o
+  permitir valores fuera de `verde|azul|sepia|mady`.
+
 ---
 
 ## 3. Tipografía
@@ -199,7 +222,7 @@ que pills, donuts y tablas usen la misma paleta:
 ┌ header ───────────────────────────────────────────────────────────────┐
 │ marca   Dashboard Tickets Carga rápida Carga completa   user Salir ⚙ ☾ │
 ├───────────────────────────────────────────────────────────────────────┤
-│ Pulso de la operación                         Últimos 30 días         │
+│ Últimos 30 días                                      [Personalizar]   │
 │                                                                       │
 │ ┌ Abiertos ahora (5) ──────────┐ ┌ Creados ┐ ┌ Cerrados ┐ ┌ Tiempo ┐ │
 │ │ 12                            │ │ 34     │ │ 29      │ │ 2,4 d  │ │
@@ -213,19 +236,18 @@ que pills, donuts y tablas usen la misma paleta:
 │ └───────────────────────────────────────┘ └────────────────────────┘ │
 │                                                                       │
 │ ┌ Clientes (4) ┐ ┌ Categorías (4) ┐ ┌ Movimientos recientes (4) ──┐ │
-│ │ top 5 barras │ │ top 5 barras   │ │ últimos 6 eventos + link     │ │
+│ │ top 5 barras │ │ top 5 barras   │ │ últimos 6, scroll interno    │ │
 │ └──────────────┘ └────────────────┘ └─────────────────────────────┘ │
 │                                                                       │
 │ ┌ Histórico por año (12) ──────────────────────────────────────────┐ │
 │ │ 2023 · 2024 · 2025 · 2026, barras compactas                      │ │
 │ └──────────────────────────────────────────────────────────────────┘ │
-│                                                                       │
-│ Período: últimos 30 días                         [Personalizar]       │
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Por defecto:** últimos 30 días. El filtro no está arriba: se abre desde una
-  barra de período al pie del dashboard.
+- **Sin hero:** no hay “Pulso de la operación” ni subtítulo.
+- **Por defecto:** últimos 30 días. El chip de período y “Personalizar” están
+  en la primera fila; no hay barra de período al pie.
 - **Sin banners** de pendientes ni de tickets. El acceso a Tickets vive como
   link discreto dentro del panel “Abiertos ahora”.
 - **KPI Abiertos ahora:** global (no depende del período); desglose por estado.
@@ -235,11 +257,13 @@ que pills, donuts y tablas usen la misma paleta:
 - **Ahora:** barra segmentada por estado + donut de prioridad.
 - **Movimientos recientes:** últimos 6 eventos de `ticket_comentarios` /
   `historial_tickets`, con tipo, ticket, usuario y tiempo relativo; link a
-  `tickets.php?q=T0001`.
+  `tickets.php?q=T0001`. **Scroll interno** en desktop, con la misma altura que
+  “Top clientes” y “Top categorías”; en mobile fluye con la página.
 - **Histórico por año:** todos los años; no depende del período.
-- **Barra de período al pie:** “Período: últimos 30 días” + “Personalizar”
-  (rojo si hay filtros activos). Modal con presets: 7 días, 30 días, este año,
-  todo, personalizado; cliente, categoría, prioridad, estado.
+- **Fila superior:** chip “Últimos 30 días” (o el período activo) y
+  “Personalizar” (rojo si hay filtros activos). Abre el modal con presets:
+  7 días, 30 días, este año, todo, personalizado; cliente, categoría,
+  prioridad, estado.
 
 ### 4.2 Tickets (wireframe)
 
@@ -329,12 +353,17 @@ que pills, donuts y tablas usen la misma paleta:
 ## 7. Criterios de aceptación visual
 
 - 360, 390, 768, 1024, 1440; claro y oscuro; sin overflow horizontal.
-- Dashboard por defecto en “últimos 30 días”, filtro en modal desde barra
-  inferior, sin banners.
+- Dashboard por defecto en “últimos 30 días”, chip + Personalizar arriba, sin
+  hero, sin barra al pie y sin banners; actividad con scroll interno.
+- Carga rápida sin espacio extra después del cliente y sin scroll de página en
+  1280×800/1440×900.
 - Tickets con Reciente por defecto, sin columna Acción, cliente sin cortes de
   una letra, badge de abiertos oculto con filtros activos.
-- Configuración solo por engranaje, entre Salir y tema.
+- Configuración solo por engranaje, entre Salir y tema; sección Apariencia con
+  Verde/Azul/Sepia/Mady aplicada globalmente.
 - Tipografía y paleta aplicadas en login, dashboard, tickets, cargas, config,
-  modales y tablas.
+  modales y tablas; contraste AA en las cuatro paletas.
+- Navegación sin cuelgues con una request de IA en curso y “Procesar con IA”
+  funcionando al primer clic.
 - Capturas en `/tmp/opencode` y checklist en `docs/qa-visual.md`.
 - Sin secretos ni dependencias externas en runtime; fuentes locales.

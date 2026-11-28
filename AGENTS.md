@@ -5,6 +5,7 @@ Este archivo aplica a todo agente que trabaje en este proyecto.
 ## Antes de tocar nada
 
 1. Leer `docs/plan.md`, `docs/contratos.md`, `docs/estado.md` y `docs/fallas.md`.
+   Para v4, leer además `docs/paletas.md` y `docs/design-brief.md` § 2.4.
 2. Identificar el work package (WP) asignado y respetar su alcance de archivos.
 3. Si el WP no está claro, detenerse y reportar; no inventar contratos.
 

@@ -1087,3 +1087,456 @@ porque no tienen esa columna). El modal no necesita otro endpoint de catálogos.
 - Configuración por engranaje entre Salir y tema; no tab en nav.
 - Tokens/tipografía aplicados a todo el producto; UI kit actualizado.
 - Capturas y checklist en `docs/qa-visual.md`; sin secretos ni CDN.
+
+---
+
+## 14. Ajustes v4 — Dashboard, carga rápida, apariencia y concurrencia
+
+**Vigente desde:** 2026-11-28. **Plan:** `docs/plan.md` § 11.
+**Paletas:** `docs/paletas.md` (fuente de verdad de tokens).
+
+### 14.1 Alcance
+
+Esta sección agrega cuatro frentes sobre la v3 ya cerrada:
+
+1. Ajustes de layout del Dashboard.
+2. Ajuste de espaciado/altura de Carga rápida.
+3. Apariencia global con cuatro paletas.
+4. Corrección de los bloqueos de navegación y del primer clic de “Procesar con IA”.
+
+No se cambian contratos de datos de tickets, filtros, exportación, ABM ni
+cierre automático. No se agregan pantallas fuera de Configuración → Apariencia.
+
+### 14.2 Apariencia
+
+#### 14.2.1 Modelo de datos
+
+Nueva tabla, sin tocar tablas existentes:
+
+```sql
+CREATE TABLE config_apariencia (
+    id TINYINT NOT NULL PRIMARY KEY DEFAULT 1,
+    paleta VARCHAR(20) NOT NULL DEFAULT 'verde',
+    actualizado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+```
+
+- Valores válidos: `verde`, `azul`, `sepia`, `mady`. La columna es `VARCHAR`,
+  no `ENUM`, para permitir crecer sin migración; la validación vive en PHP.
+- Fila única `id=1`. `sql/seed.sql` inserta `(1, 'verde')`.
+- Migración `sql/migrations/2026_11_28_apariencia.sql`: `CREATE TABLE IF NOT
+  EXISTS` + `INSERT ... ON DUPLICATE KEY UPDATE id=id` (idempotente,
+  MariaDB/MySQL).
+- La migración no toca tickets, catálogos, usuarios ni `config_ia`.
+
+#### 14.2.2 Helper `inc/apariencia.php`
+
+API pública, sin output:
+
+```php
+apariencia_palettes(): array
+// [
+//   'verde' => ['label'=>'Verde','description'=>'…','swatches'=>['#…','#…','#…','#…','#…']],
+//   'azul'  => [...], 'sepia' => [...], 'mady' => [...],
+// ]
+
+apariencia_valid(string $paleta): bool
+apariencia_current(): string          // 'verde'|'azul'|'sepia'|'mady'
+apariencia_save(string $paleta): bool // false si inválida o falla la DB
+apariencia_mark(?string $paleta = null): string
+// 'assets/img/mark-mady.svg' para mady; 'assets/img/mark.svg' para el resto
+apariencia_reset_cache(): void        // solo tests
+```
+
+Reglas:
+
+- `apariencia_current()` valida contra el whitelist; cualquier valor raro,
+  tabla ausente o excepción devuelve `'verde'`. Cachea por request.
+- `apariencia_save()` valida, actualiza `config_apariencia(id=1)` con
+  `INSERT ... ON DUPLICATE KEY UPDATE paleta=VALUES(paleta)` y limpia la cache.
+  No registra secretos.
+- No se lee la paleta de `$_GET`, `$_POST`, cookie ni localStorage para
+  renderizar; solo de la DB.
+- La sesión no se usa para la paleta.
+
+#### 14.2.3 Configuración → Apariencia
+
+- `configuracion.php` agrega el tab `apariencia` entre `ia` y `catalogos`:
+  `ia`, `apariencia`, `catalogos`, `usuarios`. Desconocido → `ia`.
+- `views/config/_tabs.php` actualiza su fallback con el mismo orden.
+- El router ya agrega `assets/css/pages/config-{tab}.css`; se crea
+  `config-apariencia.css`.
+- `inc/config/apariencia.php` (acción, antes del layout):
+  - Solo actúa en `POST` con `accion=guardar`.
+  - `csrf_verify()` obligatorio; error → flash + `303` a
+    `configuracion.php?tab=apariencia`.
+  - Lee `paleta`; si no es válida → flash de error, sin guardar.
+  - Guarda, flash ok y `303`. No imprime nada.
+- `views/config/apariencia.php`:
+  - `<form method="post" action="configuracion.php?tab=apariencia">`.
+  - `<fieldset>` con leyenda “Paleta de la aplicación” y cuatro `<label>`
+    radio; `name="paleta"`, `value` válido, `checked` según
+    `apariencia_current()`, `required`.
+  - Cada tarjeta muestra nombre, descripción, cinco muestras y un borde de
+    selección; el radio real es accesible (no `display:none` sin foco).
+  - `<?= csrf_field() ?>`, `<input type="hidden" name="accion" value="guardar">`
+    y botón “Guardar apariencia”.
+  - Nota visible: la apariencia es global; el claro/oscuro es por navegador.
+  - No requiere JS.
+- Solo admin (el router ya hace `require_admin()`). Viewer no ve el tab.
+
+#### 14.2.4 Aplicación en servidor
+
+- `inc/layout_header.php` incluye `inc/apariencia.php` y emite:
+  `<html lang="es" data-theme="light" data-palette="<?= e(apariencia_current()) ?>">`.
+- `index.php` (login standalone) hace lo mismo, aunque no use el layout.
+- La marca usa `apariencia_mark()`:
+  `<img class="mark" src="<?= e(apariencia_mark()) ?>" alt="">`.
+- El script anti-flash de tema sigue tocando **solo** `data-theme`.
+- `assets/css/style.css` incorpora los bloques de `docs/paletas.md` en el orden
+  indicado. No se usan `!important` nuevos.
+
+#### 14.2.5 UI y validación
+
+- El tab se llama **Apariencia** y el botón **Guardar apariencia**.
+- Un POST inválido no cambia la paleta activa.
+- El valor renderizado siempre es uno de los cuatro; el HTML nunca refleja un
+  valor crudo de DB o POST.
+- La paleta se aplica también en login y en el header antes del CSS, sin
+  parpadeo de color.
+- `docs/ui-kit.html` puede mostrar las cuatro paletas con un selector local
+  (sin persistencia) para QA; no es obligatorio para la app.
+
+### 14.3 Dashboard v4
+
+#### 14.3.1 Estructura
+
+- Eliminar por completo:
+
+```html
+<header class="dash-hero">
+  <h1>Pulso de la operación</h1>
+  <p class="dash-hero-sub">Lo que pasó … en el taller.</p>
+</header>
+```
+
+y
+
+```html
+<footer class="period-bar">…</footer>
+```
+
+- Al inicio de `.dashboard-page`, antes de los KPIs, insertar una barra
+  compacta:
+
+```html
+<div class="dash-toolbar">
+  <span class="period-chip" title="…desde… al …hasta…"><?= e($periodoLabel) ?></span>
+  <button type="button" class="btn<?= $filtrosActivos ? ' filter-active' : '' ?>"
+          id="dashFilterOpen" aria-haspopup="dialog"
+          aria-controls="dashboardFilterModal">Personalizar</button>
+</div>
+```
+
+- `#dashFilterOpen` sigue siendo el único disparador del modal
+  `#dashboardFilterModal`; no se duplica el id.
+- El modal, sus presets y `dashboard.js` se conservan.
+- No agregar un `<h1>` nuevo ni un subtítulo. El título de la página sigue en
+  `<title>` y en el nav.
+
+#### 14.3.2 CSS
+
+- `.dash-toolbar`: flex, `justify-content: space-between`, `gap: 12px`,
+  `flex-wrap: wrap`, margen inferior 14 px; chip y botón alineados.
+- `.period-chip` conserva su estilo; el botón usa `.btn` y, con filtros
+  activos, la clase `.filter-active` (rojo de marca).
+- Eliminar `.dash-hero`, `.dash-hero-copy`, `.dash-hero-sub`, `.period-bar`,
+  `.period-bar-copy`, `.period-dates` y sus reglas responsive.
+- En ≤640 el toolbar se apila (`align-items: flex-start`) sin overflow.
+- La card de actividad:
+
+```css
+@media (min-width: 1001px) {
+  .detail-grid { align-items: stretch; }
+  .detail-card { display: flex; flex-direction: column; min-height: 0; }
+  .activity-card { height: var(--detail-h, auto); }
+  .activity-card .activity-list {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 6px;
+  }
+}
+```
+
+- La altura `--detail-h` se calcula con JS (ver 14.3.3). Sin JS o sin medida,
+  la card fluye natural y no se rompe.
+- En ≤1000 la lista no tiene altura fija; las cards se apilan y la lista fluye.
+- Scrollbar discreto con `scrollbar-width: thin` y `scrollbar-color` basado en
+  `--line`/`--muted`; no ocultar el scroll.
+
+#### 14.3.3 `dashboard.js`
+
+Agregar, fuera del `if (!openBtn || !modal) return;` para que no dependa del
+modal:
+
+```js
+function syncDetailHeights() {
+  var grid = document.querySelector('.detail-grid');
+  if (!grid) { return; }
+  if (!window.matchMedia || !window.matchMedia('(min-width: 1001px)').matches) {
+    grid.style.removeProperty('--detail-h');
+    return;
+  }
+  var cards = grid.querySelectorAll('.detail-card:not(.activity-card)');
+  var max = 0;
+  Array.prototype.forEach.call(cards, function (card) {
+    max = Math.max(max, card.getBoundingClientRect().height);
+  });
+  if (max > 0) { grid.style.setProperty('--detail-h', Math.round(max) + 'px'); }
+}
+```
+
+- Ejecutar en `load`, en `document.fonts.ready` (si existe), en `resize` con
+  `requestAnimationFrame` y en `pageshow`.
+- No usar `ResizeObserver` salvo que QA demuestre que hace falta.
+- No medir si `matchMedia('(min-width: 1001px)')` no coincide.
+- El cálculo toma la mayor altura de “Top clientes” y “Top categorías”; la card
+  de actividad adopta esa altura y su lista scrollea.
+- El HTML de la lista lleva `tabindex="0"` y
+  `role="region" aria-label="Movimientos recientes"` para scroll por teclado.
+
+#### 14.3.4 Aceptación
+
+- No aparece “Pulso de la operación” ni “Lo que pasó…” en el HTML.
+- No existe `class="period-bar"` ni `class="dash-hero"`.
+- El chip “Últimos 30 días” (o el período activo) y “Personalizar” están en la
+  primera fila del dashboard.
+- Con 1440×900 y 1280×800, las tres cards de la fila inferior tienen la misma
+  altura y la lista de movimientos scrollea por dentro.
+- Con 390 px, las cards se apilan, sin scroll horizontal y sin altura fija.
+
+### 14.4 Carga rápida v4
+
+#### 14.4.1 Espaciado
+
+- Eliminar `.qr-page .qr-client-field { margin-bottom: 18px; }`.
+- Normalizar el ritmo vertical de la columna izquierda con `gap` en vez de
+  márgenes dobles:
+
+```css
+.qr-page .qr-left { gap: 12px; }
+.qr-page .qr-left h1,
+.qr-page .qr-left .lead,
+.qr-page .qr-client-field,
+.qr-page .qr-text-field,
+.qr-page #btnProcess,
+.qr-page .hint-bottom { margin: 0; }
+```
+
+- El espacio después de elegir cliente debe ser el mismo `gap` de 12 px que
+  entre el resto de los bloques; no debe quedar un hueco de 18–30 px.
+- El `.cp-panel` del picker sigue `position:absolute`; no debe reservar altura.
+- `.qr-error:empty` sigue sin ocupar espacio.
+
+#### 14.4.2 Altura y viewport
+
+- `.qr-page .layout { align-items: stretch; }`.
+- `.qr-page .right-panel { min-height: clamp(320px, 46vh, 460px); }`.
+- `.qr-page .qr-text-field textarea { min-height: 140px; }` en desktop y
+  120 px en ≤640; `rows="6"` en `carga_rapida.php`.
+- `.qr-page .steps { margin: 0 0 12px; padding: 0 0 10px; }`.
+- `.qr-page .qr-left { padding: 20px 22px 18px; }`.
+- En ≤960, `right-panel` mínimo 340 px; en ≤640, 300 px.
+- No cambiar IDs, `name`, orden de campos, `$pageCss`, `$pageJs` ni la lógica de
+  `quick-ticket.js`/`client-picker.js` (eso es WP-93).
+
+#### 14.4.3 Aceptación
+
+- 1440×900 y 1280×800, claro/oscuro, con y sin cliente seleccionado:
+  `document.scrollingElement.scrollHeight <= window.innerHeight + 1`.
+- No hay scroll horizontal en 360/390/768/1024.
+- El espacio entre el picker y “Texto libre” es visualmente uniforme.
+- A 1024×768 se acepta scroll vertical mínimo, nunca horizontal.
+- Los formularios, el picker y “Procesar con IA” siguen funcionando.
+
+### 14.5 Navegación y lock de sesión
+
+#### 14.5.1 Causa raíz
+
+PHP mantiene el lock exclusivo del archivo de sesión hasta que termina el
+request. `api/quick_ticket.php` llama a Groq (hasta 25 s) con la sesión abierta;
+`api/auth.php` corre el cierre automático antes de terminar. Cualquier otra
+pestaña/request del mismo usuario queda esperando el lock: la navegación “se
+cuelga” y vuelve a funcionar cuando el request lento termina.
+
+#### 14.5.2 Helper y headers
+
+En `inc/helpers.php`:
+
+```php
+function session_release(): void
+{
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
+}
+```
+
+- `session_start_safe()` llama una sola vez a `send_no_store_headers()` (o
+  emite los headers inline con un flag estático), antes de cualquier salida:
+
+```text
+Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+Pragma: no-cache
+Expires: 0
+```
+
+- `inc/response.php` `json_response()` llama `session_release()` antes de
+  `http_response_code()`/`echo` y agrega los mismos headers `no-store`.
+- No se libera la sesión antes de `require_login()`, `require_admin()` ni
+  `csrf_require()`.
+
+#### 14.5.3 Endpoints
+
+- `api/quick_ticket.php`: después de validar y de escribir
+  `$_SESSION['_groq_calls']`, llamar `session_release()` **antes** de
+  `groq_suggest()`. No volver a escribir en `$_SESSION` después.
+- `api/auth.php`: después de `login_user()` y `login_throttle_clear()`, llamar
+  `session_release()` **antes** de `ticket_auto_close_if_needed()`. El cierre
+  automático no debe bloquear el redirect/login.
+- `api/get_clients.php`: `session_release()` después de `require_login()` y
+  antes de la consulta; es solo lectura.
+- Cualquier otro endpoint que haga trabajo pesado o llame a un servicio externo
+  debe liberar la sesión después del guard/CSRF y antes del trabajo, siempre que
+  no necesite escribir sesión después.
+- `api/save_ticket.php`, `api/update_ticket.php`, `api/ticket_detail.php`,
+  `api/comentar.php`, etc. solo liberan si no escriben sesión; no cambiar su
+  lógica de negocio.
+
+#### 14.5.4 Front-end
+
+- `client-picker.js` `httpJson()`: timeout de 12 s con `AbortController`; al
+  abortar, limpiar el estado de carga y caer a los recientes locales; no dejar
+  el panel en “Cargando…” para siempre.
+- `quick-ticket.js`:
+  - En `pageshow` con `event.persisted`, resetear `state.busy=false`,
+    `setBusy(false)` y `refreshProcessButton()`; si no hay sugerencia, volver a
+    `empty`; si hay, mantener `filled`.
+  - Recalcular el botón en `pageshow` y `focus`.
+  - Mantener el timeout de 30 s existente y el guard de `state.busy`.
+- No agregar reintentos automáticos ni `setTimeout` que disparen requests.
+
+#### 14.5.5 Aceptación
+
+- `dashboard.php`, `tickets.php` y `api/get_clients.php` responden con
+  `Cache-Control: no-store`.
+- Con una request de IA en curso, otra pestaña puede pedir `dashboard.php` y
+  `api/get_clients.php` sin esperar el lock.
+- Volver con el botón Atrás/Adelante no deja la UI con un spinner ni un botón
+  deshabilitado permanente.
+- No hay warnings/notices por `session_write_close()`.
+
+### 14.6 IA al primer clic
+
+- `procesar()` debe:
+  1. Validar cliente y texto.
+  2. Poner `state.busy=true` y `setBusy(true)` de forma sincrónica.
+  3. Pasar a `loading` y arrancar el timer **antes** de cualquier `await`.
+  4. No ejecutarse dos veces por doble clic.
+- El picker debe dejar `#cliente_id` actualizado y disparar `change` en **todos**
+  los caminos: click en reciente, click en modal, cambio en el select nativo,
+  valor inicial del servidor y reset.
+- Si `new Event('change')` no existe, usar `document.createEvent('Event')` como
+  fallback; nunca dejar el botón deshabilitado tras seleccionar.
+- `refreshProcessButton()` se ejecuta en `change` del hidden, `input` del texto,
+  `pageshow`, `focus` y después de `initClientPicker()`.
+- En el primer clic, el estado `loading` debe ser visible en ≤200 ms y el
+  request debe llegar a `api/quick_ticket.php`; si falla, se muestra el error
+  con “Reintentar” (no se reintenta solo).
+- Con `GROQ_FAKE=1`, 5 ejecuciones consecutivas en contextos nuevos deben
+  completar sin un segundo clic.
+- No cambiar el contrato de `api/quick_ticket.php` ni el formato de la
+  sugerencia.
+
+### 14.7 Matriz de propiedad v4
+
+| WP | Archivos exclusivos |
+|---|---|
+| WP-90 | `dashboard.php`, `assets/css/pages/dashboard.css`, `assets/js/dashboard.js`, `tests/dashboard_view_test.php` |
+| WP-91 | `carga_rapida.php`, `assets/css/pages/carga-rapida.css`, `assets/css/pages/client-picker.css`, `tests/carga_rapida_view_test.php` |
+| WP-92 | `sql/schema.sql`, `sql/seed.sql`, `sql/migrations/2026_11_28_apariencia.sql`, `inc/apariencia.php`, `inc/config/apariencia.php`, `views/config/apariencia.php`, `views/config/_tabs.php`, `configuracion.php`, `inc/layout_header.php`, `index.php`, `assets/css/style.css`, `assets/css/pages/config-apariencia.css`, `assets/img/mark-mady.svg`, `tests/apariencia_test.php` |
+| WP-93 | `inc/helpers.php`, `inc/response.php`, `api/quick_ticket.php`, `api/auth.php`, `api/get_clients.php`, `assets/js/quick-ticket.js`, `assets/js/client-picker.js`, `tests/session_release_test.php`, `tests/navigation_test.php` |
+| WP-94 | `docs/qa-visual.md`, `docs/ui-kit.html`, ajustes solo en `assets/css/pages/*.css` |
+| WP-95 | `docs/deploy.md`, `README.md` |
+
+- WP-90..93 no comparten archivos y pueden ir en paralelo.
+- WP-94 y WP-95 van después.
+- `docs/plan.md`, `docs/contratos.md`, `docs/paletas.md`, `docs/design-brief.md`
+  y `docs/estado.md` los actualiza el orquestador.
+- No tocar `inferencia de datos/`, `tickets_final.csv`, tickets ni otros
+  catálogos.
+
+### 14.8 Tests y Done v4
+
+Tests nuevos:
+
+- `tests/apariencia_test.php` (CLI, solo lectura persistente):
+  - `apariencia_palettes()` tiene 4 claves y swatches.
+  - `apariencia_valid()` acepta las 4 y rechaza `otra`, vacío, mayúsculas.
+  - `apariencia_current()` devuelve una clave válida.
+  - `apariencia_save('azul')` + `apariencia_current()==='azul'` dentro de una
+    transacción con `ROLLBACK`; restaurar cache con `apariencia_reset_cache()`.
+  - `apariencia_mark('mady')` termina en `mark-mady.svg`.
+  - Sin escrituras fuera de la transacción.
+- `tests/dashboard_view_test.php` (HTTP autenticado):
+  - `dashboard.php` 200.
+  - No contiene `Pulso de la operación`, `dash-hero` ni `period-bar`.
+  - Contiene `dash-toolbar`, `period-chip`, `dashFilterOpen` y `activity-list`.
+  - `?periodo=7`, `?periodo=ano`, `?periodo=todo` responden 200.
+- `tests/carga_rapida_view_test.php` (HTTP autenticado):
+  - `carga_rapida.php` 200.
+  - Conserva `cliente-picker`, `cliente_id`, `texto`, `btnProcess`, `btnSave`.
+  - El CSS de la página no tiene `margin-bottom: 18px` en `.qr-client-field` y
+    sí tiene el `gap` de la columna.
+- `tests/session_release_test.php`:
+  - `session_release()` deja `session_status() !== PHP_SESSION_ACTIVE` y
+    conserva `$_SESSION` en memoria.
+  - `api/quick_ticket.php` llama `session_release()` antes de `groq_suggest(`.
+  - `api/auth.php` llama `session_release()` antes de
+    `ticket_auto_close_if_needed(`.
+  - `inc/response.php` llama `session_release()`.
+- `tests/navigation_test.php`:
+  - `api/get_clients.php` y `dashboard.php` devuelven `Cache-Control` con
+    `no-store` (login por curl).
+  - No hay warnings/notices en la respuesta.
+  - Smoke de 20 requests rápidos a `dashboard.php` sin 5xx.
+
+Tests existentes que deben seguir verdes:
+
+```text
+docker compose exec -T web php tests/health.php
+docker compose exec -T web php tests/layout_test.php          # 27/27 o más
+docker compose exec -T web php tests/dashboard_queries_test.php # 60/60 o más
+docker compose exec -T web php tests/login_test.php           # 24/24 o más
+```
+
+No correr `run_all.sh` sobre `tkt_mady` vivo.
+
+### 14.9 Criterios de aceptación v4
+
+- Dashboard sin hero ni barra inferior; chip + Personalizar arriba; actividad
+  con scroll y altura igual a las cards vecinas en desktop.
+- Carga rápida sin espacio extra después del cliente y sin scroll de página en
+  1280×800/1440×900.
+- Configuración → Apariencia guarda y aplica Verde/Azul/Sepia/Mady en login,
+  header y todas las pantallas; el tema claro/oscuro sigue por navegador.
+- Las cuatro paletas cumplen contraste AA en textos y pills; sin `#4f7cff` ni
+  colores viejos hardcodeados.
+- Navegación sin bloqueos con una request de IA en curso; primera pulsación de
+  “Procesar con IA” siempre inicia el procesamiento.
+- Tests puntuales verdes; QA v4 documentado en `docs/qa-visual.md`; sin
+  secretos, CDN ni dependencias nuevas.
+- WP-61 sigue `PENDIENTE-USUARIO`; no se despliega a producción.

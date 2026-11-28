@@ -16,11 +16,18 @@ vacío, corré todo lo que esté `PENDIENTE` en `docs/estado.md` (ignorá los
   automático, WP-70..76).
 - **v3:** leé `docs/plan.md` § 10, `docs/contratos.md` § 13 y
   `docs/design-brief.md` (rediseño UX/UI, WP-80..86).
+- **v4:** leé `docs/plan.md` § 11, `docs/contratos.md` § 14,
+  `docs/paletas.md` y `docs/design-brief.md` § 2.4 (WP-90..95). Si el pedido no
+  aclara versión, ejecutá primero lo `PENDIENTE` de v4 (WP-90..95); no repitas
+  v1–v3.
 - Verificá Gate 0 antes de empezar. **No repitas WP-00 ni WP-01.**
 - Antes de WP-70, hacé backup de la base:
   `docker compose exec -T db mariadb-dump -utkt -ptktpass tkt_mady > storage/backups/tkt_mady_2026-11-28.sql`.
 - Antes de WP-80, prepará las fuentes locales de `docs/design-brief.md`; si no
   hay red, usá fallbacks y dejalo registrado.
+- Antes de WP-92, hacé backup de la base:
+  `docker compose exec -T db mariadb-dump -utkt -ptktpass tkt_mady > storage/backups/tkt_mady_2026-11-28_pre_v4.sql`.
+  La migración v4 solo crea `config_apariencia`; no toca tickets ni catálogos.
 - La suite PHP está pausada por datos reales del usuario. **No corras
   `run_all.sh` sobre `tkt_mady` vivo**; usá una DB de test/snapshot. Para v3
   corré `php -l`, smoke HTTP y QA visual.
@@ -33,6 +40,11 @@ vacío, corré todo lo que esté `PENDIENTE` en `docs/estado.md` (ignorá los
 - Revisá diff, corré `php -l` y los tests del WP. Si pasan, commit
   `wp-XX: <resumen>` y actualizá `docs/estado.md`.
 - Un solo dueño por archivo. No paralelices WPs que comparten archivos.
+- **v4:** WP-90..93 tienen archivos disjuntos y pueden ir en paralelo; si dudás,
+  serializá 90 → 91 → 92 → 93 → 94 → 95. WP-94 y WP-95 van al final.
+- En v4, la apariencia se prueba en login y header (`data-palette`), y los bugs
+  de navegación/IA se verifican con una request de IA en curso y con 5 primeros
+  clics en contextos nuevos. No los tapes con reintentos automáticos.
 - No despliegues a producción. WP-75 actualiza el instructivo; WP-61 queda
   pendiente hasta que el usuario pase FTP/acceso.
 - Si falta la API key de Groq, usá `GROQ_FAKE=1` y dejá la nota; no bloquees.

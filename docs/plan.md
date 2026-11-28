@@ -545,3 +545,90 @@ orquestador. **Brief visual:** `docs/design-brief.md`.
   integrales usar DB de test/snapshot, no `tkt_mady` vivo.
 - No deploy productivo sin FTP/acceso (WP-61).
 - Registrar cada falla en `docs/fallas.md`; máximo 3 intentos por WP.
+
+---
+
+## 11. Oleada 9 — Ajustes v4 (dashboard, carga rápida, apariencia y bugs)
+
+**Fecha:** 2026-11-28. **Estado:** planificada; requiere ejecución del
+orquestador. **Documentos:** `docs/paletas.md` (tokens exactos) y
+`docs/design-brief.md` § 2.4.
+
+### 11.1 Decisiones y alcance
+
+| Tema | Decisión |
+|---|---|
+| Dashboard · encabezado | Eliminar el `<h1>Pulso de la operación</h1>` y el subtítulo “Lo que pasó…”. No reemplazarlos por otro hero. |
+| Dashboard · barra | Dejar el chip “Últimos xx días” arriba, con **Personalizar** al lado. Eliminar la barra de período del pie. |
+| Dashboard · actividad | “Movimientos recientes” scrollea por dentro y su altura coincide con “Top clientes” y “Top categorías” en desktop. |
+| Carga rápida | Quitar el espacio extra después de elegir cliente y hacer que la pantalla entre sin scroll en 1280×800 y 1440×900. |
+| Apariencia | Nueva sección admin en Configuración con 4 paletas: **Verde** (actual), **Azul**, **Sepia**, **Mady**. |
+| Persistencia | Global en DB (`config_apariencia`), aplicada en servidor con `data-palette`. El tema claro/oscuro sigue por navegador. |
+| Mady | Origen `desa/diyorio`: dark fiel (negro/violeta/naranja/cian) + variante clara derivada con AA. |
+| Navegación | Corregir el bloqueo por lock de sesión PHP: liberar sesión antes de Groq/cierre automático y en respuestas JSON; `no-store`. |
+| IA primer clic | Corregir la carrera de estado/picker y blindar el primer clic; no tapar con reintentos. |
+| Tests | Suite integral pausada por datos reales; tests puntuales + HTTP + QA visual sobre DB de test/snapshot. |
+| Deploy | Solo documentación y bundle; WP-61 sigue pendiente de FTP/acceso. |
+
+### 11.2 Interpretaciones explícitas
+
+- “Mantener el cartel ‘Últimos xx días’ arriba” = conservar el `period-chip`
+  existente como único indicador del período visible; las fechas exactas van en
+  `title`/`aria-label` y en el modal.
+- “Personalizar a su lado” = misma fila, alineado a la derecha; en mobile se
+  apila sin romper el chip.
+- “Eliminar la barra inferior” = eliminar `<footer class="period-bar">` y sus
+  estilos; el modal de filtros se conserva y se sigue abriendo desde
+  `#dashFilterOpen`.
+- “Scroll interno para que se adapte a la altura” = en desktop la fila de tres
+  cards tiene una altura común; la lista de actividad scrollea dentro de su
+  card. En mobile las cards se apilan y la lista fluye natural.
+- “Todo el contenido debe entrar en una vista normal” = sin scroll de página en
+  1280×800 y 1440×900, con y sin cliente seleccionado, en claro y oscuro. A
+  1024×768 se acepta scroll vertical mínimo, nunca horizontal.
+- “Paleta Mady tomada de diyorio” = sus tokens dark son la referencia; se agrega
+  una variante clara para no forzar dark y mantener el toggle existente.
+- “Navegación intermitente” y “IA al primer clic” se tratan como un mismo
+  problema de concurrencia de sesión, más un refuerzo de estado en el front.
+  No se agregan reintentos automáticos ni se oculta el error.
+
+### 11.3 Work packages
+
+| WP | Objetivo | Archivos principales | Depende |
+|---|---|---|---|
+| WP-90 | Dashboard v4: quitar hero y barra inferior, chip + Personalizar arriba, actividad con scroll interno | `dashboard.php`, `assets/css/pages/dashboard.css`, `assets/js/dashboard.js`, `tests/dashboard_view_test.php` | v3 |
+| WP-91 | Carga rápida v4: espaciado después del cliente y ajuste a viewport | `carga_rapida.php`, `assets/css/pages/carga-rapida.css`, `assets/css/pages/client-picker.css`, `tests/carga_rapida_view_test.php` | v3 |
+| WP-92 | Apariencia: tabla/seed/migración, helper, Configuración → Apariencia, tokens de 4 paletas, `data-palette` en login/header | `sql/schema.sql`, `sql/seed.sql`, `sql/migrations/2026_11_28_apariencia.sql`, `inc/apariencia.php`, `inc/config/apariencia.php`, `views/config/apariencia.php`, `views/config/_tabs.php`, `configuracion.php`, `inc/layout_header.php`, `index.php`, `assets/css/style.css`, `assets/css/pages/config-apariencia.css`, `assets/img/mark-mady.svg`, `tests/apariencia_test.php` | v3 |
+| WP-93 | Bugs de navegación e IA: liberar lock de sesión, `no-store`, timeouts, `pageshow`, sync del picker y primer clic | `inc/helpers.php`, `inc/response.php`, `api/quick_ticket.php`, `api/auth.php`, `api/get_clients.php`, `assets/js/quick-ticket.js`, `assets/js/client-picker.js`, `tests/session_release_test.php`, `tests/navigation_test.php` | v3 (independiente de 92) |
+| WP-94 | QA v4: 4 paletas × 2 temas, dashboard, carga rápida, primer clic, navegación y regresión | `docs/qa-visual.md`, `docs/ui-kit.html` (selector de paletas), ajustes solo CSS de página | WP-90..93 |
+| WP-95 | Deploy/docs v4: migración de apariencia, cambios de sesión, bundle y README | `docs/deploy.md`, `README.md` | WP-90..94 |
+
+**Paralelismo:** WP-90, WP-91, WP-92 y WP-93 tienen archivos disjuntos y pueden
+ejecutarse en paralelo. WP-94 y WP-95 van al final, en ese orden. Si el
+orquestador prefiere serializar, el orden es 90 → 91 → 92 → 93 → 94 → 95.
+
+### 11.4 Gates
+
+- **Gate 21:** Dashboard sin hero ni barra inferior; chip + Personalizar arriba;
+  actividad con scroll y altura igual a las cards vecinas.
+- **Gate 22:** Carga rápida sin espacio extra y sin scroll de página en
+  1280×800/1440×900.
+- **Gate 23:** Apariencia persistida en DB; 4 paletas aplicadas en login, header
+  y todas las pantallas; tema independiente; contraste AA.
+- **Gate 24:** Navegación sin bloqueos con una request de IA en curso; primera
+  pulsación de “Procesar con IA” siempre inicia el procesamiento.
+- **Gate 25:** QA v4 documentado, tests puntuales verdes y sin regresiones v1–v3.
+- **Gate 26:** Deploy v4 documentado; WP-61 sigue `PENDIENTE-USUARIO`.
+
+### 11.5 Reglas
+
+- Un solo dueño por archivo; respetar la matriz de `docs/contratos.md` § 14.7.
+- No cambiar el esquema fuera de `config_apariencia`; no tocar tickets ni
+  catálogos en la migración.
+- La apariencia se resuelve en servidor y se escapa; nunca se confía en el valor
+  de DB o del POST.
+- No usar localStorage/cookie para la paleta; el tema sí sigue como en v3.
+- No agregar frameworks, CDN, dependencias ni paletas fuera de las cuatro.
+- No correr la suite integral sobre `tkt_mady` vivo; usar DB de test/snapshot.
+- Registrar cada falla en `docs/fallas.md`; máximo 3 intentos por WP.
+- No deploy productivo sin FTP/acceso del usuario (WP-61).

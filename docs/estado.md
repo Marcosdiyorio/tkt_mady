@@ -1,12 +1,12 @@
 # Estado de ejecución — tkt Mady
 
-**Última actualización:** 2026-11-28 (v3 completa en local)
-**Gate actual:** Gates 9–12 y 14–20 — **DONE**
-**Próximo paso:** deploy productivo WP-61 (requiere FTP/acceso del usuario)
-**Estado local:** 755 tickets · 749 Cerrado · 1 Pendiente · 1 En curso · 3 Resuelto · 1 Cancelado
+**Última actualización:** 2026-11-28 (plan v4 listo)
+**Gate actual:** Gates 9–12 y 14–20 — **DONE**; v4 Gates 21–26 **PENDIENTE**
+**Próximo paso:** ejecutar WP-90..95 (v4) y después WP-61 (requiere FTP/acceso del usuario)
 **Estado local:** 755 tickets · 749 Cerrado · 1 Pendiente · 1 En curso · 3 Resuelto · 1 Cancelado
 **Nota de datos:** las pruebas manuales del usuario cambiaron T0750/T0751/T0753 a Resuelto, T0752 a Cancelado y T0754 a En curso. **No se revierten.** La suite integral queda pausada por su preflight de datos; correr sobre DB de test/snapshot.
-**Brief v3:** `docs/design-brief.md`.
+**Brief v3/v4:** `docs/design-brief.md`.
+**Paletas v4:** `docs/paletas.md`.
 
 ## Leyenda
 
@@ -62,6 +62,12 @@
 | WP-84 | Restyle login/cargas/config/modales | OK | 1 | 78ea29d + 0ccdd46 | F-029/F-030 |
 | WP-85 | QA visual/UX v3 y accesibilidad | OK | 2 | 9153d7e | 120+48 mediciones; F-032/F-033 |
 | WP-86 | Deploy v3: fuentes/assets/colores/docs | OK | 1 | 9f44f74 | Bundle 336K; docs v3 |
+| WP-90 | Dashboard v4: sin hero/barra, chip+Personalizar arriba, actividad con scroll | PENDIENTE | 0 | — | Plan § 11 / contrato § 14.3 |
+| WP-91 | Carga rápida v4: espaciado y ajuste a viewport | PENDIENTE | 0 | — | Plan § 11 / contrato § 14.4 |
+| WP-92 | Apariencia: Verde/Azul/Sepia/Mady + Configuración + DB | PENDIENTE | 0 | — | `docs/paletas.md` / § 14.2 |
+| WP-93 | Bugs: lock de sesión/navegación e IA al primer clic | PENDIENTE | 0 | — | Plan § 11 / contrato § 14.5–14.6 |
+| WP-94 | QA v4: paletas, viewports, primer clic y regresión | PENDIENTE | 0 | — | Depende WP-90..93 |
+| WP-95 | Deploy/docs v4 | PENDIENTE | 0 | — | Depende WP-94 |
 | WP-61 | Smoke productivo | PENDIENTE-USUARIO | 0 | — | Requiere FTP/acceso |
 
 ## Entorno verificado
@@ -140,6 +146,7 @@ Agregar una línea por WP aceptado:
 2026-11-28 · WP-85 · OK · commit 9153d7e · QA v3; F-032/F-033
 2026-11-28 · WP-86 · OK · docs deploy/README · bundle tkt-mady-v3-app.zip
 2026-11-28 · v3 local · COMPLETA · dashboard/tickets/header/páginas; WP-61 pendiente usuario
+2026-11-28 · Plan v4 · LISTO · dashboard/carga rápida/apariencia/bugs · WP-90..95 PENDIENTE
 ```
 
 ## Pendientes del usuario
@@ -153,3 +160,5 @@ Agregar una línea por WP aceptado:
    paleta o tipografía, hacerlo antes de WP-80.
 6. Para tests integrales: definir una DB de test/snapshot (la suite no debe
    correr sobre `tkt_mady` vivo).
+7. Para v4: revisar `docs/paletas.md` (especialmente la variante clara de Mady)
+   antes de WP-92. Si querés otro tono, ajustarlo antes de ejecutar.
