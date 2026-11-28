@@ -25,9 +25,9 @@ entrega el usuario, **sin credenciales ni secretos**.
 | Usuario DB | `<account>@localhost` |
 | Nombre de base | **a confirmar** en cPanel → MySQL Databases |
 | Contraseña DB | **a confirmar**; no está en el repo |
-| URL actual | **`https://diyorio.com.ar/tkt/`** |
+| URL canónica | **`https://tkt.diyorio.com.ar`** |
 | Docroot | **`/home/<account>/public_html/tkt`** (confirmado por el `error_log` del hosting y por la raíz FTP) |
-| URL prevista alternativa | `https://tkt.diyorio.com.ar` — **no resuelve** todavía; si se crea el subdominio, apuntarlo al mismo docroot |
+| Acceso alternativo | `https://diyorio.com.ar/tkt/` — funciona hoy contra el mismo docroot |
 | Estado del código | v3 subida por FTP el 2026-11-28 (90 archivos); `assets/fonts`, `mark.svg`, `api/`, `cron/`, `sql/`, `storage/` presentes |
 
 La app requiere PHP 8.1+; producción tiene 8.4.x. `pdo_mysql`, `zip`, `json` y
@@ -54,7 +54,7 @@ Observaciones:
   `diyorio.com.ar`**. Para la carga inicial se usa TLS con verificación
   desactivada; conviene corregir el certificado en cPanel antes del próximo
   deploy.
-- La app responde en `https://diyorio.com.ar/tkt/` con **HTTP 500** porque falta
+- La app responde en `https://diyorio.com.ar/tkt/` (y responderá en `https://tkt.diyorio.com.ar` cuando exista el DNS) con **HTTP 500** porque falta
   `inc/config.local.php`; el `error_log` confirma
   `No se encontró el archivo de configuración de tkt Mady`.
 - Las rutas `inc/`, `sql/`, `cron/`, `storage/` y `.htaccess` no se sirven
@@ -103,9 +103,9 @@ El acceso por SSH ya está configurado en la máquina local
 
 1. Confirmar **nombre y contraseña** de la base en cPanel.
 2. Crear `inc/config.local.php` en el docroot con `env=production`,
-   `debug=false`, `url=https://diyorio.com.ar/tkt` y los datos de DB.
+   `debug=false`, `url=https://tkt.diyorio.com.ar` y los datos de DB.
 3. Confirmar el **docroot** del subdominio y que el FTP llegue ahí.
-4. (Opcional) Crear el subdominio `tkt.diyorio.com.ar` y su DNS/AutoSSL, apuntándolo a `public_html/tkt`.
+4. Crear el registro DNS de `tkt.diyorio.com.ar` (A `<server_ip>` o CNAME a `diyorio.com.ar`) y su AutoSSL; el docroot ya es `public_html/tkt`.
 5. Importar `schema.sql` → `seed.sql` → `tickets_import.sql` (instalación
    fresca) o aplicar las migraciones v2/v3/v4 si la base ya existe.
 6. Cargar la API key de Groq desde Configuración → IA.

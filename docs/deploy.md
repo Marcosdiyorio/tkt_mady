@@ -1,6 +1,6 @@
 # Deploy — tkt Mady v3 en cPanel / FTP (sin SSH)
 
-**Destino actual:** `https://diyorio.com.ar/tkt/` (docroot `/home/<account>/public_html/tkt`). El subdominio `https://tkt.diyorio.com.ar` queda como alternativa pendiente de DNS.
+**Destino:** `https://tkt.diyorio.com.ar` (docroot `/home/<account>/public_html/tkt`). Mientras el DNS del subdominio no resuelva, la misma app responde en `https://diyorio.com.ar/tkt/`.
 **Método:** cPanel estándar + File Manager o FTP + phpMyAdmin. **No se asume SSH.**
 **Versión:** v3 — rediseño UX/UI (2026-11-28). Contrato: `docs/contratos.md` § 13.
 Brief visual obligatorio: `docs/design-brief.md`. Incluye además el workflow v2
@@ -321,7 +321,7 @@ return [
         'name' => 'tkt Mady',
         'env' => 'production',
         'debug' => false,
-        'url' => 'https://diyorio.com.ar/tkt',
+        'url' => 'https://tkt.diyorio.com.ar',
         'timezone' => 'America/Argentina/Buenos_Aires',
         'session_name' => 'TKTMADY_SESS',
         'session_lifetime' => 7200,
@@ -430,7 +430,7 @@ con datos previos: corregir antes de seguir.
 
 ## 8. Primer acceso, contraseñas y Groq
 
-1. Abrir `https://diyorio.com.ar/tkt/`. Debe aparecer el login v3 (layout
+1. Abrir `https://tkt.diyorio.com.ar/`. Debe aparecer el login v3 (layout
    partido, marca con `assets/img/mark.svg`, tipografías locales), no un
    listado de directorios ni un error de PHP.
 2. Entrar con `admin` / `<password-admin>` (rol admin). Estas son las contraseñas
@@ -478,7 +478,7 @@ con datos previos: corregir antes de seguir.
   `http://0.0.0.0`**, no 403. Es una regla del servidor por encima del
   `.htaccess`; el contenido **no** se sirve. Verificar que nunca devuelvan 200
   con el cuerpo del archivo.
-- Comprobación rápida: `https://diyorio.com.ar/tkt/sql/`,
+- Comprobación rápida: `https://tkt.diyorio.com.ar/sql/`,
   `/cron/auto_close_tickets.php` y `/inc/config.local.php` no deben entregar
   contenido. El cron se invoca solo por CLI (el script además responde 404
   propio si se pide por HTTP).
@@ -720,7 +720,7 @@ estado inicial limpio para no tocar tickets reales (ver `docs/fallas.md` F-024).
 
 ## 15. Checklist final imprimible
 
-**Proyecto:** tkt Mady v3 · **Sitio:** https://diyorio.com.ar/tkt/ ·
+**Proyecto:** tkt Mady v3 · **Sitio:** https://tkt.diyorio.com.ar ·
 **Fecha:** ____________ · **Responsable:** ____________
 
 **Preparación**
