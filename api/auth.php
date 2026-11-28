@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../inc/auth.php';
+require_once __DIR__ . '/../inc/ticket_workflow.php';
 
 /** Redirect 303 (el helper global redirect() usa 302). */
 $redirect303 = static function (string $url): never {
@@ -89,6 +90,16 @@ if ($user === null) {
 // --- Éxito -------------------------------------------------------------------
 login_user($user);          // regenera ID de sesión y rota el token CSRF
 login_throttle_clear($username, $ip);
+
+// Fallback de cierre automático (contrato § 12.7): una corrida por día con lock.
+// Es best-effort: nunca agrega salida ni rompe un login que ya fue exitoso.
+try {
+    ticket_auto_close_if_needed();
+} catch (Throwable $e) {
+    if (function_exists('ticket_workflow_log')) {
+        ticket_workflow_log('api/auth.php fallback error: ' . get_class($e));
+    }
+}
 
 if ($isJson) {
     json_response([

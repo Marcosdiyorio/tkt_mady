@@ -1,10 +1,18 @@
-# Deploy — tkt Mady en cPanel / FTP (sin SSH)
+# Deploy — tkt Mady en cPanel / FTP (sin SSH) · v2
 
 **Destino:** `https://tkt.diyorio.com.ar`
 **Método:** cPanel estándar + File Manager o FTP + phpMyAdmin. **No se asume SSH.**
-**Resultado esperado:** 752 tickets históricos cargados, próximo ID `T0753`, dos
-usuarios (admin/viewer), Groq configurado desde la propia app y copias de
-seguridad programadas.
+**Versión:** v2 (Tickets ABM + cierre automático, 2026-11-28; contrato
+`docs/contratos.md` § 12).
+
+**Resultado esperado (producción):** **752 tickets · 749 Cerrado · 3 Pendiente ·
+0 Resuelto**, contador `752` y próximo ID `T0753`; dos usuarios (admin/viewer),
+Groq configurado desde la propia app, **cron diario de cierre automático a las
+00:05** (más fallback al login) y copias de seguridad programadas.
+
+> En local (Docker, con `T0753`–`T0755` de altas de prueba) los conteos son
+> **755 tickets · 749 Cerrado · 6 Pendiente · 0 Resuelto**, contador `755`.
+> Esos tres tickets locales **no se despliegan**.
 
 > Las rutas `/var/www/html/...` son **del contenedor Docker local**. Las rutas
 > `public_html/...` y `~/...` son **ejemplos de cPanel**: la ruta real del
@@ -20,19 +28,23 @@ seguridad programadas.
 |---|---|---|
 | 1 | Verificar requisitos del hosting | cPanel → Select PHP Version |
 | 2 | Armar el ZIP solo con la app | máquina con el checkout |
-| 3 | Generar `storage/tickets_import.sql` con el importador | Docker local |
+| 3 | Generar `storage/tickets_import.sql` con `--resueltos-a-cerrados` | Docker local |
 | 4 | Crear base + usuario y confirmar docroot | cPanel |
 | 5 | Subir ZIP, extraer y fijar permisos | File Manager / FTP |
 | 6 | Crear `inc/config.local.php` | File Manager / FTP |
 | 7 | Importar `schema.sql` → `seed.sql` → `tickets_import.sql` | phpMyAdmin |
+| 7b | *(Solo si la base ya tenía datos v1)* Migrar a v2 | phpMyAdmin + CLI local |
 | 8 | Primer acceso, cambiar contraseñas y cargar Groq | navegador |
 | 9 | HTTPS, `.htaccess` y endurecimiento de PHP | cPanel |
+| 9b | Programar el cron de cierre automático (00:05) | cPanel → Cron Jobs |
 | 10 | Programar backups y probar rollback | cPanel |
-| 11 | Smoke productivo | navegador (mobile incluido) |
+| 11 | Smoke productivo (incluye Tickets, comentarios y cron) | navegador (mobile incluido) |
 | 12 | Seguridad: borrar SQL temporal y revisar qué no se subió | cPanel / FTP |
 | 13 | Checklist final imprimible | § 14 |
 
 No ejecutar el paso 7 antes del 4: el SQL se importa sobre la base ya creada.
+El paso 7b **no se aplica** a una instalación fresca: el flag del paso 3 ya deja
+los 749 históricos en **Cerrado**.
 
 ---
 
@@ -99,20 +111,25 @@ unzip -l tkt-mady-app.zip | sed -n '1,60p'
 ```
 
 Deben aparecer en la raíz del ZIP: `index.php`, `dashboard.php`,
-`carga_rapida.php`, `carga_completa.php`, `configuracion.php`, `export.php`,
-`logout.php`, `api/`, `inc/`, `views/`, `assets/`, `sql/`, `storage/`,
-`.htaccess`. `sql/` va incluido porque contiene `schema.sql` y `seed.sql`, que
-se importan en el paso 7; el `.htaccess` de la app ya devuelve 403 para `/sql/`.
+`tickets.php`, `carga_rapida.php`, `carga_completa.php`, `configuracion.php`,
+`export.php`, `logout.php`, `api/`, `inc/`, `views/`, `assets/`, `sql/`,
+`cron/`, `storage/`, `.htaccess`. `sql/` va incluido porque contiene
+`schema.sql` y `seed.sql`, que se importan en el paso 7; el `.htaccess` de la
+app ya devuelve 403 para `/sql/` **y para `/cron/`** (el cron se ejecuta por
+CLI, nunca por HTTP).
 Si se prefiere un docroot aún más limpio, se puede borrar `sql/` del servidor
 después de importar.
 
 ---
 
-## 3. Generar `storage/tickets_import.sql` con el importador
+## 3. Generar `storage/tickets_import.sql` con el importador (v2)
 
 El importador es **solo CLI** (por web responde 404). Necesita la base local de
 Docker con `schema.sql` y `seed.sql` ya importados para resolver los IDs de
-catálogo y el usuario `admin`.
+catálogo y el usuario `admin`. El flag **`--resueltos-a-cerrados`** es
+obligatorio en v2: mapea el `Resuelto` del CSV a **Cerrado**, calcula
+`fecha_cierre` como el tercer día hábil posterior a `fecha_resolucion` y deja
+`fecha_cierre_programado = NULL` (sin comentarios masivos).
 
 ```bash
 # Verificación previa del entorno local
@@ -122,12 +139,15 @@ docker compose exec -T web php tests/health.php
 # Generar el SQL de deploy (rutas absolutas dentro del contenedor)
 docker compose exec -T web php sql/import_csv.php \
   --file=/var/www/html/tickets_final.csv \
-  --emit-sql=/var/www/html/storage/tickets_import.sql
+  --emit-sql=/var/www/html/storage/tickets_import.sql \
+  --resueltos-a-cerrados
 ```
 
 Salida esperada (conteos): **752 filas leídas**, 752 tickets insertados (o
 "omitidos" si la base local ya los tiene), 0 errores de fila, próximo ID
 `T0753`, y la línea `SQL emitido: /var/www/html/storage/tickets_import.sql`.
+El SQL resultante, al importarse en una base vacía, deja **749 Cerrado,
+3 Pendiente, 0 Resuelto**.
 
 El archivo generado es idempotente: trae `SET NAMES utf8mb4`,
 `START TRANSACTION`, `INSERT IGNORE` para catálogos y tickets, la actualización
@@ -138,11 +158,45 @@ Opcional, solo para inspeccionar sin tocar la base local:
 
 ```bash
 docker compose exec -T web php sql/import_csv.php \
-  --file=/var/www/html/tickets_final.csv --dry-run
+  --file=/var/www/html/tickets_final.csv --dry-run --resueltos-a-cerrados
 ```
 
 > **No subir este SQL al docroot.** Se importa por phpMyAdmin desde la máquina
 > local (paso 7). El ZIP lo excluye mediante `storage/*.sql`.
+
+### 3b. Migración de una base existente (v1 → v2)
+
+**Solo si la base de producción ya tenía los 752 tickets de v1.** Para una
+instalación fresca se usa directamente el SQL del paso 3 y **no se hace esta
+migración**. Antes de empezar, **backup obligatorio** (phpMyAdmin → Export, o el
+dump del paso 10) guardado fuera del docroot.
+
+1. Subir por FTP/File Manager la carpeta `sql/migrations/` (o pegar el SQL en
+   phpMyAdmin). Aplicar **`sql/migrations/2026_11_28_tickets_abm.sql`**: agrega
+   `estados.orden`, `estados.bloquea_edicion`,
+   `tickets.fecha_cierre_programado`, `tickets.fecha_cierre`, el índice
+   `idx_tickets_cierre` y crea `ticket_comentarios`; actualiza los 7 estados.
+2. Migrar los datos con **`sql/migrations/2026_11_28_resueltos_a_cerrados.php`**
+   (CLI; por web responde 404). Es el mismo criterio del flag del importador:
+   749 `Resuelto` → `Cerrado`, `fecha_cierre` = tercer día hábil posterior a
+   `fecha_resolucion`, `fecha_cierre_programado = NULL`, con historial por
+   ticket y sin comentarios masivos. Probar primero y repetir después:
+
+   ```bash
+   docker compose exec -T web php -l sql/migrations/2026_11_28_resueltos_a_cerrados.php
+   docker compose exec -T web php sql/migrations/2026_11_28_resueltos_a_cerrados.php --dry-run
+   docker compose exec -T web php sql/migrations/2026_11_28_resueltos_a_cerrados.php
+   docker compose exec -T web php sql/migrations/2026_11_28_resueltos_a_cerrados.php --dry-run  # debe dar 0
+   ```
+
+   En el hosting sin SSH, este paso se ejecuta en local sobre un dump de la base
+   de producción y se reimporta el resultado, o se usa cPanel → Terminal con PHP
+   CLI 8.1+ y la configuración real de DB. **Nunca** exponer credenciales en el
+   repositorio ni en logs.
+3. Verificar con las consultas del paso 7: **749 Cerrado · 3 Pendiente ·
+   0 Resuelto** y `contador_tickets.ultimo = 752`. Una segunda corrida del
+   script de datos debe reportar **0 cambios** (idempotencia).
+4. Borrar `sql/migrations/` del docroot al terminar (no hace falta en runtime).
 
 ---
 
@@ -287,12 +341,29 @@ SELECT COUNT(*) AS prioridades FROM prioridades;                         -- 3
 SELECT COUNT(*) AS estados FROM estados;                                 -- 7
 SELECT id, username, rol, activo FROM usuarios ORDER BY username;        -- viewer, admin
 SELECT COUNT(*) AS config_ia FROM config_ia WHERE id = 1;                -- 1
+
+-- v2: desglose por estado y coherencia del cierre histórico
+SELECT e.nombre, COUNT(*) AS n FROM tickets t
+  JOIN estados e ON e.id = t.estado_id GROUP BY e.nombre ORDER BY e.orden;
+--   Pendiente 3 · Cerrado 749 · Resuelto 0
+SELECT COUNT(*) AS cerrados_sin_fecha FROM tickets t
+  JOIN estados e ON e.id = t.estado_id
+ WHERE e.nombre = 'Cerrado' AND t.fecha_cierre IS NULL;                  -- 0
+SELECT COUNT(*) AS programadas_pendientes FROM tickets
+ WHERE fecha_cierre_programado IS NOT NULL;                              -- 0
+SELECT COUNT(*) AS comentarios FROM ticket_comentarios;                  -- 0 (histórico sin comentarios masivos)
+SELECT orden, nombre, es_final, bloquea_edicion FROM estados ORDER BY orden;
+--   Pendiente 10/0/0 · Planificado 20/0/0 · En curso 30/0/0 · En espera 40/0/0
+--   Resuelto 50/1/0 · Cerrado 60/1/1 · Cancelado 70/1/1
 ```
 
-Los números clave son **752 tickets, 3 pendientes, contador 752,
-27 clientes, 13 proveedores, 30 subtipos y 10 categorías** (`27/13/30/10` en
-los catálogos). Cualquier otro valor significa que faltó un archivo o que se
-importó sobre una base con datos previos: corregir antes de seguir.
+Los números clave son **752 tickets · 749 Cerrado · 3 Pendiente · 0 Resuelto**,
+contador `752`, próximo ID `T0753`, más **27 clientes, 13 proveedores,
+30 subtipos y 10 categorías** (`27/13/30/10` en los catálogos). En local, con
+las altas `T0753`–`T0755`, el desglose es **755 · 749 · 6 · 0** y contador
+`755`: eso es correcto y **no** debe llevarse a producción. Cualquier otro
+valor significa que faltó un archivo, que se olvidó `--resueltos-a-cerrados` o
+que se importó sobre una base con datos previos: corregir antes de seguir.
 
 ---
 
@@ -330,12 +401,15 @@ importó sobre una base con datos previos: corregir antes de seguir.
 - Verificar que el `.htaccess` de la raíz del docroot está presente. Devuelve
   **403** para:
   - `/inc/` (incluye `inc/config.local.php`), `/sql/`, `/tests/`, `/storage/`,
-    `/docs/`, `/docker/` y `/inferencia/`
+    `/docs/`, `/docker/`, **`/cron/`** y `/inferencia/`
   - `/AGENTS.md`, `/README.md`, `/docker-compose.yml`, `/.env`, `/.git/`
   - cualquier `.md`, `.sql`, `.csv`, `.log`, `.lock`, `.sh`, `.yml`, `.ini`,
     `.json` servido por HTTP
-- Comprobación rápida desde un navegador: `https://tkt.diyorio.com.ar/sql/`
-  y `https://tkt.diyorio.com.ar/inc/config.local.php` deben dar **403**.
+- Comprobación rápida desde un navegador: `https://tkt.diyorio.com.ar/sql/`,
+  `https://tkt.diyorio.com.ar/cron/auto_close_tickets.php` y
+  `https://tkt.diyorio.com.ar/inc/config.local.php` deben dar **403**. El cron
+  se invoca solo por CLI (el script además responde 404 propio si se pide por
+  HTTP), pero la regla de `.htaccess` debe ganar siempre.
 - El `.htaccess` también envía `X-Content-Type-Options: nosniff`,
   `X-Frame-Options: DENY`, `Referrer-Policy` y `X-Robots-Tag: noindex,
   nofollow`.
@@ -355,6 +429,63 @@ importó sobre una base con datos previos: corregir antes de seguir.
 - Si el hosting ignora `.htaccess` (`AllowOverride None`), las reglas 403 no se
   aplican: confirmar con el proveedor que esté habilitado antes de publicar, o
   compensar con las reglas de denegación del servidor.
+
+---
+
+## 9b. Cierre automático: cron y fallback al login
+
+Un ticket **Resuelto** se cierra solo al tercer día hábil posterior a la
+resolución (lunes → jueves, viernes → miércoles; sin feriados en v1). El cierre
+pasa el estado a **Cerrado**, fija `fecha_cierre = fecha_cierre_programado`,
+deja `fecha_cierre_programado = NULL`, agrega un comentario
+`cierre_automatico` con usuario `NULL` (se muestra como *Sistema*) y registra el
+historial. Es **idempotente**: una segunda corrida no hace cambios.
+
+### Cron diario en cPanel
+
+cPanel → **Cron Jobs** → *Add New Cron Job*, frecuencia diaria **00:05**
+(minuto `5`, hora `0`, día `*` , mes `*`, día de la semana `*`) y comando:
+
+```text
+5 0 * * * /usr/local/bin/php /home/USUARIO/DOCROOT/cron/auto_close_tickets.php
+```
+
+- Reemplazar `USUARIO` y `DOCROOT` por los reales del paso 4
+  (p. ej. `<docroot>`). **No** usar la ruta local
+  `/var/www/html/...` ni la del ZIP en el hosting.
+- Confirmar en cPanel → Select PHP Version la ruta real del binario CLI de PHP
+  8.1+ (`/usr/local/bin/php` es la ubicación habitual; puede ser
+  `/usr/local/php8.3/bin/php` o similar). Verificar con
+  `/usr/local/bin/php -v`. El intérprete del cron puede diferir del de Apache.
+- El comando imprime `encontrados`, `cerrados`, `omitidos`, `errores`, el modo
+  (`dry-run` o real) y los IDs. Termina con **exit 0 si no hay errores** y
+  **exit 1 si los hay**. No imprime datos sensibles.
+- El log queda en `storage/logs/auto_close.log` (`storage/` con permiso 775).
+  Revisarlo después de la primera noche.
+- Prueba sin escribir, desde el CLI del hosting (o en Docker local):
+
+  ```bash
+  # local
+  docker compose exec -T web php cron/auto_close_tickets.php --dry-run
+  docker compose exec -T web php cron/auto_close_tickets.php
+  # hosting (si tiene cPanel → Terminal)
+  /usr/local/bin/php /home/USUARIO/DOCROOT/cron/auto_close_tickets.php --dry-run
+  ```
+
+### Fallback al login y lock diario
+
+Si el cron de cPanel no está disponible o falla, **todo login exitoso** llama a
+`ticket_auto_close_if_needed()` desde `api/auth.php`. Esa función toma un lock
+exclusivo en `storage/auto_close.lock`, ejecuta el cierre **una sola vez por día**
+(guarda la fecha en el archivo) y nunca rompe el login: cualquier error se
+loguea y la respuesta sigue siendo normal, tanto para el formulario como para
+JSON. El cron toma el mismo lock con `LOCK_NB`: si el login ya está cerrando,
+informa y termina con exit 0 sin duplicar trabajo.
+
+> Verificación del fallback: tras un login, `storage/auto_close.lock` debe
+> contener la fecha de hoy (`AAAA-MM-DD`) y, si había vencidos, deben pasar a
+> **Cerrado**. Un segundo login el mismo día no vuelve a cerrar nada. Si cPanel
+> no permite el cron, el fallback es la red de seguridad: avisar al usuario.
 
 ---
 
@@ -392,8 +523,9 @@ ubicaciones públicas.
    phpMyAdmin → base → **Import** → dump SQL. Si el dump no trae `DROP TABLE`,
    vaciar antes las tablas desde phpMyAdmin (operación destructiva: solo con el
    dump correcto verificado al lado).
-5. Repetir las consultas de verificación del paso 7 (752 / 3 / 752 / 27 / 13 /
-   30 / 10).
+5. Repetir las consultas de verificación del paso 7 (752 / 749 Cerrado /
+   3 Pendiente / 0 Resuelto / contador 752 / 27 / 13 / 30 / 10) y confirmar que
+   `ticket_comentarios` sigue sin comentarios masivos.
 6. Probar login admin y viewer y el dashboard; verificar que no haya errores en
    los logs.
 7. Registrar el incidente en `docs/fallas.md` (el orquestador lo copia).
@@ -409,18 +541,26 @@ Ejecutar en el sitio real, con el equipo de escritorio y con el celular.
 Tildar solo lo verificado; cualquier ítem en rojo bloquea el alta.
 
 - [ ] Login de `admin` (admin) con la contraseña nueva; redirect a
-      `dashboard.php`.
-- [ ] Login de `viewer` (viewer) con la contraseña nueva; ve solo 2 tabs.
-- [ ] Dashboard: **752** tickets totales y banner de **3** pendientes
-      (`T0750`–`T0752`) primero en la tabla.
-- [ ] KPIs, gráficos, tabs (Todos / Pendientes / Recientes) y paginación de 25.
-- [ ] Filtros: año, desde/hasta, cliente, categoría, prioridad y estado.
-- [ ] Export `.xlsx`: se descarga y abre en Excel/LibreOffice sin advertencias.
-- [ ] Export `.csv` (`formato=csv`): BOM, separador `;`, 752 filas.
+      `dashboard.php`. Tras el login, `storage/auto_close.lock` contiene la
+      fecha de hoy (fallback de cierre).
+- [ ] Login de `viewer` (viewer) con la contraseña nueva; ve las pestañas
+      permitidas (Dashboard, **Tickets**, Carga rápida; no Configuración ni
+      Carga completa).
+- [ ] Dashboard: **752** tickets y KPI **Finalizados = 749** (749 Cerrado +
+      0 Resuelto); banner de **3** pendientes (`T0750`–`T0752`) que enlaza a
+      `tickets.php?tab=abiertos`. **Sin tabla ni botón de export.**
+- [ ] KPIs y gráficos (barras, donut, histórico, top clientes).
+- [ ] **Tickets**: 752 filas, abiertos primero (`T0750`–`T0752`), luego
+      Resuelto → Cerrado → Cancelado; tabs, filtros y paginación de 25.
+- [ ] Tickets → Export `.xlsx`: se descarga y abre en Excel/LibreOffice sin
+      advertencias. Export `.csv`: BOM, separador `;`, 752 filas.
+- [ ] Modal de ticket: ver detalle, comentar y resolver (viewer); admin puede
+      cerrar, reabrir y cancelar. **Cerrado/Cancelado: read-only, sin
+      comentarios nuevos.**
 - [ ] Carga rápida: elegir cliente, procesar texto real, revisar sugerencia,
       guardar; sin key/modelo/debug visibles.
-- [ ] Carga completa (admin): crear un ticket de prueba y editarlo; el ID
-      siguiente es `T0753`; el contador queda correcto.
+- [ ] Carga completa (admin): crear un ticket de prueba en estado abierto; el
+      ID siguiente es `T0753`; el contador queda correcto.
 - [ ] Configuración → IA: key enmascarada, modelos, probar conexión, guardar.
 - [ ] Configuración → Catálogos: alta/edición/desactivación sin borrar en uso.
 - [ ] Configuración → Usuarios: crear viewer, reset, activar/desactivar; no se
@@ -432,6 +572,10 @@ Tildar solo lo verificado; cualquier ítem en rojo bloquea el alta.
 - [ ] Mobile 390 px: tabs, picker con últimos 8 + modal, tabla como tarjetas,
       sin scroll horizontal.
 - [ ] Dark/light: se aplican y persisten.
+- [ ] Cron Jobs: entrada diaria `5 0 * * *` con la ruta CLI real; probada con
+      `--dry-run` (exit 0, sin errores).
+- [ ] `https://tkt.diyorio.com.ar/cron/auto_close_tickets.php` da **403**.
+- [ ] `storage/logs/auto_close.log` existe y no registra errores.
 - [ ] HTTPS con candado y sin contenido mixto; URLs internas dan 403.
 - [ ] Logs del account sin errores, warnings ni trazas de Groq/key.
 - [ ] Dump de verificación posterior guardado fuera del docroot.
@@ -464,9 +608,13 @@ Tildar solo lo verificado; cualquier ítem en rojo bloquea el alta.
   cerrar sesión de cPanel al terminar.
 - No habilitar `display_errors` en producción aunque aparezca un error: mirar
   los logs del account.
-- Verificar con el navegador que `/sql/`, `/storage/`, `/inc/`,
-  `/inc/config.local.php`, `/docs/`, `/tests/`, `/.env` y `/tickets_final.csv`
-  devuelven **403/404**.
+- Verificar con el navegador que `/sql/`, `/storage/`, `/inc/`, `/cron/`,
+  `/cron/auto_close_tickets.php`, `/inc/config.local.php`, `/docs/`, `/tests/`,
+  `/.env` y `/tickets_final.csv` devuelven **403/404**.
+- El cron y el fallback escriben solo conteos e IDs en
+  `storage/logs/auto_close.log`: **nunca** API keys, contraseñas, texto de
+  tickets ni datos de clientes. `storage/auto_close.lock` guarda solo la fecha
+  de la última corrida.
 
 ---
 
@@ -508,9 +656,14 @@ Tildar solo lo verificado; cualquier ítem en rojo bloquea el alta.
 
 **Preparación**
 
-- [ ] Requisitos verificados (PHP 8.1+, pdo_mysql, curl, mbstring, zip o fallback).
-- [ ] ZIP generado sin CSV, inferencia, docs, tests, docker, secretos ni SQL local.
-- [ ] `storage/tickets_import.sql` generado con `--emit-sql` y 0 errores de fila.
+- [ ] Requisitos verificados (PHP 8.1+, pdo_mysql, curl, mbstring, zip o fallback)
+      y ruta del PHP CLI del cron confirmada (`php -v`).
+- [ ] ZIP generado sin CSV, inferencia, docs, tests, docker, secretos ni SQL local;
+      incluye `cron/`.
+- [ ] `storage/tickets_import.sql` generado con `--emit-sql` y
+      **`--resueltos-a-cerrados`**, 0 errores de fila.
+- [ ] *(Solo base v1 existente)* Backup previo + `2026_11_28_tickets_abm.sql` +
+      `2026_11_28_resueltos_a_cerrados.php` (dry-run y real, segunda corrida 0).
 
 **Base y archivos**
 
@@ -519,7 +672,9 @@ Tildar solo lo verificado; cualquier ítem en rojo bloquea el alta.
 - [ ] ZIP extraído en la raíz del docroot; permisos 755 / 644 / storage 775.
 - [ ] `inc/config.local.php` creado con `production`, `debug=false`, URL y DB.
 - [ ] Importado en orden: `schema.sql` → `seed.sql` → `tickets_import.sql`.
-- [ ] Verificación: 752 / 3 / 752 / T0753 / 27 / 13 / 30 / 10.
+- [ ] Verificación producción: **752 / 749 Cerrado / 3 Pendiente / 0 Resuelto /
+      contador 752 / T0753 / 27 / 13 / 30 / 10**. (Local: 755 / 749 / 6 / 0 /
+      755.) Sin comentarios masivos ni fechas programadas residuales.
 
 **Acceso y seguridad**
 
@@ -527,16 +682,22 @@ Tildar solo lo verificado; cualquier ítem en rojo bloquea el alta.
 - [ ] API key nueva de Groq cargada; modelos actualizados; conexión probada.
 - [ ] Carga rápida sin key/modelo/debug; key enmascarada en Configuración.
 - [ ] AutoSSL activo, HTTP → HTTPS, sin contenido mixto.
-- [ ] `.htaccess` activo: 403 en inc, sql, storage, tests, docs, .env, CSV.
+- [ ] `.htaccess` activo: 403 en inc, sql, storage, tests, docs, **cron**, .env, CSV.
 - [ ] `display_errors=0`, `log_errors=1`, zona `America/Argentina/Buenos_Aires`.
 - [ ] SQL temporal y ZIP borrados del servidor; CSV/inferencia nunca subidos.
 
 **Operación**
 
+- [ ] Cron diario `5 0 * * * /usr/local/bin/php /home/USUARIO/DOCROOT/cron/auto_close_tickets.php`
+      configurado y probado con `--dry-run` (exit 0, sin errores).
+- [ ] Fallback al login verificado: `storage/auto_close.lock` con la fecha de hoy;
+      segundo login del día no cierra nada; `auto_close.log` sin errores.
 - [ ] Backup diario de DB y semanal de archivos programados, fuera del docroot.
 - [ ] Dump previo al deploy guardado; procedimiento de rollback conocido.
-- [ ] Smoke completo: dashboard, filtros, export XLSX/CSV, cargas, config,
-      roles, mobile, dark/light y logs sin errores.
-- [ ] Ticket de prueba (si se creó) eliminado y contador dejado en 752.
+- [ ] Smoke completo: dashboard (sin tabla/export), **Tickets** (tabla, filtros,
+      modal, comentarios, resolver/cerrar/reabrir/cancelar), export XLSX/CSV,
+      cargas, config, roles, mobile, dark/light y logs sin errores.
+- [ ] Ticket de prueba (si se creó) eliminado, comentarios/historial limpios y
+      contador dejado en 752; Cerrado sigue en 749.
 
 **Firma de aceptación:** ______________________________________
