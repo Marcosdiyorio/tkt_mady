@@ -372,3 +372,24 @@ para revisar después.
 - **Acción:** el orquestador cambió el cálculo para cubrir desde el primer al último año con datos.
 - **Estado:** CORREGIDO. Histórico 2022–2026.
 
+### F-032 · WP-85 · Intento 1 · 2026-11-28 15:20
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_ddcc1f578ffe6iwaYezhHXF0cX
+- **Síntoma:** el agente alcanzó el máximo de pasos tras medir 120 páginas + 48 modales; no escribió `docs/qa-visual.md`.
+- **Comando:** límite de pasos del subagente.
+- **Error:** no técnico; evidencia cruda en `/tmp/opencode/v3-qa/`.
+- **Archivos:** ninguno de la app; doc pendiente.
+- **Acción:** reintento enfocado solo documentación/verificación, con la evidencia existente.
+- **Estado:** CORREGIDO. `docs/qa-visual.md` §9; tests 27/60/24 OK.
+
+### F-033 · WP-85 · QA de contraste · 2026-11-28 15:20
+
+- **Agente/modelo:** WP-85 + orquestador
+- **Síntoma:** `--muted` daba 4.3:1 en claro; pills sólidos con texto blanco sobre `#2F8B69`/`#C95549` daban 4.19–4.3:1; UI kit a 768 scrolleaba la tabla.
+- **Comando:** mediciones CDP/contraste y `scrollWidth/clientWidth`.
+- **Error:** contraste AA y overflow en página de referencia.
+- **Archivos:** `assets/css/style.css`, `tickets.php`, `assets/js/ticket-modal.js`, `docs/ui-kit.html`, `docs/design-brief.md`.
+- **Acción:** `--muted` → `#55655A` (5.37:1); pills tintados con `color-mix` + `var(--ink)`; UI kit a 768 comprime tabla.
+- **Estado:** CORREGIDO. 5.37:1; pills ≥10:1; UI kit 710/710.
+

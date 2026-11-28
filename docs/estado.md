@@ -1,8 +1,9 @@
 # Estado de ejecución — tkt Mady
 
-**Última actualización:** 2026-11-28 (v3 Dashboard/Tickets/páginas OK)
-**Gate actual:** Gates 9–12 y 14–18 — **DONE**; faltan Gates 19–20
-**Próximo WP:** WP-85 (QA visual/UX) y WP-86 (deploy v3)
+**Última actualización:** 2026-11-28 (v3 completa en local)
+**Gate actual:** Gates 9–12 y 14–20 — **DONE**
+**Próximo paso:** deploy productivo WP-61 (requiere FTP/acceso del usuario)
+**Estado local:** 755 tickets · 749 Cerrado · 1 Pendiente · 1 En curso · 3 Resuelto · 1 Cancelado
 **Estado local:** 755 tickets · 749 Cerrado · 1 Pendiente · 1 En curso · 3 Resuelto · 1 Cancelado
 **Nota de datos:** las pruebas manuales del usuario cambiaron T0750/T0751/T0753 a Resuelto, T0752 a Cancelado y T0754 a En curso. **No se revierten.** La suite integral queda pausada por su preflight de datos; correr sobre DB de test/snapshot.
 **Brief v3:** `docs/design-brief.md`.
@@ -59,18 +60,18 @@
 | WP-82b | Dashboard v3: KPIs, pulso, filtros al pie | OK | 1 | 4f2764f | F-028/F-031 |
 | WP-83 | Tickets v3: sin Acción, cliente, badge, restyle | OK | 1 | 6f7d4cb | 10 columnas; capturas |
 | WP-84 | Restyle login/cargas/config/modales | OK | 1 | 78ea29d + 0ccdd46 | F-029/F-030 |
-| WP-85 | QA visual/UX v3 y accesibilidad | PENDIENTE | 0 | — | Depende WP-80..84 |
-| WP-86 | Deploy v3: fuentes/assets/colores/docs | PENDIENTE | 0 | — | Depende WP-85 |
+| WP-85 | QA visual/UX v3 y accesibilidad | OK | 2 | 9153d7e | 120+48 mediciones; F-032/F-033 |
+| WP-86 | Deploy v3: fuentes/assets/colores/docs | OK | 1 | — | Bundle 336K; docs v3 |
 | WP-61 | Smoke productivo | PENDIENTE-USUARIO | 0 | — | Requiere FTP/acceso |
 
 ## Entorno verificado
 
 - `docker compose ps`: `tktmady-web-1` y `tktmady-db-1` healthy.
 - Web: `http://127.0.0.1:8090` login 200; dashboard 200; admin 200; viewer 403 en admin.
-- DB: MariaDB 11.4.13, `tkt_mady` y `tkt_mady_test`; **755 tickets, 749 Cerrado, 6 Pendiente, 0 Resuelto**, contador 755.
+- DB: MariaDB 11.4.13, `tkt_mady` y `tkt_mady_test`; **755 tickets, 749 Cerrado**; el resto cambia por uso (ver nota de datos arriba). Contador 755.
 - Deploy histórico (CSV): 752 tickets, 749 Cerrado, 3 Pendiente, contador 752.
 - Suite: `bash tests/run_all.sh` → **23 suites, 0 fail sobre snapshot previo**; smoke 53 OK. Después de las pruebas manuales del usuario, la suite se detiene en el preflight para no tocar datos reales.
-- QA visual: v1 68 mediciones + v2 30 página/ancho/tema + 20 modal, 0 overflow.
+- QA visual: v1 68 + v2 30 página/ancho/tema + 20 modal; v3 120 página/ancho/tema + 48 modales, 0 overflow tras fixes.
 - Seguridad: sin críticos/altos abiertos; v2 documentada en `docs/security-review.md` §7.
 - Extensiones: `pdo_mysql`, `curl`, `mbstring`, `zip`, `json`, `session`.
 - `tests/health.php`: DB OK, storage escribible, extensiones OK.
@@ -136,6 +137,9 @@ Agregar una línea por WP aceptado:
 2026-11-28 · WP-82b · OK · commit 4f2764f · dashboard v3; F-028/F-031
 2026-11-28 · WP-83 · OK · commit 6f7d4cb · tickets v3
 2026-11-28 · WP-84 · OK · commit 78ea29d + 0ccdd46 · restyle páginas; F-029/F-030
+2026-11-28 · WP-85 · OK · commit 9153d7e · QA v3; F-032/F-033
+2026-11-28 · WP-86 · OK · docs deploy/README · bundle tkt-mady-v3-app.zip
+2026-11-28 · v3 local · COMPLETA · dashboard/tickets/header/páginas; WP-61 pendiente usuario
 ```
 
 ## Pendientes del usuario
