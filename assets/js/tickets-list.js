@@ -9,6 +9,38 @@
   'use strict';
 
   var table = document.getElementById('ticketTable');
+
+  /* --- modal de filtros -------------------------------------------------- */
+  var filtersModal = document.getElementById('ticketsFiltersModal');
+  var filtersOpen = document.getElementById('ticketsFiltersOpen');
+  if (filtersModal && filtersOpen) {
+    var previousOverflow = null;
+
+    function openFilters() {
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      filtersModal.hidden = false;
+      var first = filtersModal.querySelector('input, select, button');
+      if (first && first.focus) { first.focus(); }
+    }
+
+    function closeFilters() {
+      filtersModal.hidden = true;
+      document.body.style.overflow = previousOverflow || '';
+      if (filtersOpen.focus) { filtersOpen.focus(); }
+    }
+
+    filtersOpen.addEventListener('click', openFilters);
+    filtersModal.addEventListener('click', function (event) {
+      if (event.target && event.target.closest && event.target.closest('[data-filters-close]')) {
+        closeFilters();
+      }
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !filtersModal.hidden) { closeFilters(); }
+    });
+  }
+
   if (!table) { return; }
 
   function ticketIdFrom(target) {

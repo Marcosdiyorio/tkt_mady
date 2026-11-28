@@ -129,79 +129,94 @@ require __DIR__ . '/inc/layout_header.php';
 ?>
 <div class="tickets-page">
 
-  <form class="filters" id="ticketsFilters" method="get" action="tickets.php">
-    <input type="hidden" name="tab" id="ticketsTab" value="<?= e($filters['tab']) ?>">
-    <div class="field tickets-search">
-      <label for="tq">Buscar</label>
-      <input type="search" id="tq" name="q" value="<?= e($filters['q'] ?? '') ?>"
-             maxlength="100" placeholder="ID, título, detalle o cliente" autocomplete="off">
-    </div>
-    <div class="field year">
-      <label for="tYear">Año</label>
-      <select id="tYear" name="year">
-        <option value="">Todos</option>
-<?php foreach ($anios as $anio): ?>
-        <option value="<?= (int) $anio ?>"<?= $filters['year'] === $anio ? ' selected' : '' ?>><?= (int) $anio ?></option>
-<?php endforeach; ?>
-      </select>
-    </div>
-    <div class="field">
-      <label for="tDesde">Desde</label>
-      <input type="date" id="tDesde" name="desde" value="<?= e($filters['desde'] ?? '') ?>">
-    </div>
-    <div class="field">
-      <label for="tHasta">Hasta</label>
-      <input type="date" id="tHasta" name="hasta" value="<?= e($filters['hasta'] ?? '') ?>">
-    </div>
-    <div class="field">
-      <label for="tCliente">Cliente</label>
-      <select id="tCliente" name="cliente_id">
-        <option value="">Todos</option>
-<?php foreach ($clientes as $cliente): ?>
-        <option value="<?= (int) $cliente['id'] ?>"<?= $filters['cliente_id'] === (int) $cliente['id'] ? ' selected' : '' ?>><?= e($cliente['nombre']) ?></option>
-<?php endforeach; ?>
-      </select>
-    </div>
-    <div class="field">
-      <label for="tCategoria">Categoría</label>
-      <select id="tCategoria" name="categoria_id">
-        <option value="">Todas</option>
-<?php foreach ($categorias as $categoria): ?>
-        <option value="<?= (int) $categoria['id'] ?>"<?= $filters['categoria_id'] === (int) $categoria['id'] ? ' selected' : '' ?>><?= e($categoria['nombre']) ?></option>
-<?php endforeach; ?>
-      </select>
-    </div>
-    <div class="field">
-      <label for="tPrioridad">Prioridad</label>
-      <select id="tPrioridad" name="prioridad_id">
-        <option value="">Todas</option>
-<?php foreach ($prioridades as $prioridad): ?>
-        <option value="<?= (int) $prioridad['id'] ?>"<?= $filters['prioridad_id'] === (int) $prioridad['id'] ? ' selected' : '' ?>><?= e($prioridad['nombre']) ?></option>
-<?php endforeach; ?>
-      </select>
-    </div>
-    <div class="field">
-      <label for="tEstado">Estado</label>
-      <select id="tEstado" name="estado_id">
-        <option value="">Todos</option>
-<?php foreach ($estados as $estado): ?>
-        <option value="<?= (int) $estado['id'] ?>"<?= $filters['estado_id'] === (int) $estado['id'] ? ' selected' : '' ?>><?= e($estado['nombre']) ?></option>
-<?php endforeach; ?>
-      </select>
-    </div>
-    <div class="actions">
-      <a class="btn" id="ticketsClear" href="tickets.php">Limpiar</a>
-      <button class="btn primary" type="submit">Aplicar filtros</button>
-      <a class="btn" id="ticketsExport" href="<?= e($exportUrl) ?>">Exportar Excel</a>
-    </div>
-  </form>
-
-  <nav class="tickets-tabs seg" aria-label="Vista de tickets">
+  <div class="tickets-toolbar">
+    <nav class="tickets-tabs seg" aria-label="Vista de tickets">
 <?php foreach ($tabs as $key => $label): ?>
-    <a class="<?= $activeTab === $key ? 'active' : '' ?>"<?= $activeTab === $key ? ' aria-current="page"' : '' ?>
-       href="<?= e(tickets_href($filters, ['tab' => $key, 'page' => 1])) ?>"><?= e($label) ?></a>
+      <a class="<?= $activeTab === $key ? 'active' : '' ?>"<?= $activeTab === $key ? ' aria-current="page"' : '' ?>
+         href="<?= e(tickets_href($filters, ['tab' => $key, 'page' => 1])) ?>"><?= e($label) ?></a>
 <?php endforeach; ?>
-  </nav>
+    </nav>
+    <div class="tickets-toolbar-actions">
+      <button type="button" class="btn" id="ticketsFiltersOpen"
+              aria-haspopup="dialog" aria-controls="ticketsFiltersModal">Personalizar</button>
+      <a class="btn primary" id="ticketsExport" href="<?= e($exportUrl) ?>">Exportar Excel</a>
+    </div>
+  </div>
+
+  <div class="modal" id="ticketsFiltersModal" hidden>
+    <div class="modal-backdrop" data-filters-close></div>
+    <div class="modal-panel tickets-filters-panel" role="dialog" aria-modal="true" aria-labelledby="ticketsFiltersTitle">
+      <div class="modal-head">
+        <h2 id="ticketsFiltersTitle">Personalizar filtros</h2>
+        <button type="button" class="icon-btn" data-filters-close aria-label="Cerrar filtros">×</button>
+      </div>
+      <form class="filters tickets-filters-form" id="ticketsFilters" method="get" action="tickets.php">
+        <input type="hidden" name="tab" value="<?= e($activeTab) ?>">
+        <div class="field tickets-search">
+          <label for="tq">Buscar</label>
+          <input type="search" id="tq" name="q" value="<?= e($filters['q'] ?? '') ?>"
+                 maxlength="100" placeholder="ID, título, detalle o cliente" autocomplete="off">
+        </div>
+        <div class="field year">
+          <label for="tYear">Año</label>
+          <select id="tYear" name="year">
+            <option value="">Todos</option>
+<?php foreach ($anios as $anio): ?>
+            <option value="<?= (int) $anio ?>"<?= $filters['year'] === $anio ? ' selected' : '' ?>><?= (int) $anio ?></option>
+<?php endforeach; ?>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tDesde">Desde</label>
+          <input type="date" id="tDesde" name="desde" value="<?= e($filters['desde'] ?? '') ?>">
+        </div>
+        <div class="field">
+          <label for="tHasta">Hasta</label>
+          <input type="date" id="tHasta" name="hasta" value="<?= e($filters['hasta'] ?? '') ?>">
+        </div>
+        <div class="field">
+          <label for="tCliente">Cliente</label>
+          <select id="tCliente" name="cliente_id">
+            <option value="">Todos</option>
+<?php foreach ($clientes as $cliente): ?>
+            <option value="<?= (int) $cliente['id'] ?>"<?= $filters['cliente_id'] === (int) $cliente['id'] ? ' selected' : '' ?>><?= e($cliente['nombre']) ?></option>
+<?php endforeach; ?>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tCategoria">Categoría</label>
+          <select id="tCategoria" name="categoria_id">
+            <option value="">Todas</option>
+<?php foreach ($categorias as $categoria): ?>
+            <option value="<?= (int) $categoria['id'] ?>"<?= $filters['categoria_id'] === (int) $categoria['id'] ? ' selected' : '' ?>><?= e($categoria['nombre']) ?></option>
+<?php endforeach; ?>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tPrioridad">Prioridad</label>
+          <select id="tPrioridad" name="prioridad_id">
+            <option value="">Todas</option>
+<?php foreach ($prioridades as $prioridad): ?>
+            <option value="<?= (int) $prioridad['id'] ?>"<?= $filters['prioridad_id'] === (int) $prioridad['id'] ? ' selected' : '' ?>><?= e($prioridad['nombre']) ?></option>
+<?php endforeach; ?>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tEstado">Estado</label>
+          <select id="tEstado" name="estado_id">
+            <option value="">Todos</option>
+<?php foreach ($estados as $estado): ?>
+            <option value="<?= (int) $estado['id'] ?>"<?= $filters['estado_id'] === (int) $estado['id'] ? ' selected' : '' ?>><?= e($estado['nombre']) ?></option>
+<?php endforeach; ?>
+          </select>
+        </div>
+        <div class="actions tickets-filters-actions">
+          <a class="btn" id="ticketsClear" href="tickets.php">Limpiar</a>
+          <button class="btn primary" type="submit">Aplicar filtros</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <div class="card tickets-card">
     <div class="card-head">

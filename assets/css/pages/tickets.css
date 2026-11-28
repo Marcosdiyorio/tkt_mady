@@ -14,6 +14,44 @@
 .tickets-page .filters .actions { flex: 1 1 100%; margin-left: 0; }
 .tickets-page .filters .actions .btn { flex: 0 1 auto; }
 
+/* Barra: tabs + Personalizar + Exportar */
+.tickets-page .tickets-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  min-width: 0;
+}
+.tickets-page .tickets-toolbar .tickets-tabs { margin-bottom: 0; }
+.tickets-page .tickets-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+/* Modal de filtros */
+.tickets-page .tickets-filters-panel { width: min(100%, 680px); }
+.tickets-page .tickets-filters-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.tickets-page .tickets-filters-form .field { margin-bottom: 0; }
+.tickets-page .tickets-filters-form .tickets-search { grid-column: 1 / -1; }
+.tickets-page .tickets-filters-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 4px 0 0;
+}
+.tickets-page .tickets-filters-actions .btn { flex: 0 1 auto; }
+
 /* --------------------------------------------------------------------------
    Tabs de la lista (links para preservar los filtros en la URL)
    -------------------------------------------------------------------------- */
@@ -168,11 +206,22 @@
   .tickets-page .tickets-table .tickets-title { min-width: 0; }
 }
 
+@media (max-width: 760px) {
+  .tickets-page .tickets-toolbar { flex-direction: column; align-items: stretch; }
+  .tickets-page .tickets-toolbar-actions { justify-content: stretch; }
+  .tickets-page .tickets-toolbar-actions .btn { flex: 1 1 auto; }
+}
+
 @media (max-width: 640px) {
   .tickets-page .filters .actions .btn { flex: 1 1 auto; }
   .tickets-page .tickets-tabs { width: 100%; }
   .tickets-page .tickets-tabs a { flex: 1 1 auto; justify-content: center; }
   .tickets-page .pager { gap: 8px; }
+  .tickets-page .tickets-filters-form { grid-template-columns: 1fr; }
+  .tickets-page .tickets-filters-form .tickets-search,
+  .tickets-page .tickets-filters-actions { grid-column: auto; }
+  .tickets-page .tickets-filters-actions { justify-content: stretch; }
+  .tickets-page .tickets-filters-actions .btn { flex: 1 1 auto; }
 }
 
 @media (max-width: 380px) {
