@@ -199,3 +199,14 @@ para revisar después.
 - **Acción:** se rehizo el scratch; `schema.sql` + `seed.sql` + migración aplicaron dos veces sin errores.
 - **Estado:** CORREGIDO. `tests/migration_test.php` 35/35 OK; DB local 749 Cerrado / 6 Pendiente / 0 Resuelto.
 
+### F-015 · WP-70b · Intento 1 · 2026-11-28 12:10
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_ddd572601fferMR2bmq8MUr1Wb
+- **Síntoma:** el harness de prueba asumió `id=8` para el estado de prueba y al limpiar bajó el `AUTO_INCREMENT` de `estados` a 8.
+- **Comando:** harness HTTP + limpieza SQL directa.
+- **Error:** supuesto incorrecto del harness (el auto-increment real era 13).
+- **Archivos:** ninguno de la app (datos de prueba).
+- **Acción:** se restauró el `AUTO_INCREMENT` a 13 y se repitió el harness con ID dinámico.
+- **Estado:** CORREGIDO. 42/42 checks del harness; 7 estados originales intactos.
+
