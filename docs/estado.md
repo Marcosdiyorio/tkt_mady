@@ -1,8 +1,8 @@
 # Estado de ejecución — tkt Mady
 
-**Última actualización:** 2026-11-28 (WP-71 completo)
-**Gate actual:** Gate 8 — **DONE**
-**Próximo WP:** WP-72 (Tickets/nav/dashboard), WP-73 (APIs) y WP-75 (cron/deploy) en paralelo
+**Última actualización:** 2026-11-28 (WP-72/73/75 completados)
+**Gate actual:** Gates 9, 10 y 11 — **DONE**
+**Próximo WP:** WP-74 (modal ABM)
 **Deploy productivo:** WP-61, pendiente de FTP/acceso del usuario
 
 ## Leyenda
@@ -44,10 +44,10 @@
 | WP-70b | ABM estados: orden y bloqueo | OK | 1 | 0586cfe | 7 estados; F-015 |
 | WP-71a | Workflow, comentarios, resolver/cerrar/reabrir | OK | 1 | c90c1d8 | 63/63; auto-cierre |
 | WP-71b | Filtros/orden + update API | OK | 1 | 2076f7a | 60/60; orden/tabs/q |
-| WP-72 | Tickets + nav + dashboard sin tabla | PENDIENTE | 0 | — | Depende WP-71 |
-| WP-73 | APIs detalle/comentar/resolver/cerrar/reabrir | PENDIENTE | 0 | — | Depende WP-71 |
+| WP-72 | Tickets + nav + dashboard sin tabla | OK | 1 | 9f45166 | 755/6; dashboard sin tabla |
+| WP-73 | APIs detalle/comentar/resolver/cerrar/reabrir | OK | 1 | ebb29f8 | 77/77; F-016/F-017 |
 | WP-74 | Modal ABM | PENDIENTE | 0 | — | Depende WP-72/73 |
-| WP-75 | Cron + fallback login + deploy | PENDIENTE | 0 | — | Depende WP-71 |
+| WP-75 | Cron + fallback login + deploy | OK | 1 | ed15334 | 25/25; F-018 |
 | WP-76 | Tests, QA, seguridad y regresión v2 | PENDIENTE | 0 | — | Depende WP-70..75 |
 | WP-61 | Smoke productivo | PENDIENTE-USUARIO | 0 | — | Requiere FTP/acceso |
 
@@ -104,6 +104,9 @@ Agregar una línea por WP aceptado:
 2026-11-28 · WP-70b · OK · commit 0586cfe · estados orden/bloqueo; F-015
 2026-11-28 · WP-71a · OK · commit c90c1d8 · workflow; 63/63
 2026-11-28 · WP-71b · OK · commit 2076f7a · filtros/orden/update API; 60/60
+2026-11-28 · WP-72 · OK · commit 9f45166 · Tickets/nav/dashboard; 755/6
+2026-11-28 · WP-73 · OK · commit ebb29f8 · APIs modal; 77/77; F-016/F-017
+2026-11-28 · WP-75 · OK · commit ed15334 · cron/fallback/deploy; 25/25; F-018
 ```
 
 ## Pendientes del usuario

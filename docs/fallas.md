@@ -210,3 +210,36 @@ para revisar después.
 - **Acción:** se restauró el `AUTO_INCREMENT` a 13 y se repitió el harness con ID dinámico.
 - **Estado:** CORREGIDO. 42/42 checks del harness; 7 estados originales intactos.
 
+### F-016 · WP-73 · Intento 1 · 2026-11-28 12:25
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_ddd4d2433ffegg22qSltkzue8g
+- **Síntoma:** el harness HTTP de `tests/ticket_actions_test.php` emitió warnings de sesión y usó sesiones conjuntas.
+- **Comando:** `docker compose exec -T web php tests/ticket_actions_test.php`
+- **Error:** sesión CLI iniciada/regenerada después de imprimir salida; IDs de sesión no independientes.
+- **Archivos:** `tests/ticket_actions_test.php`.
+- **Acción:** crear sesiones antes de cualquier `echo` y usar `session_regenerate_id(false)` para admin/viewer.
+- **Estado:** CORREGIDO. 77/77 checks OK.
+
+### F-017 · WP-73 · Intento 1 · 2026-11-28 12:25
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_ddd4d2433ffegg22qSltkzue8g
+- **Síntoma:** una aserción de “reabrir: fechas limpias” falló porque `?? 'x'` reemplazaba valores `null`.
+- **Comando:** `docker compose exec -T web php tests/ticket_actions_test.php`
+- **Error:** bug del test, no de la app.
+- **Archivos:** `tests/ticket_actions_test.php`.
+- **Acción:** usar `array_key_exists` + comparación estricta.
+- **Estado:** CORREGIDO. 77/77 checks OK.
+
+### F-018 · WP-75 · Intento 1 · 2026-11-28 12:40
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_ddd4d2431ffe3LOoyGntoqZpcc
+- **Síntoma:** el subagente terminó sin respuesta de texto; los archivos y tests sí quedaron creados.
+- **Comando:** revisión del orquestador.
+- **Error:** cierre anómalo del subagente, no de la app.
+- **Archivos:** `cron/auto_close_tickets.php`, `api/auth.php`, `.htaccess`, `docs/deploy.md`, `tests/cron_test.php`.
+- **Acción:** el orquestador ejecutó `tests/cron_test.php` (25/25), cron `--dry-run` (0), 403 de `/cron/` y health.
+- **Estado:** CORREGIDO. WP-75 aceptado por verificación del orquestador.
+
