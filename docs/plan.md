@@ -637,7 +637,7 @@ orquestador prefiere serializar, el orden es 90 → 91 → 92 → 93 → 94 → 
 
 ## 12. Ajuste v4.1 — Cancelado como borrado lógico (WP-96)
 
-**Fecha:** 2026-11-28. **Estado:** planificada; ejecuta el orquestador.
+**Fecha:** 2026-11-28. **Estado:** ejecutada en local (WP-96, commit `0efe774`).
 **Contrato:** `docs/contratos.md` § 15.
 
 ### 12.1 Decisión

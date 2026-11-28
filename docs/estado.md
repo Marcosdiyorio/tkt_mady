@@ -1,7 +1,7 @@
 # Estado de ejecución — tkt Mady
 
-**Última actualización:** 2026-11-28 (v4 completa en local)
-**Gate actual:** Gates 9–12, 14–20 y 21–26 — **DONE**
+**Última actualización:** 2026-11-28 (v4.1 completa en local)
+**Gate actual:** Gates 9–12, 14–20, 21–26 y 27 — **DONE**
 **Próximo paso:** completar `inc/config.local.php` en producción (falta nombre/contraseña de DB), crear DNS de `tkt.diyorio.com.ar` y hacer el smoke de WP-61
 **Estado local:** 755 tickets · 750 Cerrado · 0 Pendiente · 1 En curso · 3 Resuelto · 1 Cancelado
 **Nota de datos:** las pruebas manuales del usuario cambiaron T0750/T0751/T0753 a Resuelto, T0752 a Cancelado y T0754 a En curso. **No se revierten.** La suite integral queda pausada por su preflight de datos; correr sobre DB de test/snapshot.
@@ -68,6 +68,7 @@
 | WP-93 | Bugs: lock de sesión/navegación e IA al primer clic | OK | 1 | 061957f | 19/19 + 13/13; no-store |
 | WP-94 | QA v4: paletas, viewports, primer clic y regresión | OK | 1 | 4babe0b + 1ebfc0e | 24/24; 5/5 primer clic; F-036/F-037 |
 | WP-95 | Deploy/docs v4 | OK | 1 | a7a9cba | Bundle 346K; docs v4; F-038 |
+| WP-96 | Cancelado como borrado lógico; admin solo en Tickets → Todos | OK | 1 | 0efe774 | 17/17; dashboard 64/64; export 42/42; F-040/F-041 |
 | WP-61 | Smoke productivo | PENDIENTE-USUARIO | 0 | — | v3 subida a `public_html/tkt`; v4 local lista; falta `config.local.php` (DB), DNS y smoke |
 
 ## Entorno verificado
@@ -76,7 +77,7 @@
 - Web: `http://127.0.0.1:8090` login 200; dashboard 200; admin 200; viewer 403 en admin.
 - DB: MariaDB 11.4.13, `tkt_mady` y `tkt_mady_test`; **755 tickets, 749 Cerrado**; el resto cambia por uso (ver nota de datos arriba). Contador 755.
 - Deploy histórico (CSV): 752 tickets, 749 Cerrado, 3 Pendiente, contador 752.
-- Suite: `bash tests/run_all.sh` → **23 suites, 0 fail sobre snapshot previo**; smoke 53 OK. Después de las pruebas manuales del usuario, la suite se detiene en el preflight para no tocar datos reales. v4: health, layout 27, dashboard_view 30, carga_rapida 17, apariencia 20, session 19, navigation 13, schema 63, dashboard_queries 60, login 24, client_picker 22.
+- Suite: `bash tests/run_all.sh` → **23 suites, 0 fail sobre snapshot previo**; smoke 53 OK. Después de las pruebas manuales del usuario, la suite se detiene en el preflight para no tocar datos reales. v4: health, layout 27, dashboard_view 30, carga_rapida 17, apariencia 20, session 19, navigation 13, schema 63, dashboard_queries 64, login 24, client_picker 22. v4.1: filters 63, export 42, cancelado_logico 17, tickets 42.
 - QA visual: v1 68 + v2 30 página/ancho/tema + 20 modal; v3 120 página/ancho/tema + 48 modales; v4 24 escenarios + 12 QR, 0 overflow de página tras fixes.
 - Seguridad: sin críticos/altos abiertos; v2 documentada en `docs/security-review.md` §7.
 - Extensiones: `pdo_mysql`, `curl`, `mbstring`, `zip`, `json`, `session`.
@@ -155,6 +156,8 @@ Agregar una línea por WP aceptado:
 2026-11-28 · WP-94 · OK · commit 4babe0b + 1ebfc0e · QA 24/24; 5/5 primer clic; F-036/F-037
 2026-11-28 · WP-95 · OK · commit a7a9cba · deploy/docs v4; bundle 346K; F-038
 2026-11-28 · v4 local · COMPLETA · dashboard/carga rápida/apariencia/bugs; WP-61 pendiente usuario
+2026-11-28 · WP-96 · OK · commit 0efe774 · Cancelado lógico; admin solo en Todos; F-040/F-041
+2026-11-28 · v4.1 local · COMPLETA · Cancelado fuera de dashboard/export; admin lo ve en Tickets → Todos
 ```
 
 ## Pendientes del usuario

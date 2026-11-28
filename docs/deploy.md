@@ -2,8 +2,9 @@
 
 **Destino:** `https://tkt.diyorio.com.ar` (docroot `/home/<account>/public_html/tkt`). Mientras el DNS del subdominio no resuelva, la misma app responde en `https://diyorio.com.ar/tkt/`.
 **Método:** cPanel estándar + File Manager o FTP + phpMyAdmin. **No se asume SSH.**
-**Versión:** v4 — Dashboard y Carga rápida afinados, apariencia global con cuatro
-paletas y corrección del lock de sesión / primer clic de IA (2026-11-28).
+**Versión:** v4 + v4.1 — Dashboard y Carga rápida afinados, apariencia global con
+cuatro paletas, corrección del lock de sesión / primer clic de IA y **Cancelado
+como borrado lógico** (2026-11-28).
 Contrato: `docs/contratos.md` § 14; plan: `docs/plan.md` § 11. Fuentes de verdad
 de la apariencia: `docs/paletas.md` (tokens y contraste AA) y
 `docs/design-brief.md` § 2.4.
@@ -514,7 +515,13 @@ con datos previos: corregir antes de seguir.
 8. Configuración → **Sistema**: confirmar entorno `production`, extensiones,
    `storage` escribible, formato de export, zona horaria y que no se piden
    recursos externos (fuentes locales).
-9. Cerrar sesión con **Salir** y volver a entrar con las contraseñas nuevas.
+9. **Cancelado lógico (v4.1):** no debe existir una pestaña “Cancelados”.
+   En **Tickets → Todos** el admin ve los tickets Cancelado al final, con la
+   nota informativa y el modal read-only; en Abiertos/Resueltos/Cerrados/Reciente
+   y para el viewer no aparecen. Dashboard, KPIs, históricos, actividad y export
+   XLSX/CSV no los cuentan ni incluyen. Si la base no tiene cancelados, crear uno
+   de prueba, verificarlo y luego dejarlo o restaurar según el caso.
+10. Cerrar sesión con **Salir** y volver a entrar con las contraseñas nuevas.
    El viewer **no ve el engranaje** ni el tab **Apariencia**, y no puede abrir
    Configuración ni Carga completa (403).
 
