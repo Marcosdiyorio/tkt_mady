@@ -4,7 +4,7 @@
  * Contrato: docs/contratos.md § 2.2, § 4.5, § 4.6.
  *
  * Expone:
- *   TicketValidationException, TicketForbiddenException
+ *   TicketValidationException, TicketForbiddenException, TicketConflictException
  *   ticket_fetch(), ticket_create(), ticket_update()
  */
 
@@ -33,6 +33,13 @@ if (!class_exists('TicketForbiddenException')) {
     }
 }
 
+if (!class_exists('TicketConflictException')) {
+    /** El estado actual del ticket no permite la transición pedida. */
+    class TicketConflictException extends RuntimeException
+    {
+    }
+}
+
 if (!function_exists('ticket_select_sql')) {
     /**
      * SELECT base compartido por ticket_fetch() y ticket_base_select().
@@ -49,6 +56,7 @@ if (!function_exists('ticket_select_sql')) {
             . 't.prioridad_id, p.nombre AS prioridad, p.color_hex AS prioridad_color, '
             . 't.estado_id, e.nombre AS estado, e.es_final, e.color_hex AS estado_color, '
             . 't.titulo, t.detalle, t.fecha_resolucion, '
+            . 't.fecha_cierre_programado, t.fecha_cierre, '
             . 't.cargado_por_ia, t.ia_confianza, t.ia_razon, t.creado_por '
             . 'FROM tickets t '
             . 'JOIN clientes c ON c.id = t.cliente_id '
@@ -92,6 +100,8 @@ if (!function_exists('ticket_normalize_row')) {
             'titulo' => (string) ($row['titulo'] ?? ''),
             'detalle' => $nullableStr($row['detalle'] ?? null),
             'fecha_resolucion' => $nullableStr($row['fecha_resolucion'] ?? null),
+            'fecha_cierre_programado' => $nullableStr($row['fecha_cierre_programado'] ?? null),
+            'fecha_cierre' => $nullableStr($row['fecha_cierre'] ?? null),
             'cargado_por_ia' => (int) ($row['cargado_por_ia'] ?? 0),
             'ia_confianza' => $nullableStr($row['ia_confianza'] ?? null),
             'ia_razon' => $nullableStr($row['ia_razon'] ?? null),
@@ -503,7 +513,12 @@ if (!function_exists('ticket_update')) {
         try {
             $pdo->beginTransaction();
 
-            $stmt = $pdo->prepare('SELECT * FROM tickets WHERE id = ? FOR UPDATE');
+            $stmt = $pdo->prepare(
+                'SELECT t.*, e.nombre AS estado_nombre, e.es_final AS estado_es_final, '
+                . 'e.bloquea_edicion AS estado_bloquea_edicion '
+                . 'FROM tickets t JOIN estados e ON e.id = t.estado_id '
+                . 'WHERE t.id = ? FOR UPDATE'
+            );
             $stmt->execute([$id]);
             $current = $stmt->fetch();
             if (!is_array($current)) {
@@ -513,7 +528,31 @@ if (!function_exists('ticket_update')) {
                 ]);
             }
 
+            if ((int) ($current['estado_bloquea_edicion'] ?? 0) === 1) {
+                throw new TicketForbiddenException('El estado actual del ticket no permite editarlo.');
+            }
+
             $fields = ticket_prepare_fields($input, $user, true, $current);
+
+            // Los estados finales se alcanzan con sus acciones propias (contrato § 12.5).
+            // Desde Resuelto se pueden editar campos, pero no cambiar el estado.
+            $estadoActualId = (int) $current['estado_id'];
+            $estadoNuevoId = (int) ($fields['estado_id'] ?? $estadoActualId);
+            if ($estadoNuevoId !== $estadoActualId) {
+                $esResuelto = (string) ($current['estado_nombre'] ?? '') === 'Resuelto'
+                    || (int) ($current['estado_es_final'] ?? 0) === 1;
+                $destino = ticket_catalog_row('estados', $estadoNuevoId, false);
+                $destinoFinal = is_array($destino)
+                    && ((int) ($destino['es_final'] ?? 0) === 1
+                        || (int) ($destino['bloquea_edicion'] ?? 0) === 1);
+                if ($esResuelto || $destinoFinal) {
+                    throw new TicketValidationException('Usá la acción correspondiente.', [
+                        'estado_id' => 'Usá la acción correspondiente para cambiar el estado.',
+                    ]);
+                }
+            }
+
+            // $fields no incluye fecha_cierre ni fecha_cierre_programado: update no las toca.
             $integerColumns = [
                 'cliente_id', 'categoria_id', 'subtipo_id', 'proveedor_id', 'canal_id',
                 'prioridad_id', 'estado_id', 'cargado_por_ia', 'creado_por',
@@ -567,7 +606,8 @@ if (!function_exists('ticket_update')) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
-            if ($e instanceof TicketValidationException || $e instanceof TicketForbiddenException) {
+            if ($e instanceof TicketValidationException || $e instanceof TicketForbiddenException
+                || $e instanceof TicketConflictException) {
                 throw $e;
             }
             // No se propaga SQL ni información de conexión.
