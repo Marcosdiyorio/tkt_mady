@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="light">
+<html lang="es" data-theme="light" data-palette="verde">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kit visual v3 — tkt Mady</title>
+<title>Kit visual v4 — tkt Mady</title>
 <!-- Tema antes del CSS para evitar destello. ?theme=dark fuerza el estado para QA. -->
 <script>
 (function () {
@@ -78,11 +78,34 @@
     padding: 14px 0 0;
     margin: 0;
   }
+  /* Selector local de apariencia (solo QA, sin persistencia). */
+  .kit-appearance { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-end; }
+  .kit-appearance fieldset { flex: 1 1 460px; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .kit-appearance legend, .kit-appearance .kit-theme-label {
+    font-family: var(--font-ui); font-size: 12px; font-weight: 600;
+    color: var(--muted); padding: 0 0 8px;
+  }
+  .kit-palette-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px; }
+  .kit-palette-option {
+    display: flex; align-items: center; gap: 8px; min-width: 0;
+    border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--card); padding: 8px 10px; cursor: pointer;
+    font-family: var(--font-ui); font-size: 12px; color: var(--ink);
+  }
+  .kit-palette-option:has(input:checked) { border-color: var(--brand); background: var(--brand-bg); }
+  .kit-palette-option input { margin: 0; flex-shrink: 0; accent-color: var(--brand); }
+  .kit-palette-option input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .kit-palette-dots { display: inline-flex; gap: 2px; margin-left: auto; }
+  .kit-palette-dots i { width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--line); }
+  .kit-theme-switch { display: flex; gap: 6px; flex-wrap: wrap; }
+  .kit-theme-switch .btn[aria-pressed="true"] { border-color: var(--brand); color: var(--brand-fg); background: var(--brand-bg); }
   @media (max-width: 768px) {
     .table-wrap table { min-width: 0; }
     .table-wrap th, .table-wrap td { padding: 7px 5px; font-size: 12px; }
     .kit-grid-2, .kit-states { grid-template-columns: 1fr; }
     .kit-section > h2 { font-size: 20px; }
+    .kit-appearance { flex-direction: column; align-items: stretch; }
+    .kit-appearance fieldset { flex: 1 1 auto; }
   }
 </style>
 </head>
@@ -122,13 +145,39 @@
 <main>
 
   <div class="kit-intro">
-    <h1>Kit visual v3</h1>
-    <p>Referencia de la identidad “mesa de taller”. Acá se prueban tokens, fuentes locales y componentes con datos de ejemplo. Nada se persiste.</p>
+    <h1>Kit visual v4</h1>
+    <p>Referencia de la identidad “mesa de taller”. Acá se prueban tokens, fuentes locales, componentes y las cuatro paletas con datos de ejemplo. Nada se persiste.</p>
     <div class="kit-links">
       <a class="btn" href="?theme=light">Ver tema claro</a>
       <a class="btn" href="?theme=dark">Ver tema oscuro</a>
     </div>
   </div>
+
+  <!-- =========================== APARIENCIA =========================== -->
+  <section class="kit-section" id="apariencia">
+    <h2>Selector de apariencia (solo QA)</h2>
+    <p class="kit-note">Cambiá la paleta y el tema sin tocar la base de datos ni la configuración real. Solo modifica <code>data-palette</code> y <code>data-theme</code> de este documento; no guarda nada.</p>
+    <div class="card">
+      <div class="kit-appearance">
+        <fieldset>
+          <legend>Paleta global</legend>
+          <div class="kit-palette-options">
+            <label class="kit-palette-option"><input type="radio" name="kitPalette" value="verde" checked><span>Verde</span><span class="kit-palette-dots" aria-hidden="true"><i style="background:#EDF0E9"></i><i style="background:#FCFDF9"></i><i style="background:#1F6F5F"></i><i style="background:#E4A13A"></i><i style="background:#C95549"></i></span></label>
+            <label class="kit-palette-option"><input type="radio" name="kitPalette" value="azul"><span>Azul</span><span class="kit-palette-dots" aria-hidden="true"><i style="background:#E9EEF4"></i><i style="background:#FBFCFE"></i><i style="background:#1F5F9E"></i><i style="background:#E0A03C"></i><i style="background:#C24C55"></i></span></label>
+            <label class="kit-palette-option"><input type="radio" name="kitPalette" value="sepia"><span>Sepia</span><span class="kit-palette-dots" aria-hidden="true"><i style="background:#F2EBDD"></i><i style="background:#FCF8EE"></i><i style="background:#7A4E2D"></i><i style="background:#C58A35"></i><i style="background:#B34A3C"></i></span></label>
+            <label class="kit-palette-option"><input type="radio" name="kitPalette" value="mady"><span>Mady</span><span class="kit-palette-dots" aria-hidden="true"><i style="background:#F1F2F8"></i><i style="background:#FCFCFF"></i><i style="background:#6A2BC2"></i><i style="background:#FF7A00"></i><i style="background:#D6354E"></i></span></label>
+          </div>
+        </fieldset>
+        <div>
+          <div class="kit-theme-label" id="kitThemeLabel">Tema del navegador</div>
+          <div class="kit-theme-switch" role="group" aria-labelledby="kitThemeLabel">
+            <button class="btn" type="button" data-kit-theme="light" aria-pressed="false">Claro</button>
+            <button class="btn" type="button" data-kit-theme="dark" aria-pressed="false">Oscuro</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- ============================= TOKENS ============================= -->
   <section class="kit-section" id="tokens">
@@ -140,7 +189,7 @@
         <div class="kit-swatch"><span class="kit-chip" style="background:var(--bg-2)"></span><span>--bg-2 <code>#E4E9E1</code></span></div>
         <div class="kit-swatch"><span class="kit-chip" style="background:var(--card)"></span><span>--card <code>#FCFDF9</code></span></div>
         <div class="kit-swatch"><span class="kit-chip" style="background:var(--ink)"></span><span>--ink <code>#1B2A24</code></span></div>
-        <div class="kit-swatch"><span class="kit-chip" style="background:var(--muted)"></span><span>--muted <code>#647469</code></span></div>
+        <div class="kit-swatch"><span class="kit-chip" style="background:var(--muted)"></span><span>--muted <code>#55655A</code></span></div>
         <div class="kit-swatch"><span class="kit-chip" style="background:var(--line)"></span><span>--line <code>#D7DFD6</code></span></div>
         <div class="kit-swatch"><span class="kit-chip" style="background:var(--brand)"></span><span>--brand <code>#1F6F5F</code></span></div>
         <div class="kit-swatch"><span class="kit-chip" style="background:var(--brand-2)"></span><span>--brand-2 <code>#3E9B83</code></span></div>
@@ -702,6 +751,38 @@
       link.classList.add('active');
     });
   });
+
+  /* Selector local de apariencia: solo QA, sin persistencia. */
+  var paletteInputs = document.querySelectorAll('input[name="kitPalette"]');
+  function syncPalette() {
+    var current = document.documentElement.getAttribute('data-palette') || 'verde';
+    paletteInputs.forEach(function (input) {
+      input.checked = input.value === current;
+    });
+  }
+  paletteInputs.forEach(function (input) {
+    input.addEventListener('change', function () {
+      if (input.checked) {
+        document.documentElement.setAttribute('data-palette', input.value);
+      }
+    });
+  });
+  syncPalette();
+
+  var themeButtons = document.querySelectorAll('[data-kit-theme]');
+  function syncTheme() {
+    var current = document.documentElement.getAttribute('data-theme') || 'light';
+    themeButtons.forEach(function (button) {
+      button.setAttribute('aria-pressed', button.getAttribute('data-kit-theme') === current ? 'true' : 'false');
+    });
+  }
+  themeButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      document.documentElement.setAttribute('data-theme', button.getAttribute('data-kit-theme'));
+      syncTheme();
+    });
+  });
+  syncTheme();
 })();
 </script>
 </body>

@@ -455,3 +455,155 @@ sin scroll interno de tabla, histórico anual 2022–2026 y fallback de color v3
 La matriz v3 efectiva es 120/120 sin overflow y los 48 modales tampoco
 desbordan. Únicos pendientes no bloqueantes: el scroll intencional de `.tabs`
 en móvil y la suite integral pausada por datos reales (F-024).
+
+---
+
+## 10. v4 — Dashboard, carga rápida, apariencia y bugs
+
+**Fecha:** 2026-11-28. **Alcance:** WP-90..93.
+**Evidencia cruda:** `/tmp/opencode/v4-qa/` (no se commitea).
+
+### 10.1 Metodología
+
+- Chromium 153 headless por CDP, con snapshots HTML autenticados y
+  `<base href="http://127.0.0.1:8090/">`, igual que en v3.
+- **24 escenarios** página × ancho × paleta × tema:
+  Dashboard (8), Login (6), Carga rápida (6), Tickets (2) y
+  Configuración → Apariencia (2).
+- Paletas y temas: Verde/Azul/Sepia/Mady × claro/oscuro, alternados para cubrir
+  las cuatro combinaciones. La paleta se aplicó por CDP (`data-palette`) sin
+  cambiar la configuración real; la DB quedó en `verde`.
+- Se midió `scrollWidth <= clientWidth` en documento, body y contenedores;
+  alturas de `.detail-card`; scroll de `.activity-list`; `scrollHeight` vs
+  `innerHeight` en Carga rápida; contraste WCAG de tokens y elementos
+  renderizados; primer clic de IA con `fetch` interceptado (sin Groq real);
+  20 requests de navegación.
+- Capturas selectivas: `/tmp/opencode/v4-qa/shots/` (24 escenarios + modales +
+  primer clic).
+
+### 10.2 Matriz resumida
+
+| Página | 360 | 390 | 768 | 1024 | 1280 | 1440 |
+|---|---|---|---|---|---|---|
+| Dashboard | OK | OK | OK | OK | OK | OK |
+| Login | OK | OK | OK | — | OK | OK |
+| Carga rápida | OK | OK | OK | OK* | OK | OK |
+| Tickets | — | OK | — | — | — | OK |
+| Configuración → Apariencia | — | OK | — | — | — | OK |
+
+`OK` = documento y body sin overflow horizontal. **24/24 escenarios sin overflow
+de página.** El único “offender” medido es un `<a>` de la barra de navegación a
+360 px (`l=257,r=363`) que vive dentro de un contenedor con `overflow-x:auto`;
+no desborda el documento (`doc 360/360`). Es el scroll horizontal intencional de
+tabs heredado de v1/v2; no se cambió en v4.
+
+`*` A 1024×768 Carga rápida mide `scrollHeight=772` contra `innerHeight=768`
+(4 px de scroll vertical mínimo); no hay scroll horizontal. El requisito duro de
+“sin scroll” se cumple en 1280×800 y 1440×900.
+
+### 10.3 Dashboard
+
+- Sin hero ni `period-bar`: `dash.hero=false`, `dash.periodBar=false`.
+- Toolbar superior con chip (`Últimos 30 días`) + `Personalizar`.
+- En 1440×900 y 1280×800 las tres cards de la fila inferior miden **224 px**
+  cada una (`heights: [224,224,224]`, `equal: true`).
+- `Movimientos recientes`: `scrollHeight=433`, `clientHeight=155`,
+  `overflow-y:auto`, `role="region"`, `tabindex="0"` y scrollbar `thin`.
+- En 768/390/360 las cards se apilan y la actividad fluye natural (502/490 px);
+  no hay altura fija ni overflow de página.
+- El modal de filtros abre con `aria-modal`, foco dentro, cierra con
+  X/backdrop/Escape y no deja scroll lock.
+
+### 10.4 Carga rápida
+
+- **1440×900:** `scrollHeight=innerHeight=900` con y sin cliente.
+- **1280×800:** `scrollHeight=innerHeight=800` con y sin cliente.
+- **Post-fix del campo Cliente:** `pickerBottom=352`, `textTop=364`
+  (separación real 12 px); el campo ya no crece con `flex:1 1 140px`.
+- `textarea min-height: 140px` en desktop y 120 px en ≤640.
+- 360/390/768/1024: sin scroll horizontal. En 360/390/768 el scroll vertical es
+  el esperado por el apilado de columnas.
+- Capturas post-fix: `qr_fix_1440x900_sin_cliente.png`,
+  `qr_fix_1440x900_cliente.png`, `qr_fix_1280x800_sin_cliente.png`,
+  `qr_fix_1280x800_cliente.png`; además de las capturas de matriz
+  `carga_rapida_1440_*`, `carga_rapida_1280_*`, `carga_rapida_390_*`.
+
+### 10.5 Apariencia
+
+- 4 paletas × 2 temas aplicadas en login, header, dashboard, tickets, cargas y
+  Configuración.
+- `data-palette` se emite en servidor en `<html>`; el tema sigue en
+  `data-theme` y el toggle no toca la paleta.
+- Mady usa `assets/img/mark-mady.svg`; las otras tres usan `mark.svg`.
+- **Contraste:** tokens de `docs/paletas.md` medidos en navegador; 32 elementos
+  (botones primary/danger/IA y pills alta/normal/resuelto/pendiente).
+  Todos en AA salvo el par token `--on-high`/`--high` de Verde claro (4.30).
+  Se corrigió **solo el botón** con
+  `color-mix(in srgb, var(--high) 88%, #000)` → `#B14B40` y **5.32** con
+  blanco. El resto queda entre 4.69 y 10.09.
+- UI kit: se agregó selector local de paleta/tema (sin persistencia) y se
+  actualizó `--muted` a `#55655A`. Se capturó en 1440×900 claro/oscuro.
+
+### 10.6 Primer clic de IA
+
+- Mock de `api/quick_ticket.php` por CDP Fetch con 600 ms de demora.
+- **5/5 contextos nuevos** completaron con **un solo clic**.
+- `loading` visible a los **3.7 ms**; `filled` a los **605.5 ms**;
+  `calls=1` (sin doble request); botón habilitado al final.
+- No se usó la API real de Groq ni se modificó `config_ia`.
+
+### 10.7 Navegación y sesión
+
+- 20 requests rápidos sobre dashboard/tickets/cargas/config (8 rutas) en
+  **0.18 s**: 20/20 HTTP 200, 0 5xx, sin warnings/notices.
+- Todas las respuestas llevan
+  `Cache-Control: no-store, no-cache, must-revalidate`.
+- `tests/session_release_test.php` confirma el orden: release antes de
+  `groq_suggest()` y antes de `ticket_auto_close_if_needed()`.
+- **Límite:** no se hizo una prueba E2E con Groq real lento (25 s); el contrato
+  prohíbe agregar sleeps/endpoints de prueba en producción. La no contención se
+  cubre con el orden estático, `no-store` y el smoke de 20 requests.
+
+### 10.8 Tests
+
+```text
+health.php                 OK
+layout_test.php            27 OK, 0 FAIL
+dashboard_queries_test.php 60/60
+login_test.php             24 OK, 0 FAIL
+apariencia_test.php        20/20
+dashboard_view_test.php    30 OK, 0 FAIL
+carga_rapida_view_test.php 17 OK, 0 FAIL
+session_release_test.php   19 OK, 0 FAIL
+navigation_test.php        13 OK, 0 FAIL
+schema_test.php            63/63
+client_picker_test.php     22 OK, 0 FAIL
+```
+
+No se corrió `run_all.sh` sobre `tkt_mady` vivo (F-024).
+
+### 10.9 Fixes y pendientes
+
+Fixes aplicados:
+
+| Archivo | Cambio |
+|---|---|
+| `assets/css/pages/carga-rapida.css` | `.qr-left .field { flex: 0 0 auto; }` para que el campo Cliente no crezca y deje un hueco interno. |
+| `assets/css/style.css` | `.btn.danger` en temas claros con `color-mix` 88% para AA (5.32). |
+| `docs/ui-kit.html` | Selector local de paletas/tema y `--muted` actualizado. |
+| `docs/paletas.md` | Nota del botón danger corregida. |
+
+Pendientes no bloqueantes:
+
+- El enlace de tabs que se sale 3 px dentro del contenedor con scroll a 360 px
+  (heredado; no afecta el documento).
+- Prueba E2E con una request real de Groq lenta y otra pestaña navegando.
+- Suite integral pausada por datos reales; usar DB de test/snapshot.
+
+### 10.10 Conclusión v4
+
+**Dashboard, Carga rápida y Apariencia quedan visualmente aceptados:** 24/24
+escenarios sin overflow de página, alturas 224/224/224 y scroll interno en
+Movimientos, Carga rápida 900/900 y 800/800, 4 paletas con AA, primer clic de IA
+5/5 y navegación sin bloqueos en el smoke. Quedan solo los pendientes
+enumerados, ninguno bloqueante para el release local.
