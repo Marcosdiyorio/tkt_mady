@@ -1,10 +1,49 @@
 /*
- * tkt Mady · dashboard v3 (WP-82)
+ * tkt Mady · dashboard v4 (WP-90, sobre el v3 de WP-82)
  * Abre/cierra el modal de filtros y revela el rango personalizado.
- * El formulario se envía solo con "Aplicar": no hay auto-submit.
+ * Además iguala la altura de "Movimientos recientes" a la de sus cards
+ * vecinas, con scroll interno en escritorio. El formulario se envía solo
+ * con "Aplicar": no hay auto-submit.
  */
 (function () {
   'use strict';
+
+  /*
+   * Va antes del guard del modal: la altura de la fila inferior no depende
+   * de que el botón Personalizar exista. Solo se mide en escritorio.
+   */
+  function syncDetailHeights() {
+    var grid = document.querySelector('.detail-grid');
+    if (!grid) { return; }
+    if (!window.matchMedia || !window.matchMedia('(min-width: 1001px)').matches) {
+      grid.style.removeProperty('--detail-h');
+      return;
+    }
+    var cards = grid.querySelectorAll('.detail-card:not(.activity-card)');
+    var max = 0;
+    Array.prototype.forEach.call(cards, function (card) {
+      max = Math.max(max, card.getBoundingClientRect().height);
+    });
+    if (max > 0) { grid.style.setProperty('--detail-h', Math.round(max) + 'px'); }
+  }
+
+  var raf = window.requestAnimationFrame || function (cb) { return window.setTimeout(cb, 16); };
+  var resizePending = false;
+
+  window.addEventListener('load', syncDetailHeights);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(syncDetailHeights);
+  }
+  window.addEventListener('resize', function () {
+    if (resizePending) { return; }
+    resizePending = true;
+    raf(function () {
+      resizePending = false;
+      syncDetailHeights();
+    });
+  });
+  window.addEventListener('pageshow', syncDetailHeights);
+  syncDetailHeights();
 
   var openBtn = document.getElementById('dashFilterOpen');
   var modal = document.getElementById('dashboardFilterModal');

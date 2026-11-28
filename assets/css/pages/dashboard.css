@@ -1,7 +1,8 @@
 /* ==========================================================================
-   tkt Mady · dashboard v3 (WP-82)
+   tkt Mady · dashboard v4 (WP-90, sobre el v3 de WP-82)
    Una pieza fuerte (Pulso), el resto quieto. Tokens del design brief § 2.
    Se carga después de style.css; no modifica el design system global.
+   Sin hero ni barra al pie: chip + Personalizar al inicio (contrato § 14.3).
    ========================================================================== */
 
 .dashboard-page {
@@ -15,34 +16,23 @@
 .dashboard-page .breakdown,
 .dashboard-page .status-list,
 .dashboard-page .activity-line,
-.dashboard-page .legend b,
-.dashboard-page .period-bar-copy {
+.dashboard-page .legend b {
   font-variant-numeric: tabular-nums;
 }
 
 /* --------------------------------------------------------------------------
-   Hero
+   Barra del período: chip a la izquierda, Personalizar a la derecha
    -------------------------------------------------------------------------- */
-.dash-hero {
+.dash-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
   min-width: 0;
+  margin-bottom: 14px;
 }
-.dash-hero-copy { min-width: 0; }
-.dash-hero h1 {
-  margin: 0;
-  font-size: clamp(26px, 3vw, 34px);
-  font-weight: 700;
-}
-.dash-hero-sub {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 13px;
-}
-.period-chip {
+.dash-toolbar .period-chip {
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--card);
@@ -50,7 +40,14 @@
   padding: 6px 13px;
   font-size: 12px;
   white-space: nowrap;
+  min-width: 0;
 }
+.dash-toolbar .btn.filter-active,
+.dash-toolbar .btn.filter-active:hover {
+  color: var(--high);
+  border-color: var(--high);
+}
+.dash-toolbar .btn.filter-active:hover { background: var(--high-bg); }
 
 /* --------------------------------------------------------------------------
    KPIs — fila asimétrica de 12 columnas
@@ -306,43 +303,29 @@
 }
 
 /* --------------------------------------------------------------------------
-   Histórico y barra de período al pie
+   Histórico por año
    -------------------------------------------------------------------------- */
 .history-card .year-row { margin-bottom: 12px; }
 .history-card .year-row:last-child { margin-bottom: 0; }
 
-.period-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 14px 18px;
-  min-width: 0;
-}
-.period-bar-copy {
-  font-size: 13px;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.period-bar-copy b { font-weight: 600; }
-.period-dates {
-  color: var(--muted);
-  font-size: 12px;
-  margin-left: 10px;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-.period-bar .btn.filter-active {
-  color: var(--high);
-  border-color: var(--high);
-}
-.period-bar .btn.filter-active:hover {
-  background: var(--high-bg);
-  border-color: var(--high);
+/* --------------------------------------------------------------------------
+   Fila inferior: altura común y scroll interno en escritorio (≥1001 px).
+   --detail-h lo calcula dashboard.js midiendo las cards vecinas; sin JS la
+   card fluye con `auto`. En ≤1000 no hay altura fija y las cards se apilan.
+   -------------------------------------------------------------------------- */
+@media (min-width: 1001px) {
+  .detail-grid { align-items: stretch; }
+  .detail-card { display: flex; flex-direction: column; min-height: 0; }
+  .activity-card { height: var(--detail-h, auto); }
+  .activity-card .activity-list {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted) var(--line);
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -367,10 +350,10 @@
   .kpi-open, .kpi-small, .detail-card, .activity-card { grid-column: auto; }
   /* El :last-child de la fila KPI tiene más especificidad que la regla base. */
   .kpi-grid .kpi-small:last-child { grid-column: auto; }
-  .dash-hero h1 { font-size: 26px; }
-  .period-chip { white-space: normal; }
-  .period-dates { display: block; margin-left: 0; margin-top: 4px; }
-  .period-bar .btn { width: 100%; }
+  /* Toolbar apilado: chip y botón en filas separadas, sin overflow. */
+  .dash-toolbar { align-items: flex-start; }
+  .dash-toolbar .period-chip { white-space: normal; overflow-wrap: anywhere; }
+  .dash-toolbar .btn { width: 100%; }
   .chart-empty { min-height: 140px; }
   .compact-donut { justify-content: center; }
   .detail-card .hbars .hbar { grid-template-columns: minmax(0, 1fr) 76px 38px; }

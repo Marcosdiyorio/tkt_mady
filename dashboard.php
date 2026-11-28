@@ -1,11 +1,12 @@
 <?php
 /**
- * Dashboard v3 (WP-82).
+ * Dashboard v4 (WP-90, sobre el v3 de WP-82).
  *
  * Una sola lectura de la operación: abiertos ahora, KPIs del período, pulso
  * diario, estado/prioridad, clientes/categorías, actividad reciente e
- * histórico anual. Los filtros viven en un modal abierto desde la barra de
- * período al pie. Sin banners, tabla ni export (contrato § 13.4).
+ * histórico anual. Sin hero ni barra al pie: el chip del período y
+ * "Personalizar" comparten una barra compacta al inicio; el modal de filtros
+ * se conserva (contrato § 14.3). Sin banners, tabla ni export.
  */
 
 declare(strict_types=1);
@@ -273,13 +274,12 @@ require __DIR__ . '/inc/layout_header.php';
 ?>
 <div class="dashboard-page">
 
-  <header class="dash-hero">
-    <div class="dash-hero-copy">
-      <h1>Pulso de la operación</h1>
-      <p class="dash-hero-sub">Lo que pasó <?= e(mb_strtolower($periodoLabel, 'UTF-8')) ?> en el taller.</p>
-    </div>
-    <span class="period-chip"><?= e($periodoLabel) ?></span>
-  </header>
+  <div class="dash-toolbar">
+    <span class="period-chip" title="Desde <?= e(dashboard_fecha((string) $range['desde'])) ?> hasta <?= e(dashboard_fecha((string) $range['hasta'])) ?>"><?= e($periodoLabel) ?></span>
+    <button type="button" class="btn<?= $filtrosActivos ? ' filter-active' : '' ?>"
+            id="dashFilterOpen" aria-haspopup="dialog"
+            aria-controls="dashboardFilterModal">Personalizar</button>
+  </div>
 
   <section class="grid kpi-grid" aria-label="Indicadores principales">
     <article class="card kpi-open">
@@ -427,7 +427,7 @@ require __DIR__ . '/inc/layout_header.php';
 
     <article class="card detail-card activity-card">
       <div class="card-head"><h3>Movimientos recientes</h3></div>
-      <div class="activity-list">
+      <div class="activity-list" role="region" aria-label="Movimientos recientes" tabindex="0">
 <?php if ($activity === []): ?>
         <p class="muted">Todavía no hay movimientos registrados.</p>
 <?php endif; ?>
@@ -470,15 +470,6 @@ require __DIR__ . '/inc/layout_header.php';
 <?php endforeach; ?>
 <?php endif; ?>
   </section>
-
-  <footer class="period-bar">
-    <div class="period-bar-copy">
-      <span>Período:</span> <b><?= e($periodoLabel) ?></b>
-      <span class="period-dates"><?= e(dashboard_fecha((string) $range['desde'])) ?> al <?= e(dashboard_fecha((string) $range['hasta'])) ?></span>
-    </div>
-    <button type="button" class="btn<?= $filtrosActivos ? ' filter-active' : '' ?>" id="dashFilterOpen"
-            aria-haspopup="dialog" aria-controls="dashboardFilterModal">Personalizar</button>
-  </footer>
 
 </div>
 
