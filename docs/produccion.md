@@ -25,8 +25,10 @@ entrega el usuario, **sin credenciales ni secretos**.
 | Usuario DB | `<account>@localhost` |
 | Nombre de base | **a confirmar** en cPanel → MySQL Databases |
 | Contraseña DB | **a confirmar**; no está en el repo |
-| URL prevista | `https://tkt.diyorio.com.ar` |
-| DNS | `tkt.diyorio.com.ar` **todavía no resuelve**; falta crear/publicar el subdominio |
+| URL actual | **`https://diyorio.com.ar/tkt/`** |
+| Docroot | **`/home/<account>/public_html/tkt`** (confirmado por el `error_log` del hosting y por la raíz FTP) |
+| URL prevista alternativa | `https://tkt.diyorio.com.ar` — **no resuelve** todavía; si se crea el subdominio, apuntarlo al mismo docroot |
+| Estado del código | v3 subida por FTP el 2026-11-28 (89 archivos); `assets/fonts`, `mark.svg`, `api/`, `cron/`, `sql/`, `storage/` presentes |
 
 La app requiere PHP 8.1+; producción tiene 8.4.x. `pdo_mysql`, `zip`, `json` y
 `session` deben confirmarse en cPanel → Select PHP Version; `mysqli` no alcanza
@@ -43,7 +45,8 @@ para la app (usa PDO), pero confirma que el motor MySQL está disponible.
 | Modo | FTPS explícito (AUTH TLS) |
 | Usuario | `<ftp_user_old>` |
 | Contraseña | solo local; **no versionar** |
-| Raíz visible | vacía, solo `.ftpquota` (cuenta FTP nueva o jaula propia) |
+| Raíz visible | **`/home/<account>/public_html/tkt`** (docroot de la app) |
+| Estado | v3 subida; raíz con `index.php`, `api/`, `assets/`, `cron/`, `inc/`, `sql/`, `storage/`, `views/` |
 
 Observaciones:
 
@@ -51,10 +54,15 @@ Observaciones:
   `diyorio.com.ar`**. Para la carga inicial se usa TLS con verificación
   desactivada; conviene corregir el certificado en cPanel antes del próximo
   deploy.
-- La raíz FTP está vacía. Si esa cuenta está enjaulada a un directorio que no es
-  el docroot, hay que apuntar el subdominio `tkt.diyorio.com.ar` a esa carpeta
-  desde cPanel → Subdomains, o mover los archivos a `public_html/tkt`.
-- No subir `inc/config.local.php`, `.env`, `storage/*.sql` ni backups.
+- La app responde en `https://diyorio.com.ar/tkt/` con **HTTP 500** porque falta
+  `inc/config.local.php`; el `error_log` confirma
+  `No se encontró el archivo de configuración de tkt Mady`.
+- Las rutas `inc/`, `sql/`, `cron/`, `storage/` y `.htaccess` no se sirven
+  directamente: el hosting responde `302` a `http://0.0.0.0` (regla del
+  servidor). Es un comportamiento raro del hosting, pero no expone los archivos.
+  No se pudo verificar un 403 propio porque la regla superior intercepta.
+- No subir `inc/config.local.php`, `.env`, `storage/*.sql` ni backups por FTP
+  abierto. `inc/config.local.php` debe crearse en el servidor y quedar protegido.
 
 ---
 
@@ -72,13 +80,32 @@ El acceso por SSH ya está configurado en la máquina local
 
 ---
 
-## 4. Pendientes para que producción quede operativa
+## 4. Carga realizada (v3)
+
+- **Fecha:** 2026-11-28.
+- **Origen:** `/tmp/opencode/tkt-mady-v3-app.zip` (bundle v3 de WP-86).
+- **Destino:** raíz FTP = `/home/<account>/public_html/tkt`.
+- **Archivos:** 89 (incluye `assets/fonts/*.woff2`, `assets/img/mark.svg`,
+  `api/`, `cron/`, `inc/`, `sql/`, `storage/`, `views/`, `.htaccess`).
+- **Verificación:** comparación byte a byte de `.htaccess`, `dashboard.php`,
+  `index.php`, `assets/css/style.css`, `inc/layout_header.php` y `tickets.php`
+  contra el bundle local: **OK**.
+- **`storage/`:** `cache/`, `logs/` y `tmp/` creados; `.htaccess` de denegación
+  presente.
+- **No subido:** `inc/config.local.php`, `.env`, SQL de importación, backups,
+  `docs/`, `tests/`, `docker/`, `.git/`.
+- **Estado HTTP:** `https://diyorio.com.ar/tkt/` → **500** por falta de
+  `inc/config.local.php`; los assets estáticos responden 200.
+
+---
+
+## 5. Pendientes para que producción quede operativa
 
 1. Confirmar **nombre y contraseña** de la base en cPanel.
 2. Crear `inc/config.local.php` en el docroot con `env=production`,
-   `debug=false`, `url=https://tkt.diyorio.com.ar` y los datos de DB.
+   `debug=false`, `url=https://diyorio.com.ar/tkt` y los datos de DB.
 3. Confirmar el **docroot** del subdominio y que el FTP llegue ahí.
-4. Crear el subdominio `tkt.diyorio.com.ar` y su DNS/AutoSSL.
+4. (Opcional) Crear el subdominio `tkt.diyorio.com.ar` y su DNS/AutoSSL, apuntándolo a `public_html/tkt`.
 5. Importar `schema.sql` → `seed.sql` → `tickets_import.sql` (instalación
    fresca) o aplicar las migraciones v2/v3/v4 si la base ya existe.
 6. Cargar la API key de Groq desde Configuración → IA.

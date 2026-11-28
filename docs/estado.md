@@ -2,7 +2,7 @@
 
 **Última actualización:** 2026-11-28 (plan v4 listo)
 **Gate actual:** Gates 9–12 y 14–20 — **DONE**; v4 Gates 21–26 **PENDIENTE**
-**Próximo paso:** ejecutar WP-90..95 (v4) y después WP-61 (requiere FTP/acceso del usuario)
+**Próximo paso:** completar `inc/config.local.php` en producción (falta nombre/contraseña de DB), hacer smoke de WP-61 y después ejecutar WP-90..95 (v4)
 **Estado local:** 755 tickets · 749 Cerrado · 1 Pendiente · 1 En curso · 3 Resuelto · 1 Cancelado
 **Nota de datos:** las pruebas manuales del usuario cambiaron T0750/T0751/T0753 a Resuelto, T0752 a Cancelado y T0754 a En curso. **No se revierten.** La suite integral queda pausada por su preflight de datos; correr sobre DB de test/snapshot.
 **Brief v3/v4:** `docs/design-brief.md`.
@@ -68,7 +68,7 @@
 | WP-93 | Bugs: lock de sesión/navegación e IA al primer clic | PENDIENTE | 0 | — | Plan § 11 / contrato § 14.5–14.6 |
 | WP-94 | QA v4: paletas, viewports, primer clic y regresión | PENDIENTE | 0 | — | Depende WP-90..93 |
 | WP-95 | Deploy/docs v4 | PENDIENTE | 0 | — | Depende WP-94 |
-| WP-61 | Smoke productivo | PENDIENTE-USUARIO | 0 | — | Requiere FTP/acceso |
+| WP-61 | Smoke productivo | PENDIENTE-USUARIO | 0 | — | Código v3 subido a `public_html/tkt`; falta `config.local.php` (DB) y smoke |
 
 ## Entorno verificado
 
@@ -146,14 +146,18 @@ Agregar una línea por WP aceptado:
 2026-11-28 · WP-85 · OK · commit 9153d7e · QA v3; F-032/F-033
 2026-11-28 · WP-86 · OK · docs deploy/README · bundle tkt-mady-v3-app.zip
 2026-11-28 · v3 local · COMPLETA · dashboard/tickets/header/páginas; WP-61 pendiente usuario
+2026-11-28 · Deploy v3 · PARCIAL · GitHub `main` `edb3cdc` · FTP 89 archivos en `public_html/tkt` · falta `config.local.php`/DB
 2026-11-28 · Plan v4 · LISTO · dashboard/carga rápida/apariencia/bugs · WP-90..95 PENDIENTE
 ```
 
 ## Pendientes del usuario
 
 1. Revocar la API key de Groq que estaba en el mockup y generar una nueva.
-2. Pasar credenciales FTP / acceso cPanel cuando se llegue a WP-61.
-3. Confirmar versión de PHP/MariaDB del hosting (no bloquea el desarrollo).
+2. **FTP ya recibido y usado**; falta el **nombre y la contraseña de la base**
+   (`<account>@localhost`, MariaDB 11.x) para crear `inc/config.local.php`.
+   El docroot ya está confirmado: `/home/<account>/public_html/tkt`.
+3. Hosting confirmado: PHP **8.4.x**, MariaDB **11.x**, cPanel
+   `cpsrvd <version_cpanel>`; confirmar `pdo_mysql` y `zip` en Select PHP Version.
 4. Para v2: confirmar que cPanel permite configurar el cron diario de cierre
    automático; si no, el fallback al login queda como red de seguridad.
 5. Para v3: revisar `docs/design-brief.md` antes de ejecutar. Si querés ajustar

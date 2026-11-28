@@ -1,6 +1,6 @@
 # Deploy — tkt Mady v3 en cPanel / FTP (sin SSH)
 
-**Destino:** `https://tkt.diyorio.com.ar`
+**Destino actual:** `https://diyorio.com.ar/tkt/` (docroot `/home/<account>/public_html/tkt`). El subdominio `https://tkt.diyorio.com.ar` queda como alternativa pendiente de DNS.
 **Método:** cPanel estándar + File Manager o FTP + phpMyAdmin. **No se asume SSH.**
 **Versión:** v3 — rediseño UX/UI (2026-11-28). Contrato: `docs/contratos.md` § 13.
 Brief visual obligatorio: `docs/design-brief.md`. Incluye además el workflow v2
@@ -321,7 +321,7 @@ return [
         'name' => 'tkt Mady',
         'env' => 'production',
         'debug' => false,
-        'url' => 'https://tkt.diyorio.com.ar',
+        'url' => 'https://diyorio.com.ar/tkt',
         'timezone' => 'America/Argentina/Buenos_Aires',
         'session_name' => 'TKTMADY_SESS',
         'session_lifetime' => 7200,
@@ -430,7 +430,7 @@ con datos previos: corregir antes de seguir.
 
 ## 8. Primer acceso, contraseñas y Groq
 
-1. Abrir `https://tkt.diyorio.com.ar`. Debe aparecer el login v3 (layout
+1. Abrir `https://diyorio.com.ar/tkt/`. Debe aparecer el login v3 (layout
    partido, marca con `assets/img/mark.svg`, tipografías locales), no un
    listado de directorios ni un error de PHP.
 2. Entrar con `admin` / `<password-admin>` (rol admin). Estas son las contraseñas
@@ -463,19 +463,25 @@ con datos previos: corregir antes de seguir.
 ## 9. HTTPS, `.htaccess`, fuentes y endurecimiento de PHP
 
 - cPanel → **AutoSSL** / **SSL/TLS Status**: emitir el certificado para
-  `tkt.diyorio.com.ar` y forzar redirección HTTP → HTTPS. El `url` del paso 6
+  `diyorio.com.ar` y forzar redirección HTTP → HTTPS. El `url` del paso 6
   ya apunta a HTTPS.
-- Verificar que el `.htaccess` de la raíz del docroot está presente. Devuelve
-  **403** para:
+- Verificar que el `.htaccess` de la raíz del docroot está presente. Debe
+  bloquear:
   - `/inc/` (incluye `inc/config.local.php`), `/sql/`, `/tests/`, `/storage/`,
     `/docs/`, `/docker/`, **`/cron/`** y `/inferencia/`
   - `/AGENTS.md`, `/README.md`, `/docker-compose.yml`, `/.env`, `/.git/`
   - cualquier `.md`, `.sql`, `.csv`, `.log`, `.lock`, `.sh`, `.yml`, `.ini`,
     `.json` servido por HTTP
-- Comprobación rápida: `https://tkt.diyorio.com.ar/sql/`,
-  `/cron/auto_close_tickets.php` y `/inc/config.local.php` deben dar **403**.
-  El cron se invoca solo por CLI (el script además responde 404 propio si se
-  pide por HTTP), pero la regla de `.htaccess` debe ganar siempre.
+- **Comportamiento observado en este hosting (2026-11-28):** las rutas
+  protegidas (`/tkt/inc/config.php`, `/tkt/sql/schema.sql`,
+  `/tkt/cron/auto_close_tickets.php`, `/tkt/.htaccess`) responden **302 a
+  `http://0.0.0.0`**, no 403. Es una regla del servidor por encima del
+  `.htaccess`; el contenido **no** se sirve. Verificar que nunca devuelvan 200
+  con el cuerpo del archivo.
+- Comprobación rápida: `https://diyorio.com.ar/tkt/sql/`,
+  `/cron/auto_close_tickets.php` y `/inc/config.local.php` no deben entregar
+  contenido. El cron se invoca solo por CLI (el script además responde 404
+  propio si se pide por HTTP).
 - El `.htaccess` también envía `X-Content-Type-Options: nosniff`,
   `X-Frame-Options: DENY`, `Referrer-Policy` y `X-Robots-Tag: noindex, nofollow`.
 - PHP (cPanel → Select PHP Version → Options, o el `php.ini` del hosting):
@@ -714,7 +720,7 @@ estado inicial limpio para no tocar tickets reales (ver `docs/fallas.md` F-024).
 
 ## 15. Checklist final imprimible
 
-**Proyecto:** tkt Mady v3 · **Sitio:** https://tkt.diyorio.com.ar ·
+**Proyecto:** tkt Mady v3 · **Sitio:** https://diyorio.com.ar/tkt/ ·
 **Fecha:** ____________ · **Responsable:** ____________
 
 **Preparación**
