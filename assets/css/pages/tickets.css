@@ -1,0 +1,185 @@
+/* ==========================================================================
+   tkt Mady · tickets (WP-72)
+   Se carga después de assets/css/style.css. Filtros, tabs, tabla de 10 columnas,
+   tarjetas en móvil, paginación, CTA y estado vacío. Sin frameworks ni CDN.
+   ========================================================================== */
+
+.tickets-page { min-width: 0; }
+
+/* --------------------------------------------------------------------------
+   Filtros
+   -------------------------------------------------------------------------- */
+.tickets-page .filters { min-width: 0; }
+.tickets-page .tickets-search { flex: 2 1 230px; }
+.tickets-page .filters .actions { flex: 1 1 100%; margin-left: 0; }
+.tickets-page .filters .actions .btn { flex: 0 1 auto; }
+
+/* --------------------------------------------------------------------------
+   Tabs de la lista (links para preservar los filtros en la URL)
+   -------------------------------------------------------------------------- */
+.tickets-page .tickets-tabs {
+  display: inline-flex;
+  max-width: 100%;
+  margin-bottom: 14px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.tickets-page .tickets-tabs a {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 7px 14px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+}
+.tickets-page .tickets-tabs a:hover { color: var(--ink); }
+.tickets-page .tickets-tabs a.active {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Tarjeta y tabla
+   -------------------------------------------------------------------------- */
+.tickets-page .tickets-card { min-width: 0; }
+.tickets-page .table-summary { font-size: 12px; margin: 0; }
+.tickets-page .table-wrap { overflow-x: auto; }
+
+.tickets-page .tickets-table { min-width: 0; font-size: 12px; table-layout: auto; }
+.tickets-page .tickets-table th,
+.tickets-page .tickets-table td { padding: 9px 7px; vertical-align: middle; }
+.tickets-page .tickets-table th { white-space: nowrap; }
+.tickets-page .tickets-table td { overflow-wrap: anywhere; }
+.tickets-page .tickets-table .pill { white-space: nowrap; border: 1px solid transparent; }
+.tickets-page .tickets-table .tickets-title { min-width: 180px; }
+.tickets-page .tickets-table td[data-label="ID"] b { white-space: nowrap; }
+.tickets-page .tickets-table td[data-label="Fecha/hora"],
+.tickets-page .tickets-table td[data-label="Fecha resolución"],
+.tickets-page .tickets-table td[data-label="Cierre programado"],
+.tickets-page .tickets-table td[data-label="Fecha cierre"] { white-space: nowrap; }
+.tickets-page .tickets-table .tickets-view { padding: 5px 11px; font-size: 12px; }
+.tickets-page .tickets-table tbody tr { cursor: pointer; }
+.tickets-page .tickets-table tbody tr:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+
+/* --------------------------------------------------------------------------
+   Estado vacío
+   -------------------------------------------------------------------------- */
+.tickets-page .tickets-empty { padding: 48px 20px; min-height: 240px; }
+.tickets-page .tickets-empty .illustration {
+  background: var(--soft);
+  color: var(--brand);
+  font-size: 34px;
+}
+
+/* --------------------------------------------------------------------------
+   Paginación
+   -------------------------------------------------------------------------- */
+.tickets-page .tickets-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.tickets-page .tickets-pager .pager-info {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+.tickets-page .tickets-pager .btn.disabled { opacity: .45; pointer-events: none; }
+
+/* --------------------------------------------------------------------------
+   Tablet y móvil: filas como tarjetas con data-label (sin scroll horizontal).
+   Se aplica desde 960px para que las 10 columnas nunca obliguen a desplazarse.
+   -------------------------------------------------------------------------- */
+@media (max-width: 960px) {
+  .tickets-page .table-wrap { overflow: visible; margin: 0; padding: 0; }
+  .tickets-page .tickets-table { min-width: 0; }
+  .tickets-page .tickets-table,
+  .tickets-page .tickets-table thead,
+  .tickets-page .tickets-table tbody,
+  .tickets-page .tickets-table tr,
+  .tickets-page .tickets-table td,
+  .tickets-page .tickets-table th { display: block; }
+  .tickets-page .tickets-table thead { display: none; }
+  .tickets-page .tickets-table tbody tr {
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    background: var(--card);
+    min-width: 0;
+  }
+  .tickets-page .tickets-table tbody tr.is-pending { border-color: var(--pending-line); }
+  .tickets-page .tickets-table tbody td {
+    border: 0;
+    padding: 5px 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .tickets-page .tickets-table tbody td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    flex-shrink: 0;
+  }
+  .tickets-page .tickets-table tbody td[data-label="Título"] {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .tickets-page .tickets-table tbody td[data-label="Título"]::before { margin-bottom: 2px; }
+  .tickets-page .tickets-table tbody td[data-label="Acción"] { padding-top: 10px; }
+  .tickets-page .tickets-table .tickets-title { min-width: 0; }
+}
+
+@media (max-width: 640px) {
+  .tickets-page .filters .actions .btn { flex: 1 1 auto; }
+  .tickets-page .tickets-tabs { width: 100%; }
+  .tickets-page .tickets-tabs a { flex: 1 1 auto; justify-content: center; }
+  .tickets-page .pager { gap: 8px; }
+}
+
+@media (max-width: 380px) {
+  .tickets-page .tickets-table tbody tr { padding: 10px 11px; }
+  .tickets-page .tickets-table tbody td { gap: 8px; font-size: 11.5px; }
+  .tickets-page .tickets-tabs a { padding: 7px 9px; font-size: 11px; }
+  .tickets-page .tickets-empty { padding: 36px 12px; }
+}
+
+/* --------------------------------------------------------------------------
+   CTA "Ver tickets" del dashboard (WP-72)
+   -------------------------------------------------------------------------- */
+.dashboard-tickets-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.dashboard-tickets-cta .tickets-cta-copy { flex: 1 1 260px; min-width: 0; }
+.dashboard-tickets-cta h3 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+.dashboard-tickets-cta p { margin: 0; font-size: 12px; overflow-wrap: anywhere; }
+.dashboard-tickets-cta .btn { flex: 0 0 auto; }
+@media (max-width: 640px) {
+  .dashboard-tickets-cta .btn { width: 100%; }
+}

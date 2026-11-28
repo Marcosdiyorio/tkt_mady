@@ -1,10 +1,11 @@
 <?php
 /**
- * tkt Mady — exportación del dashboard (WP-43b).
- * Contrato: docs/contratos.md § 4.7 y § 7.
+ * tkt Mady — exportación de tickets (WP-43b / WP-72).
+ * Contrato: docs/contratos.md § 4.7, § 7 y § 12.4.
+ * v2 agrega "Cierre programado" y "Fecha cierre" (19 columnas).
  *
  * GET /export.php
- *   Filtros idénticos a dashboard.php + `tab`, procesados por
+ *   Filtros idénticos a tickets.php + `tab`, procesados por
  *   ticket_filters_from_request($_GET). `formato=xlsx` (default) o `csv`.
  *   Sin paginación: se usan todas las filas de ticket_fetch_all().
  *
@@ -66,8 +67,8 @@ if (!function_exists('export_text')) {
 }
 
 /**
- * Proyecta una fila de ticket_fetch_all() a las 17 columnas del contrato,
- * en el orden exacto indicado en § 4.7.
+ * Proyecta una fila de ticket_fetch_all() a las 19 columnas vigentes:
+ * las 17 de § 4.7 más "Cierre programado" y "Fecha cierre" de § 12.4.
  */
 if (!function_exists('export_ticket_row')) {
     function export_ticket_row(array $ticket): array
@@ -86,6 +87,8 @@ if (!function_exists('export_ticket_row')) {
             export_text($ticket['titulo'] ?? null),
             export_text($ticket['detalle'] ?? null),
             export_format_date($ticket['fecha_resolucion'] ?? null),
+            export_format_date($ticket['fecha_cierre_programado'] ?? null),
+            export_format_date($ticket['fecha_cierre'] ?? null),
             ((int) ($ticket['cargado_por_ia'] ?? 0)) > 0 ? 'Sí' : 'No',
             export_text($ticket['ia_confianza'] ?? null),
             export_text($ticket['ia_razon'] ?? null),
@@ -191,6 +194,8 @@ $headers = [
     'Título',
     'Detalle',
     'Fecha resolución',
+    'Cierre programado',
+    'Fecha cierre',
     'Cargado por IA',
     'Confianza IA',
     'Razón IA',
@@ -220,11 +225,15 @@ try {
     $userNames = [];
 }
 
+$creatorIndex = array_search('Creado por', $headers, true);
+if ($creatorIndex === false) {
+    $creatorIndex = count($headers) - 1;
+}
 $rows = [];
 foreach ($tickets as $ticket) {
     $row = export_ticket_row($ticket);
     $creatorId = (int) ($ticket['creado_por'] ?? 0);
-    $row[16] = $creatorId > 0
+    $row[$creatorIndex] = $creatorId > 0
         ? ($userNames[$creatorId] ?? (string) $creatorId)
         : '';
     $rows[] = $row;

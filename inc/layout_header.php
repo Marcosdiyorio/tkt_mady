@@ -4,7 +4,7 @@
  *
  * Variables esperadas (el scope lo aporta la página que incluye este archivo):
  * - $pageTitle  string  Título de la página.
- * - $activeNav  string  dashboard|carga_rapida|carga_completa|configuracion.
+ * - $activeNav  string  dashboard|tickets|carga_rapida|carga_completa|configuracion.
  * - $pageCss    array   Rutas extra de CSS (opcional).
  * - $user       array   Usuario actual (opcional; si falta se consulta la DB).
  *
@@ -39,6 +39,7 @@ $initial = $username !== ''
 
 $navItems = [
     ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => 'dashboard.php', 'admin' => false],
+    ['key' => 'tickets', 'label' => 'Tickets', 'href' => 'tickets.php', 'admin' => false],
     ['key' => 'carga_rapida', 'label' => 'Carga rápida', 'href' => 'carga_rapida.php', 'admin' => false],
     ['key' => 'carga_completa', 'label' => 'Carga completa', 'href' => 'carga_completa.php', 'admin' => true],
     ['key' => 'configuracion', 'label' => 'Configuración', 'href' => 'configuracion.php', 'admin' => true],

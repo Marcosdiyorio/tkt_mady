@@ -1,8 +1,8 @@
 <?php
 /**
- * Dashboard de tkt Mady (WP-42).
- * Filtros, KPIs, gráficos CSS puros y tabla paginada de tickets.
- * Contrato: docs/contratos.md § 5.4.
+ * Dashboard de tkt Mady (WP-42 / WP-72).
+ * Filtros, KPIs, gráficos CSS puros y acceso rápido al listado de tickets.
+ * Contrato: docs/contratos.md § 5.4 y § 12.4 (sin tabla ni export).
  */
 
 declare(strict_types=1);
@@ -64,10 +64,11 @@ if (!function_exists('dashboard_fecha')) {
 }
 
 if (!function_exists('dashboard_url_params')) {
-    /** Parámetros actuales (filtros + tab) para links internos y de export. */
+    /** Parámetros actuales (filtros + tab) para el CTA hacia Tickets. */
     function dashboard_url_params(array $filters, array $overrides = [], bool $withPage = true): string
     {
         $params = [
+            'q' => $filters['q'] ?? null,
             'year' => $filters['year'] ?? null,
             'desde' => $filters['desde'] ?? null,
             'hasta' => $filters['hasta'] ?? null,
@@ -100,6 +101,12 @@ if (!function_exists('dashboard_href')) {
 $user = require_login();
 $filters = ticket_filters_from_request();
 
+// El CTA conserva todos los filtros (incluido q) para llevarlos a Tickets.
+$filtersForLink = $filters;
+// WP-71b usa el alias c para clientes en ticket_filters_where(); las consultas
+// de gráficos de este dashboard usan c para categorías. q no se aplica acá.
+unset($filters['q']);
+
 $stats = dashboard_stats($filters);
 $monthly = dashboard_monthly($filters);
 $years = dashboard_years();
@@ -113,17 +120,6 @@ $clientes = get_catalogo('clientes', true);
 $categorias = get_catalogo('categorias', true);
 $prioridades = get_catalogo('prioridades', true);
 $estados = get_catalogo('estados', true);
-
-$perPage = (int) ($filters['per_page'] ?? 25);
-$total = ticket_count($filters);
-$pageCount = max(1, (int) ceil($total / $perPage));
-$page = max(1, min((int) ($filters['page'] ?? 1), $pageCount));
-$offset = ($page - 1) * $perPage;
-$tickets = ticket_fetch_list($filters, $perPage, $offset);
-$desde = $total > 0 ? $offset + 1 : 0;
-$hasta = min($total, $offset + count($tickets));
-
-$tabLabels = ['todos' => 'Todos', 'pendientes' => 'Pendientes', 'recientes' => 'Recientes'];
 
 // Gradiente del donut en porcentajes acumulados exactos (colores desde la DB).
 $gradientStops = [];
@@ -143,7 +139,8 @@ $gradient = $gradientStops === []
 
 $pageTitle = 'Dashboard';
 $activeNav = 'dashboard';
-$pageCss = ['assets/css/pages/dashboard.css'];
+// tickets.css aporta los estilos del CTA "Ver tickets" (WP-72).
+$pageCss = ['assets/css/pages/dashboard.css', 'assets/css/pages/tickets.css'];
 $pageJs = ['assets/js/dashboard.js'];
 
 require __DIR__ . '/inc/layout_header.php';
@@ -157,7 +154,7 @@ require __DIR__ . '/inc/layout_header.php';
       <b><?= (int) $stats['pendientes_globales'] ?> pendientes de resolución</b>
       <span><?= e(implode(' · ', $pendingIds)) ?> — requieren atención</span>
     </div>
-    <a class="btn" href="dashboard.php?tab=pendientes">Ver pendientes →</a>
+    <a class="btn" href="tickets.php?tab=abiertos">Ver pendientes →</a>
   </div>
 <?php endif; ?>
 
@@ -219,9 +216,16 @@ require __DIR__ . '/inc/layout_header.php';
     <div class="actions">
       <a class="btn" id="dashboardClear" href="dashboard.php">Limpiar</a>
       <button class="btn primary" type="submit">Aplicar filtros</button>
-      <a class="btn" id="dashboardExport" href="<?= e('export.php?' . dashboard_url_params($filters, [], false)) ?>">Exportar Excel</a>
     </div>
   </form>
+
+  <div class="card dashboard-tickets-cta">
+    <div class="tickets-cta-copy">
+      <h3>Tickets</h3>
+      <p class="muted">Consultá, comentá y gestioná todos los tickets con los filtros aplicados.</p>
+    </div>
+    <a class="btn primary" id="dashboardTicketsLink" href="<?= e('tickets.php?' . dashboard_url_params($filtersForLink, [], false)) ?>">Ver tickets →</a>
+  </div>
 
   <div class="grid kpis">
     <div class="card kpi pending">
@@ -247,9 +251,9 @@ require __DIR__ . '/inc/layout_header.php';
       </div>
     </div>
     <div class="card kpi">
-      <div class="label">Resueltos</div>
-      <div class="value kpi-ok"><?= dashboard_num((int) $stats['resueltos']) ?></div>
-      <div class="sub"><?= dashboard_dec($stats['resueltos_pct']) . '% del total filtrado' ?></div>
+      <div class="label">Finalizados</div>
+      <div class="value kpi-ok"><?= dashboard_num((int) $stats['finalizados']) ?></div>
+      <div class="sub"><?= dashboard_num((int) $stats['cerrados']) ?> cerrados · <?= dashboard_num((int) $stats['resueltos']) ?> resueltos</div>
     </div>
     <div class="card kpi">
       <div class="label">Tiempo medio de resolución</div>
@@ -342,60 +346,6 @@ require __DIR__ . '/inc/layout_header.php';
 <?php endforeach; ?>
       </div>
     </div>
-  </div>
-
-  <div class="card">
-    <div class="card-head">
-      <h3>Tickets <span class="muted">· <?= dashboard_num($total) ?></span></h3>
-      <nav class="seg" aria-label="Vista de tickets">
-<?php foreach ($tabLabels as $key => $label): ?>
-        <a class="<?= $filters['tab'] === $key ? 'active' : '' ?>"<?= $filters['tab'] === $key ? ' aria-current="page"' : '' ?> href="<?= e(dashboard_href($filters, ['tab' => $key, 'page' => 1])) ?>"><?= e($label) ?><?= $key === 'pendientes' ? ' <span class="badge">' . (int) $stats['pendientes_globales'] . '</span>' : '' ?></a>
-<?php endforeach; ?>
-      </nav>
-    </div>
-    <p class="muted table-summary">Mostrando <?= dashboard_num($desde) ?>–<?= dashboard_num($hasta) ?> de <?= dashboard_num($total) ?></p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>ID</th><th>Fecha</th><th>Cliente</th><th>Categoría</th>
-            <th>Prioridad</th><th>Estado</th><th>Título</th>
-          </tr>
-        </thead>
-        <tbody>
-<?php if ($tickets === []): ?>
-          <tr class="empty-row"><td colspan="7">No hay tickets para los filtros seleccionados.</td></tr>
-<?php else: ?>
-<?php foreach ($tickets as $ticket): ?>
-          <tr<?= (int) $ticket['es_final'] === 0 ? ' class="is-pending"' : '' ?>>
-            <td data-label="ID"><b><?= e($ticket['id']) ?></b></td>
-            <td data-label="Fecha"><?= e(dashboard_fecha($ticket['fecha'])) ?></td>
-            <td data-label="Cliente"><?= e($ticket['cliente']) ?></td>
-            <td data-label="Categoría"><?= e($ticket['categoria']) ?></td>
-            <td data-label="Prioridad"><span class="pill <?= e(dashboard_slug($ticket['prioridad'])) ?>" style="<?= e(dashboard_pill_style($ticket['prioridad_color'])) ?>"><?= e($ticket['prioridad']) ?></span></td>
-            <td data-label="Estado"><span class="pill <?= e(dashboard_slug($ticket['estado'])) ?>" style="<?= e(dashboard_pill_style($ticket['estado_color'])) ?>"><?= e($ticket['estado']) ?></span></td>
-            <td data-label="Título"><?= e($ticket['titulo']) ?></td>
-          </tr>
-<?php endforeach; ?>
-<?php endif; ?>
-        </tbody>
-      </table>
-    </div>
-<?php if ($pageCount > 1): ?>
-    <nav class="pager" aria-label="Paginación de tickets">
-<?php if ($page > 1): ?>
-      <a class="btn" href="<?= e(dashboard_href($filters, ['page' => $page - 1])) ?>">← Anterior</a>
-<?php else: ?>
-      <span class="btn disabled" aria-disabled="true">← Anterior</span>
-<?php endif; ?>
-      <span class="pager-info">Página <?= dashboard_num($page) ?> de <?= dashboard_num($pageCount) ?></span>
-<?php if ($page < $pageCount): ?>
-      <a class="btn" href="<?= e(dashboard_href($filters, ['page' => $page + 1])) ?>">Siguiente →</a>
-<?php else: ?>
-      <span class="btn disabled" aria-disabled="true">Siguiente →</span>
-<?php endif; ?>
-    </nav>
-<?php endif; ?>
   </div>
 
   <p class="footer-note">tkt Mady · dashboard</p>

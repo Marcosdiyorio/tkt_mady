@@ -1,0 +1,282 @@
+<?php
+/**
+ * tkt Mady — listado de tickets (WP-72).
+ * Contrato: docs/contratos.md § 12.4 (lista, filtros, tabs y orden).
+ *
+ * Acceso: cualquier usuario autenticado (admin y viewer). El ABM completes
+ * el modal de WP-74; acá solo se deja el contenedor y se carga su JS/CSS.
+ */
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/inc/auth.php';
+require_once __DIR__ . '/inc/catalogos.php';
+require_once __DIR__ . '/inc/ticket_filters.php';
+
+if (!function_exists('tickets_url_params')) {
+    /** Parámetros actuales (filtros + tab) para links internos y de export. */
+    function tickets_url_params(array $filters, array $overrides = [], bool $withPage = true): string
+    {
+        $params = [
+            'q' => $filters['q'] ?? null,
+            'year' => $filters['year'] ?? null,
+            'desde' => $filters['desde'] ?? null,
+            'hasta' => $filters['hasta'] ?? null,
+            'cliente_id' => $filters['cliente_id'] ?? null,
+            'categoria_id' => $filters['categoria_id'] ?? null,
+            'prioridad_id' => $filters['prioridad_id'] ?? null,
+            'estado_id' => $filters['estado_id'] ?? null,
+            'tab' => $filters['tab'] ?? 'todos',
+        ];
+        if ($withPage) {
+            $params['page'] = $filters['page'] ?? 1;
+        }
+        foreach ($overrides as $key => $value) {
+            $params[$key] = $value;
+        }
+        $params = array_filter($params, static fn($v): bool => $v !== null && $v !== '');
+
+        return http_build_query($params, '', '&', PHP_QUERY_RFC3986);
+    }
+}
+
+if (!function_exists('tickets_href')) {
+    function tickets_href(array $filters, array $overrides = [], string $base = 'tickets.php'): string
+    {
+        $query = tickets_url_params($filters, $overrides);
+        return $base . ($query !== '' ? '?' . $query : '');
+    }
+}
+
+if (!function_exists('tickets_fecha')) {
+    /** ISO Y-m-d a d/m/Y; con hora agrega HH:MM. Guion si no hay fecha. */
+    function tickets_fecha(?string $iso, string $hora = ''): string
+    {
+        $value = $iso === null ? '' : trim($iso);
+        if ($value === '' || preg_match('/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/', $value, $m) !== 1) {
+            return '—';
+        }
+        $texto = $m[3] . '/' . $m[2] . '/' . $m[1];
+        $hhmm = trim($hora) === '' ? '' : substr(trim($hora), 0, 5);
+
+        return $hhmm === '' ? $texto : $texto . ' ' . $hhmm;
+    }
+}
+
+if (!function_exists('tickets_pill_style')) {
+    /** Pill con color_hex de la DB y texto con contraste suficiente. */
+    function tickets_pill_style(?string $hex): string
+    {
+        $color = $hex === null ? null : strtolower(trim($hex));
+        if ($color === null || preg_match('/^#[0-9a-f]{6}$/', $color) !== 1) {
+            return '';
+        }
+        $r = hexdec(substr($color, 1, 2));
+        $g = hexdec(substr($color, 3, 2));
+        $b = hexdec(substr($color, 5, 2));
+        $luminancia = (0.299 * $r + 0.587 * $g + 0.114 * $b) / 255;
+        $texto = $luminancia > 0.62 ? '#1f2937' : '#ffffff';
+
+        return 'background:' . $color . ';color:' . $texto . ';border-color:' . $color;
+    }
+}
+
+$user = require_login();
+$filters = ticket_filters_from_request();
+
+// Tabs de la lista. "pendientes" es alias de "abiertos" (contrato § 12.4).
+$tabs = [
+    'abiertos' => 'Abiertos',
+    'resueltos' => 'Resueltos',
+    'cerrados' => 'Cerrados',
+    'todos' => 'Todos',
+];
+$activeTab = (string) ($filters['tab'] ?? 'todos');
+if ($activeTab === 'pendientes') {
+    $activeTab = 'abiertos';
+}
+if (!isset($tabs[$activeTab])) {
+    $activeTab = 'todos';
+}
+
+$perPage = 25;
+$total = ticket_count($filters);
+$pageCount = max(1, (int) ceil($total / $perPage));
+$page = max(1, min((int) ($filters['page'] ?? 1), $pageCount));
+$offset = ($page - 1) * $perPage;
+$tickets = ticket_fetch_list($filters, $perPage, $offset);
+$desde = $total > 0 ? $offset + 1 : 0;
+$hasta = min($total, $offset + count($tickets));
+
+$anios = array_values(array_map(
+    'intval',
+    db()->query('SELECT DISTINCT YEAR(fecha) AS anio FROM tickets ORDER BY anio DESC')->fetchAll(PDO::FETCH_COLUMN)
+));
+$clientes = get_catalogo('clientes', true);
+$categorias = get_catalogo('categorias', true);
+$prioridades = get_catalogo('prioridades', true);
+$estados = get_catalogo('estados', true);
+
+$exportQuery = tickets_url_params($filters, [], false);
+$exportUrl = 'export.php' . ($exportQuery !== '' ? '?' . $exportQuery : '');
+
+$pageTitle = 'Tickets';
+$activeNav = 'tickets';
+$pageCss = ['assets/css/pages/tickets.css', 'assets/css/pages/ticket-modal.css'];
+$pageJs = ['assets/js/tickets-list.js', 'assets/js/ticket-modal.js'];
+
+require __DIR__ . '/inc/layout_header.php';
+?>
+<div class="tickets-page">
+
+  <form class="filters" id="ticketsFilters" method="get" action="tickets.php">
+    <input type="hidden" name="tab" id="ticketsTab" value="<?= e($filters['tab']) ?>">
+    <div class="field tickets-search">
+      <label for="tq">Buscar</label>
+      <input type="search" id="tq" name="q" value="<?= e($filters['q'] ?? '') ?>"
+             maxlength="100" placeholder="ID, título, detalle o cliente" autocomplete="off">
+    </div>
+    <div class="field year">
+      <label for="tYear">Año</label>
+      <select id="tYear" name="year">
+        <option value="">Todos</option>
+<?php foreach ($anios as $anio): ?>
+        <option value="<?= (int) $anio ?>"<?= $filters['year'] === $anio ? ' selected' : '' ?>><?= (int) $anio ?></option>
+<?php endforeach; ?>
+      </select>
+    </div>
+    <div class="field">
+      <label for="tDesde">Desde</label>
+      <input type="date" id="tDesde" name="desde" value="<?= e($filters['desde'] ?? '') ?>">
+    </div>
+    <div class="field">
+      <label for="tHasta">Hasta</label>
+      <input type="date" id="tHasta" name="hasta" value="<?= e($filters['hasta'] ?? '') ?>">
+    </div>
+    <div class="field">
+      <label for="tCliente">Cliente</label>
+      <select id="tCliente" name="cliente_id">
+        <option value="">Todos</option>
+<?php foreach ($clientes as $cliente): ?>
+        <option value="<?= (int) $cliente['id'] ?>"<?= $filters['cliente_id'] === (int) $cliente['id'] ? ' selected' : '' ?>><?= e($cliente['nombre']) ?></option>
+<?php endforeach; ?>
+      </select>
+    </div>
+    <div class="field">
+      <label for="tCategoria">Categoría</label>
+      <select id="tCategoria" name="categoria_id">
+        <option value="">Todas</option>
+<?php foreach ($categorias as $categoria): ?>
+        <option value="<?= (int) $categoria['id'] ?>"<?= $filters['categoria_id'] === (int) $categoria['id'] ? ' selected' : '' ?>><?= e($categoria['nombre']) ?></option>
+<?php endforeach; ?>
+      </select>
+    </div>
+    <div class="field">
+      <label for="tPrioridad">Prioridad</label>
+      <select id="tPrioridad" name="prioridad_id">
+        <option value="">Todas</option>
+<?php foreach ($prioridades as $prioridad): ?>
+        <option value="<?= (int) $prioridad['id'] ?>"<?= $filters['prioridad_id'] === (int) $prioridad['id'] ? ' selected' : '' ?>><?= e($prioridad['nombre']) ?></option>
+<?php endforeach; ?>
+      </select>
+    </div>
+    <div class="field">
+      <label for="tEstado">Estado</label>
+      <select id="tEstado" name="estado_id">
+        <option value="">Todos</option>
+<?php foreach ($estados as $estado): ?>
+        <option value="<?= (int) $estado['id'] ?>"<?= $filters['estado_id'] === (int) $estado['id'] ? ' selected' : '' ?>><?= e($estado['nombre']) ?></option>
+<?php endforeach; ?>
+      </select>
+    </div>
+    <div class="actions">
+      <a class="btn" id="ticketsClear" href="tickets.php">Limpiar</a>
+      <button class="btn primary" type="submit">Aplicar filtros</button>
+      <a class="btn" id="ticketsExport" href="<?= e($exportUrl) ?>">Exportar Excel</a>
+    </div>
+  </form>
+
+  <nav class="tickets-tabs seg" aria-label="Vista de tickets">
+<?php foreach ($tabs as $key => $label): ?>
+    <a class="<?= $activeTab === $key ? 'active' : '' ?>"<?= $activeTab === $key ? ' aria-current="page"' : '' ?>
+       href="<?= e(tickets_href($filters, ['tab' => $key, 'page' => 1])) ?>"><?= e($label) ?></a>
+<?php endforeach; ?>
+  </nav>
+
+  <div class="card tickets-card">
+    <div class="card-head">
+      <h3>Tickets <span class="muted">· <?= number_format($total, 0, ',', '.') ?></span></h3>
+      <p class="muted table-summary">Mostrando <?= number_format($desde, 0, ',', '.') ?>–<?= number_format($hasta, 0, ',', '.') ?> de <?= number_format($total, 0, ',', '.') ?></p>
+    </div>
+
+<?php if ($tickets === []): ?>
+    <div class="empty-state tickets-empty">
+      <div class="illustration" aria-hidden="true">⌕</div>
+      <h3>No hay tickets</h3>
+      <p>No encontramos tickets con los filtros seleccionados. Probá con otra búsqueda o limpiá los filtros.</p>
+      <a class="btn" href="tickets.php">Limpiar filtros</a>
+    </div>
+<?php else: ?>
+    <div class="table-wrap">
+      <table class="tickets-table" id="ticketTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Fecha/hora</th>
+            <th>Cliente</th>
+            <th>Categoría</th>
+            <th>Prioridad</th>
+            <th>Estado</th>
+            <th>Título</th>
+            <th>Fecha resolución</th>
+            <th>Cierre programado</th>
+            <th>Fecha cierre</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+<?php foreach ($tickets as $ticket): ?>
+          <tr class="ticket-row<?= (int) $ticket['es_final'] === 0 ? ' is-pending' : '' ?>"
+              data-ticket-id="<?= e($ticket['id']) ?>" tabindex="0"
+              aria-label="Ver ticket <?= e($ticket['id']) ?>">
+            <td data-label="ID"><b><?= e($ticket['id']) ?></b></td>
+            <td data-label="Fecha/hora"><?= e(tickets_fecha($ticket['fecha'], $ticket['hora'])) ?></td>
+            <td data-label="Cliente"><?= e($ticket['cliente']) ?></td>
+            <td data-label="Categoría"><?= e($ticket['categoria']) ?></td>
+            <td data-label="Prioridad"><span class="pill" style="<?= e(tickets_pill_style($ticket['prioridad_color'])) ?>"><?= e($ticket['prioridad']) ?></span></td>
+            <td data-label="Estado"><span class="pill" style="<?= e(tickets_pill_style($ticket['estado_color'])) ?>"><?= e($ticket['estado']) ?></span></td>
+            <td data-label="Título" class="tickets-title"><?= e($ticket['titulo']) ?></td>
+            <td data-label="Fecha resolución"><?= e(tickets_fecha($ticket['fecha_resolucion'])) ?></td>
+            <td data-label="Cierre programado"><?= e(tickets_fecha($ticket['fecha_cierre_programado'])) ?></td>
+            <td data-label="Fecha cierre"><?= e(tickets_fecha($ticket['fecha_cierre'])) ?></td>
+            <td data-label="Acción"><button type="button" class="btn tickets-view" data-ticket-id="<?= e($ticket['id']) ?>">Ver</button></td>
+          </tr>
+<?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+<?php endif; ?>
+
+<?php if ($pageCount > 1): ?>
+    <nav class="pager tickets-pager" aria-label="Paginación de tickets">
+<?php if ($page > 1): ?>
+      <a class="btn" href="<?= e(tickets_href($filters, ['page' => $page - 1])) ?>">← Anterior</a>
+<?php else: ?>
+      <span class="btn disabled" aria-disabled="true">← Anterior</span>
+<?php endif; ?>
+      <span class="pager-info">Página <?= number_format($page, 0, ',', '.') ?> de <?= number_format($pageCount, 0, ',', '.') ?></span>
+<?php if ($page < $pageCount): ?>
+      <a class="btn" href="<?= e(tickets_href($filters, ['page' => $page + 1])) ?>">Siguiente →</a>
+<?php else: ?>
+      <span class="btn disabled" aria-disabled="true">Siguiente →</span>
+<?php endif; ?>
+    </nav>
+<?php endif; ?>
+  </div>
+
+  <p class="footer-note">tkt Mady · tickets</p>
+
+  <!-- Shell del modal ABM: lo completa assets/js/ticket-modal.js (WP-74). -->
+  <div id="ticketModal" class="modal" hidden></div>
+</div>
+<?php require __DIR__ . '/inc/layout_footer.php'; ?>

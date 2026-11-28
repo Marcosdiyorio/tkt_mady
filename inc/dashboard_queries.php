@@ -64,9 +64,12 @@ if (!function_exists('dashboard_stats')) {
     /**
      * KPIs filtrados + comparación con el año anterior.
      *
-     * Claves: total, resueltos, resueltos_pct, pendientes_globales,
-     * tiempo_medio, tiempo_mediana, tiempo_n, anio_actual, anio_anterior,
-     * total_anterior, delta_abs, delta_pct.
+     * Claves: total, resueltos, cerrados, finalizados, finalizados_pct,
+     * resueltos_pct, pendientes_globales, tiempo_medio, tiempo_mediana,
+     * tiempo_n, anio_actual, anio_anterior, total_anterior, delta_abs, delta_pct.
+     *
+     * Finalizados = Resuelto + Cerrado (contrato § 12.4). "resueltos" y
+     * "cerrados" son los desgloses exclusivos para la sublinea del KPI.
      *
      * La comparación usa el año del filtro (o, si no hay filtro de año, el último
      * año con datos) contra el año inmediatamente anterior, conservando el resto
@@ -79,13 +82,16 @@ if (!function_exists('dashboard_stats')) {
         [$where, $params] = ticket_filters_where($filters);
 
         $sql = 'SELECT COUNT(*) AS total, '
-            . 'SUM(CASE WHEN e.es_final = 1 THEN 1 ELSE 0 END) AS resueltos '
+            . "SUM(CASE WHEN e.nombre = 'Resuelto' THEN 1 ELSE 0 END) AS resueltos, "
+            . "SUM(CASE WHEN e.nombre = 'Cerrado' THEN 1 ELSE 0 END) AS cerrados "
             . 'FROM tickets t JOIN estados e ON e.id = t.estado_id WHERE ' . $where;
         $stmt = db()->prepare($sql);
         $stmt->execute($params);
         $row = $stmt->fetch();
         $total = (int) ($row['total'] ?? 0);
         $resueltos = (int) ($row['resueltos'] ?? 0);
+        $cerrados = (int) ($row['cerrados'] ?? 0);
+        $finalizados = $resueltos + $cerrados;
 
         // Pendientes globales: NO dependen de los filtros.
         $pendientes = (int) db()->query(
@@ -154,6 +160,9 @@ if (!function_exists('dashboard_stats')) {
         return [
             'total' => $total,
             'resueltos' => $resueltos,
+            'cerrados' => $cerrados,
+            'finalizados' => $finalizados,
+            'finalizados_pct' => $total > 0 ? ($finalizados / $total) * 100 : 0.0,
             'resueltos_pct' => $total > 0 ? ($resueltos / $total) * 100 : 0.0,
             'pendientes_globales' => $pendientes,
             'tiempo_medio' => $medio,
