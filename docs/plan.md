@@ -462,6 +462,11 @@ queda pendiente de FTP/acceso a cPanel. Ver `docs/estado.md`, `docs/fallas.md`,
 - Mantener máximo 3 intentos por WP y registrar fallas en `docs/fallas.md`.
 - No tocar `inferencia de datos/` ni `tickets_final.csv`.
 - No borrar datos: migración y cierre son reversibles con backup.
-- Después de la migración, los conteos deben ser:
-  `752 tickets · 749 Cerrado · 3 Pendiente · 0 Resuelto`. El próximo ID sigue
-  en `T0753` y el contador en `752`.
+- Después de la migración local, los conteos deben ser:
+  `755 tickets · 749 Cerrado · 6 Pendiente · 0 Resuelto`; contador `755`.
+  `T0753–T0755` son altas locales y **no se tocan**.
+- El deploy histórico desde el CSV queda en:
+  `752 tickets · 749 Cerrado · 3 Pendiente · 0 Resuelto`; contador `752`.
+  El próximo ID histórico sigue en `T0753`; cualquier alta posterior avanza el
+  contador.
+- Los tests con conteos fijos (`752`, `3`) deben volverse dinámicos en WP-76.
