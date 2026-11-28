@@ -449,9 +449,9 @@
     var estadoPill = node('span', 'tm-pill', str(ticket.estado, '—'));
     var color = safeColor(ticket.estado_color);
     if (color) {
-      estadoPill.style.backgroundColor = color;
-      estadoPill.style.color = contrastFor(color);
-      estadoPill.style.borderColor = color;
+      estadoPill.style.backgroundColor = 'color-mix(in srgb, ' + color + ' 16%, var(--card))';
+      estadoPill.style.color = 'var(--ink)';
+      estadoPill.style.borderColor = 'color-mix(in srgb, ' + color + ' 45%, var(--line))';
     }
     if (editable && !finalState) {
       var abiertos = [];

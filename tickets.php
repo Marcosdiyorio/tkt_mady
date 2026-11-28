@@ -71,13 +71,11 @@ if (!function_exists('tickets_pill_style')) {
         if ($color === null || preg_match('/^#[0-9a-f]{6}$/', $color) !== 1) {
             return '';
         }
-        $r = hexdec(substr($color, 1, 2));
-        $g = hexdec(substr($color, 3, 2));
-        $b = hexdec(substr($color, 5, 2));
-        $luminancia = (0.299 * $r + 0.587 * $g + 0.114 * $b) / 255;
-        $texto = $luminancia > 0.62 ? '#1f2937' : '#ffffff';
-
-        return 'background:' . $color . ';color:' . $texto . ';border-color:' . $color;
+        // Pill tintado: el color de la DB se usa como acento, no como fondo
+        // sólido, para mantener contraste AA en claro y oscuro.
+        return 'background:color-mix(in srgb, ' . $color . ' 16%, var(--card));'
+            . 'color:var(--ink);'
+            . 'border-color:color-mix(in srgb, ' . $color . ' 45%, var(--line));';
     }
 }
 

@@ -43,7 +43,7 @@ disfrazada.
   --bg-2: #E4E9E1;
   --card: #FCFDF9;        /* papel con verde */
   --ink: #1B2A24;         /* tinta verde profunda */
-  --muted: #647469;
+  --muted: #55655A;       /* AA sobre --bg */
   --line: #D7DFD6;
 
   --brand: #1F6F5F;       /* petróleo */
