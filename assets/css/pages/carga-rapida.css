@@ -109,6 +109,11 @@
 .qr-page #btnProcess,
 .qr-page .hint-bottom { margin: 0; }
 
+/* Los .field globales usan flex:1 1 140px; dentro de la columna eso hacía
+   crecer el campo Cliente y dejaba un hueco interno enorme antes de Texto
+   libre. En Carga rápida cada campo mide su contenido. */
+.qr-page .qr-left .field { flex: 0 0 auto; }
+
 /* --- Panel derecho y estados ---------------------------------------------- */
 .qr-page .right-panel {
   min-height: clamp(320px, 46vh, 460px);

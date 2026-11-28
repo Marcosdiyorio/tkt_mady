@@ -822,6 +822,13 @@ td[data-label="ID"], td[data-label="Fecha"], td[data-label="Fecha/hora"] {
 }
 .btn.danger:hover { background: var(--high-fg); border-color: var(--high-fg); }
 
+/* AA en temas claros: el coral base con blanco queda en 4.30; se profundiza
+   solo el botón (no el token --high, que siguen usando pills/bordes). */
+:root:not([data-theme="dark"]) .btn.danger {
+  background: color-mix(in srgb, var(--high) 88%, #000);
+  border-color: color-mix(in srgb, var(--high) 88%, #000);
+}
+
 .btn.ia {
   background: var(--pending);
   border-color: var(--pending);

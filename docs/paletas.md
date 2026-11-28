@@ -536,10 +536,11 @@ Botones sólidos:
 | Mady claro | 7.67 | 4.69 | 7.00 |
 | Mady oscuro | 5.14 | 6.81 | 7.63 |
 
-¹ El botón danger de Verde queda en 4.30, igual que en v3. No se cambia el
-token para no alterar la paleta actual; QA v4 debe verificar si el botón aparece
-con texto de 13 px/600 y, si se exige AA estricto, subir el peso a 700 o usar
-`--high: #C04A3E` solo en `.btn.danger`. Cualquier cambio se documenta.
+¹ El par token `--on-high`/`--high` de Verde claro mide 4.30. Para no cambiar el
+token (que también usan pills y bordes), v4 profundiza **solo el botón** en temas
+claros con `color-mix(in srgb, var(--high) 88%, #000)`: el fondo renderizado es
+`#B14B40` y el contraste con blanco sube a **5.32**. En oscuro no se aplica
+(ahí el texto del botón es oscuro y el par ya mide 6.24).
 
 ---
 
