@@ -1,0 +1,87 @@
+/* ==========================================================================
+   tkt Mady · modal de filtros del dashboard v3 (WP-82)
+   Se apoya en .modal/.field/.btn de style.css; acá solo la composición.
+   ========================================================================== */
+
+html.dash-scroll-lock, body.dash-scroll-lock { overflow: hidden; }
+
+.dash-filter-panel {
+  width: min(100%, 620px);
+  padding: 20px 24px;
+}
+
+.dash-filter-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.dash-presets {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.dash-presets legend {
+  padding: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.preset-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.preset-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.preset-option:hover { background: var(--hover); }
+.preset-option input { accent-color: var(--brand); flex: 0 0 auto; }
+.preset-option input:checked + span { font-weight: 600; color: var(--brand); }
+@supports selector(:has(input:checked)) {
+  .preset-option:has(input:checked) {
+    border-color: var(--brand);
+    background: var(--brand-bg);
+  }
+}
+
+.dash-custom-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.dash-filter-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.dash-filter-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 640px) {
+  .dash-filter-panel { padding: 16px; }
+  .preset-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+  .dash-custom-range,
+  .dash-filter-fields { grid-template-columns: 1fr; }
+  .dash-filter-actions .btn { flex: 1; }
+}

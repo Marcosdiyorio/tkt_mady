@@ -264,20 +264,16 @@ if (!function_exists('dashboard_years')) {
     /** Histórico de los últimos 4 años con datos (sin filtros), con delta anual. */
     function dashboard_years(): array
     {
-        $filas = db()->query(
-            'SELECT YEAR(fecha) AS anio, COUNT(*) AS total FROM tickets GROUP BY YEAR(fecha) ORDER BY anio DESC LIMIT 4'
-        )->fetchAll();
-        if ($filas === []) {
-            return [];
-        }
-
         $todos = [];
         foreach (db()->query('SELECT YEAR(fecha) AS anio, COUNT(*) AS total FROM tickets GROUP BY YEAR(fecha) ORDER BY anio')->fetchAll() as $fila) {
             $todos[(int) $fila['anio']] = (int) $fila['total'];
         }
+        if ($todos === []) {
+            return [];
+        }
 
-        $ultimo = (int) $filas[0]['anio'];
-        $primero = $ultimo - 3;
+        $primero = (int) array_key_first($todos);
+        $ultimo = (int) array_key_last($todos);
         $anios = [];
         for ($anio = $primero; $anio <= $ultimo; $anio++) {
             $anios[] = ['anio' => $anio, 'total' => $todos[$anio] ?? 0];

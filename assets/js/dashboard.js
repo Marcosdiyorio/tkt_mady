@@ -1,40 +1,90 @@
 /*
- * tkt Mady · dashboard (WP-42)
- * Mejoras progresivas sobre el formulario de filtros: auto-submit al cambiar
- * un filtro y "Limpiar" sin recargar dos veces. Sin dependencias.
+ * tkt Mady · dashboard v3 (WP-82)
+ * Abre/cierra el modal de filtros y revela el rango personalizado.
+ * El formulario se envía solo con "Aplicar": no hay auto-submit.
  */
 (function () {
   'use strict';
 
-  var form = document.getElementById('dashboardFilters');
-  if (!form) { return; }
+  var openBtn = document.getElementById('dashFilterOpen');
+  var modal = document.getElementById('dashboardFilterModal');
+  if (!openBtn || !modal) { return; }
 
-  var enviando = false;
-  function aplicar() {
-    if (enviando) { return; }
-    enviando = true;
-    form.submit();
+  var form = document.getElementById('dashboardFilterForm');
+  var panel = modal.querySelector('.dash-filter-panel');
+  var rangeBox = document.getElementById('dashCustomRange');
+  var desde = document.getElementById('dashDesde');
+  var hasta = document.getElementById('dashHasta');
+  var previousFocus = null;
+
+  function focusables() {
+    if (!panel) { return []; }
+    return Array.prototype.slice.call(panel.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    ));
   }
 
-  var campos = form.querySelectorAll('select, input[type="date"]');
-  for (var i = 0; i < campos.length; i++) {
-    campos[i].addEventListener('change', aplicar);
+  function openModal(event) {
+    if (event) { event.preventDefault(); }
+    previousFocus = document.activeElement;
+    modal.hidden = false;
+    document.documentElement.classList.add('dash-scroll-lock');
+    document.body.classList.add('dash-scroll-lock');
+    var checked = form ? form.querySelector('input[name="periodo"]:checked') : null;
+    var target = checked || (panel ? panel.querySelector('button, input, a') : null);
+    if (target && typeof target.focus === 'function') { target.focus(); }
   }
 
-  var limpiar = document.getElementById('dashboardClear');
-  if (limpiar) {
-    limpiar.addEventListener('click', function (event) {
+  function closeModal() {
+    if (modal.hidden) { return; }
+    modal.hidden = true;
+    document.documentElement.classList.remove('dash-scroll-lock');
+    document.body.classList.remove('dash-scroll-lock');
+    if (previousFocus && typeof previousFocus.focus === 'function') { previousFocus.focus(); }
+  }
+
+  openBtn.addEventListener('click', openModal);
+
+  var closers = modal.querySelectorAll('[data-dash-filter-close]');
+  for (var i = 0; i < closers.length; i++) {
+    closers[i].addEventListener('click', closeModal);
+  }
+
+  document.addEventListener('keydown', function (event) {
+    if (modal.hidden) { return; }
+    if (event.key === 'Escape') { closeModal(); return; }
+    if (event.key !== 'Tab') { return; }
+    var items = focusables();
+    if (items.length === 0) { return; }
+    var first = items[0];
+    var last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
       event.preventDefault();
-      for (var j = 0; j < campos.length; j++) {
-        if (campos[j].tagName === 'SELECT') {
-          campos[j].selectedIndex = 0;
-        } else {
-          campos[j].value = '';
-        }
-      }
-      var tab = document.getElementById('dashboardTab');
-      if (tab) { tab.value = 'todos'; }
-      aplicar();
-    });
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
+  function syncCustom() {
+    if (!form || !rangeBox || !desde || !hasta) { return; }
+    var selected = form.querySelector('input[name="periodo"]:checked');
+    var custom = !!selected && selected.value === 'custom';
+    rangeBox.hidden = !custom;
+    desde.disabled = !custom;
+    hasta.disabled = !custom;
+    if (custom) {
+      if (!desde.value) { desde.value = rangeBox.getAttribute('data-default-desde') || ''; }
+      if (!hasta.value) { hasta.value = rangeBox.getAttribute('data-default-hasta') || ''; }
+    }
+  }
+
+  if (form) {
+    var radios = form.querySelectorAll('input[name="periodo"]');
+    for (var j = 0; j < radios.length; j++) {
+      radios[j].addEventListener('change', syncCustom);
+    }
+    syncCustom();
   }
 })();

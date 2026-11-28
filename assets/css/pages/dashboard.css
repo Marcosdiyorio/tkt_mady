@@ -1,115 +1,383 @@
 /* ==========================================================================
-   tkt Mady · dashboard (WP-42)
-   Se carga después de assets/css/style.css. Solo agrega lo que el dashboard
-   necesita: grillas de gráficos, pager y ajustes de tabla/tabs.
+   tkt Mady · dashboard v3 (WP-82)
+   Una pieza fuerte (Pulso), el resto quieto. Tokens del design brief § 2.
+   Se carga después de style.css; no modifica el design system global.
    ========================================================================== */
 
-.dashboard-page { min-width: 0; }
-
-/* Tabs internas de la tabla: usamos links para preservar los filtros en la URL. */
-.dashboard-page .seg a {
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  padding: 6px 12px;
-  border-radius: 7px;
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-}
-.dashboard-page .seg a:hover { color: var(--ink); }
-.dashboard-page .seg a.active {
-  background: var(--card);
-  color: var(--ink);
-  box-shadow: var(--shadow);
-}
-
-/* Barras apiladas: el contenedor necesita altura definida para que los
-   porcentajes de cada segmento se resuelvan contra el máximo mensual. */
-.dashboard-page .bar-slot {
-  flex: 1 1 0;
-  width: 100%;
-  min-height: 0;
+.dashboard-page {
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  max-width: 100%;
 }
-.dashboard-page .bar.stack {
-  height: 100%;
-  justify-content: flex-start;
-}
-.dashboard-page .bar.stack > i { flex: 0 0 auto; }
-
-/* Leyenda de la evolución mensual en una fila. */
-.dashboard-page .chart-legend {
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  margin-top: 14px;
-}
-.dashboard-page .chart-legend > div { white-space: nowrap; }
-
-.dashboard-page .kpi-ok { color: var(--ok-fg); }
-
-.dashboard-page .table-summary {
-  font-size: 12px;
-  margin: 0 0 8px;
+.dashboard-page .kpi-open-value,
+.dashboard-page .breakdown,
+.dashboard-page .status-list,
+.dashboard-page .activity-line,
+.dashboard-page .legend b,
+.dashboard-page .period-bar-copy {
+  font-variant-numeric: tabular-nums;
 }
 
-.dashboard-page .empty-row td {
-  text-align: center;
-  color: var(--muted);
-  padding: 22px 8px;
-}
-
-/* Paginación */
-.dashboard-page .pager {
+/* --------------------------------------------------------------------------
+   Hero
+   -------------------------------------------------------------------------- */
+.dash-hero {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  padding-top: 16px;
   min-width: 0;
 }
-.dashboard-page .pager-info {
+.dash-hero-copy { min-width: 0; }
+.dash-hero h1 {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 700;
+}
+.dash-hero-sub {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.period-chip {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  padding: 6px 13px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   KPIs — fila asimétrica de 12 columnas
+   -------------------------------------------------------------------------- */
+.kpi-grid,
+.pulse-grid,
+.detail-grid {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.kpi-open { grid-column: span 5; }
+.kpi-small { grid-column: span 2; }
+.kpi-grid .kpi-small:last-child { grid-column: span 3; }
+
+.kpi-open {
+  background: var(--soft);
+  border-color: var(--brand-ring);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kpi-open-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.kpi-open h2 { margin: 0; font-size: 18px; }
+.scope-tag {
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 9px;
+  background: var(--card);
+}
+.kpi-open-value {
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
   font-size: 12px;
   color: var(--muted);
+}
+.breakdown-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.breakdown-item i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+.breakdown-item .dot-ok,
+.breakdown.compact .dot-ok { background: var(--ok); }
+.breakdown.compact .dot-accent { background: var(--accent); }
+.oldest { margin: 0; font-size: 12px; color: var(--muted); }
+.quiet-link {
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+.quiet-link:hover { border-bottom-color: currentColor; }
+
+.kpi-small {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-radius: var(--radius);
+}
+.kpi-small .label { font-size: 12px; color: var(--muted); }
+.kpi-small .value {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-small .value small {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.kpi-small .sub {
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.kpi-small .sub-sep { display: block; }
+.value-ok { color: var(--ok-fg); }
+.breakdown.compact { margin-top: auto; gap: 4px 12px; font-size: 11px; }
+
+/* --------------------------------------------------------------------------
+   Pulso diario y panel Ahora
+   -------------------------------------------------------------------------- */
+.pulse { grid-column: span 8; padding: 20px 22px; }
+.now-card { grid-column: span 4; padding: 20px 22px; }
+.pulse .card-head { align-items: baseline; }
+.chart-keys {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--muted);
+}
+.chart-keys span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-keys i { width: 13px; height: 3px; border-radius: 2px; }
+.key-created { background: var(--series-1); }
+.key-finalized { background: var(--series-2); }
+
+.chart-empty {
+  min-height: 200px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: 13px;
   text-align: center;
+  padding: 20px;
 }
-.dashboard-page .btn.disabled {
-  opacity: .45;
-  pointer-events: none;
+.pulse-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.pulse-svg .grid-line { stroke: var(--line); stroke-width: 1; }
+.pulse-svg .axis-label {
+  fill: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.pulse-svg .series-line {
+  fill: none;
+  stroke: var(--series-1);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.pulse-svg .series-line.second { stroke: var(--series-2); }
+.pulse-svg .series-area { fill: var(--series-1); opacity: .10; }
+.pulse-svg .dot { fill: var(--series-1); }
+.pulse-svg .dot.second { fill: var(--series-2); }
+
+.mini-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.status-bar {
+  display: flex;
+  width: 100%;
+  height: 14px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--soft);
+  gap: 2px;
+}
+.status-bar i { display: block; height: 100%; min-width: 2px; }
+.status-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+  font-size: 11.5px;
+}
+.status-list li { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.status-list i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex: 0 0 auto;
+}
+.status-list span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.status-list b {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.now-divider { height: 1px; background: var(--line); margin: 16px 0; }
+.compact-donut .donut { width: 104px; height: 104px; }
+.compact-donut .donut::after { inset: 22px; }
+.compact-donut .legend { gap: 6px; font-size: 11.5px; }
+.compact-donut .legend b { font-variant-numeric: tabular-nums; }
+
+/* --------------------------------------------------------------------------
+   Detalle: clientes, categorías y actividad
+   -------------------------------------------------------------------------- */
+.detail-card { grid-column: span 4; }
+.detail-card .hbars .hbar { grid-template-columns: minmax(0, 1fr) 100px 42px; }
+.categories-card .fill { background: var(--accent); }
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.activity-item {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.activity-item:last-child { border-bottom: 0; }
+.activity-type {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--brand-fg);
+  background: var(--brand-bg);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.activity-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--muted);
+  min-width: 0;
+}
+.activity-line .ticket-id { font-size: 11px; font-weight: 600; }
+.activity-line time { margin-left: auto; white-space: nowrap; }
+.activity-item p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
-/* A 768px la tabla global (min-width:760px) genera scroll horizontal dentro
-   de .table-wrap. Compactamos celdas para que quepa completa sin recortes. */
-@media (min-width: 641px) and (max-width: 820px) {
-  .dashboard-page .table-wrap table { min-width: 0; }
-  .dashboard-page .table-wrap th,
-  .dashboard-page .table-wrap td {
-    padding: 6px 5px;
-    font-size: 11px;
-  }
-  .dashboard-page .table-wrap td[data-label="ID"],
-  .dashboard-page .table-wrap td[data-label="Fecha"],
-  .dashboard-page .table-wrap td[data-label="Prioridad"],
-  .dashboard-page .table-wrap td[data-label="Estado"] {
-    white-space: nowrap;
-  }
-  .dashboard-page .table-wrap td[data-label="Cliente"],
-  .dashboard-page .table-wrap td[data-label="Categoría"],
-  .dashboard-page .table-wrap td[data-label="Título"] {
-    overflow-wrap: anywhere;
-  }
+/* --------------------------------------------------------------------------
+   Histórico y barra de período al pie
+   -------------------------------------------------------------------------- */
+.history-card .year-row { margin-bottom: 12px; }
+.history-card .year-row:last-child { margin-bottom: 0; }
+
+.period-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  min-width: 0;
+}
+.period-bar-copy {
+  font-size: 13px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.period-bar-copy b { font-weight: 600; }
+.period-dates {
+  color: var(--muted);
+  font-size: 12px;
+  margin-left: 10px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.period-bar .btn.filter-active {
+  color: var(--high);
+  border-color: var(--high);
+}
+.period-bar .btn.filter-active:hover {
+  background: var(--high-bg);
+  border-color: var(--high);
 }
 
-/* Evita desbordes en pantallas chicas sin perder las etiquetas de los meses. */
+/* --------------------------------------------------------------------------
+   Responsive — se apilan las cards sin scroll horizontal
+   -------------------------------------------------------------------------- */
+@media (max-width: 1000px) {
+  .kpi-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .kpi-open { grid-column: span 6; }
+  .kpi-small,
+  .kpi-grid .kpi-small:last-child { grid-column: span 2; }
+
+  .pulse-grid { grid-template-columns: 1fr; }
+  .pulse, .now-card { grid-column: auto; }
+
+  .detail-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .detail-card { grid-column: span 3; }
+  .activity-card { grid-column: span 6; }
+}
+
+@media (max-width: 640px) {
+  .kpi-grid, .detail-grid { grid-template-columns: 1fr; }
+  .kpi-open, .kpi-small, .detail-card, .activity-card { grid-column: auto; }
+  /* El :last-child de la fila KPI tiene más especificidad que la regla base. */
+  .kpi-grid .kpi-small:last-child { grid-column: auto; }
+  .dash-hero h1 { font-size: 26px; }
+  .period-chip { white-space: normal; }
+  .period-dates { display: block; margin-left: 0; margin-top: 4px; }
+  .period-bar .btn { width: 100%; }
+  .chart-empty { min-height: 140px; }
+  .compact-donut { justify-content: center; }
+  .detail-card .hbars .hbar { grid-template-columns: minmax(0, 1fr) 76px 38px; }
+}
+
 @media (max-width: 380px) {
-  .dashboard-page .chart { gap: 3px; }
-  .dashboard-page .chart .col b { display: none; }
-  .dashboard-page .chart-legend { gap: 4px 10px; }
-  .dashboard-page .pager { gap: 8px; }
+  .kpi-open-value { font-size: 38px; }
+  .status-list { grid-template-columns: 1fr; }
+  .chart-keys { gap: 8px; }
 }
