@@ -26,6 +26,22 @@ if (!function_exists('e')) {
     }
 }
 
+if (!function_exists('asset_url')) {
+    /**
+     * URL de un asset con ?v=<mtime>. Evita que el navegador use CSS/JS viejos
+     * después de un deploy (el hosting cachea assets por 7 días).
+     */
+    function asset_url(string $path): string
+    {
+        $clean = ltrim($path, '/');
+        $file = dirname(__DIR__) . '/' . $clean;
+        $version = is_file($file) ? (string) filemtime($file) : '1';
+        $sep = str_contains($clean, '?') ? '&' : '?';
+
+        return $clean . $sep . 'v=' . rawurlencode($version);
+    }
+}
+
 if (!function_exists('redirect')) {
     /** Redirige y termina el request. */
     function redirect(string $url): never

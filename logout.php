@@ -21,6 +21,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     header('Content-Type: text/html; charset=utf-8');
     echo '<!doctype html><html lang="es"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        . '<meta name="robots" content="noindex, nofollow, noarchive">'
         . '<title>Método no permitido · tkt Mady</title></head><body>'
         . '<main><h1>Método no permitido</h1>'
         . '<p>Para cerrar sesión se requiere una solicitud POST.</p>'

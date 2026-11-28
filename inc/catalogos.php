@@ -58,6 +58,36 @@ if (!function_exists('get_catalogos')) {
     }
 }
 
+if (!function_exists('catalogos_clientes_para_filtros')) {
+    /**
+     * Clientes para los filtros históricos: activos + inactivos que tengan
+     * tickets. Los inactivos se marcan con " (inactivo)" para distinguirlos.
+     *
+     * @return list<array<string,mixed>>
+     */
+    function catalogos_clientes_para_filtros(): array
+    {
+        $rows = get_catalogo('clientes', true);
+        $inactivos = db()->query(
+            'SELECT DISTINCT c.id, c.nombre, c.activo
+             FROM clientes c
+             JOIN tickets t ON t.cliente_id = c.id
+             WHERE c.activo = 0
+             ORDER BY c.nombre ASC'
+        )->fetchAll();
+
+        foreach ($inactivos as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $row['nombre'] = trim((string) ($row['nombre'] ?? '')) . ' (inactivo)';
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
+}
+
 if (!function_exists('catalog_id_by_name')) {
     /** ID por nombre exacto (la collation de la DB es case-insensitive). */
     function catalog_id_by_name(string $table, string $name, bool $activeOnly = true): ?int

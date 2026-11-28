@@ -387,7 +387,7 @@ queda pendiente de FTP/acceso a cPanel. Ver `docs/estado.md`, `docs/fallas.md`,
 | Cerrado | Read-only total: sin edición y sin comentarios nuevos. |
 | Reabrir | Solo admin, con comentario obligatorio; vuelve a **En curso**. |
 | Baja | Sin borrado físico; estado **Cancelado**. Comentario opcional. |
-| Días hábiles | Solo lunes a viernes; sin feriados en v1. |
+| Días hábiles | Lunes a viernes, excluyendo feriados nacionales (API ArgentinaDatos, cache mensual). |
 | Cierre manual | Admin, desde Resuelto, sin comentario. |
 | Dashboard | Sin tabla ni export; KPI **Finalizados**. Export solo en Tickets. |
 | Cierre histórico | `fecha_cierre` = tercer día hábil después de `fecha_resolucion`. |

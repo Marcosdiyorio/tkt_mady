@@ -1,10 +1,11 @@
 # Estado de ejecución — tkt Mady
 
-**Última actualización:** 2026-11-28 (v4.1 completa en local)
-**Gate actual:** Gates 9–12, 14–20, 21–26 y 27 — **DONE**
-**Próximo paso:** completar `inc/config.local.php` en producción (falta nombre/contraseña de DB), crear DNS de `tkt.diyorio.com.ar` y hacer el smoke de WP-61
+**Última actualización:** 2026-11-28 (cierre de proyecto; producción v4.2)
+**Gate actual:** Gates 9–12, 14–20, 21–26 y 27 — **DONE**; producción v4.2 operativa
+**Próximo paso:** sin desarrollo pendiente; quedan backups y cambio/rotación de claves (usuario)
 **Estado local:** 755 tickets · 750 Cerrado · 0 Pendiente · 1 En curso · 3 Resuelto · 1 Cancelado
-**Nota de datos:** las pruebas manuales del usuario cambiaron T0750/T0751/T0753 a Resuelto, T0752 a Cancelado y T0754 a En curso. **No se revierten.** La suite integral queda pausada por su preflight de datos; correr sobre DB de test/snapshot.
+**Estado producción:** 758 tickets · 749 Cerrado · 7 Resuelto · 2 Cancelado · 0 abiertos · último T0758
+**Nota de datos:** la producción es la fuente de verdad. La suite integral sigue pausada por su preflight de datos; correr sobre DB de test/snapshot.
 **Brief v3/v4:** `docs/design-brief.md`.
 **Paletas v4:** `docs/paletas.md`.
 
@@ -69,7 +70,7 @@
 | WP-94 | QA v4: paletas, viewports, primer clic y regresión | OK | 1 | 4babe0b + 1ebfc0e | 24/24; 5/5 primer clic; F-036/F-037 |
 | WP-95 | Deploy/docs v4 | OK | 1 | a7a9cba | Bundle 346K; docs v4; F-038 |
 | WP-96 | Cancelado como borrado lógico; admin solo en Tickets → Todos | OK | 1 | 0efe774 | 17/17; dashboard 64/64; export 42/42; F-040/F-041 |
-| WP-61 | Smoke productivo | PENDIENTE-USUARIO | 0 | — | v3 subida a `public_html/tkt`; v4 local lista; falta `config.local.php` (DB), DNS y smoke |
+| WP-61 | Smoke productivo | OK | 2 | release | Producción v4.2: 758 tickets, DNS/AutoSSL, IA real, feriados, noindex, clientes inactivos; smoke login/roles/API/export OK. Quedan backups y claves (usuario) |
 
 ## Entorno verificado
 
@@ -158,24 +159,29 @@ Agregar una línea por WP aceptado:
 2026-11-28 · v4 local · COMPLETA · dashboard/carga rápida/apariencia/bugs; WP-61 pendiente usuario
 2026-11-28 · WP-96 · OK · commit 0efe774 · Cancelado lógico; admin solo en Todos; F-040/F-041
 2026-11-28 · v4.1 local · COMPLETA · Cancelado fuera de dashboard/export; admin lo ve en Tickets → Todos
+2026-11-28 · Producción v4.1 · PARCIAL · FTP `<ftp_user>` · 94 archivos + `config.local.php` + 752 tickets · DNS/AutoSSL · smoke login/roles/API/export; falta key IA, backups y claves
+2026-11-28 · Producción datos · OK · sync T0753–T0755 (+Proveedor 14, 3 comentarios, 17 historial) · T0750–T0752 resueltos, cierre 2026-12-02 · 755 tickets (749 C / 5 R / 1 EC)
+2026-11-28 · Producción KPI · OK · resolución en días hábiles (sin sáb/dom) · T0750–T0752 con fecha = creación + 2 hábiles (18/19/24-11) · KPI 2,0 mediana / 1,8 media
+2026-11-28 · Feriados · OK · API ArgentinaDatos con cache mensual en storage/cache · días hábiles sin sáb/dom/feriados · promedio /día hábil y antigüedad hábil · T0752 corregido a 25-11 (23-11 feriado)
+2026-11-28 · Comentarios/SEO · OK · corrección Groq (3 intentos, fallback texto original) + noindex (robots.txt, X-Robots-Tag, meta) + README público reescrito
+2026-11-28 · Fix desplegables · OK · `<select>` sin transition (regresión Chromium/Edge que cierra el popup) + assets con `?v=mtime` para evitar CSS/JS viejo
+2026-11-28 · Fix IA comentarios · OK · texto plano + reasoning_effort low + max_tokens dinámico + guard 0.3–3.0 + backoff; toast con texto corregido · F-043
+2026-11-28 · Fix clientes inactivos · OK · tickets conservan el cliente, no aparecen en altas, se editan sin cambiarlo y se filtran como "(inactivo)" · F-044
+2026-11-28 · Cierre · OK · release v4.2 · commit/push GitHub · dev containers down; producción 758 tickets
 ```
 
 ## Pendientes del usuario
 
-1. Revocar la API key de Groq que estaba en el mockup y generar una nueva.
-2. **FTP ya recibido y usado**; falta el **nombre y la contraseña de la base**
-   (`<account>@localhost`, MariaDB 11.x) para crear `inc/config.local.php`.
-   El docroot ya está confirmado: `/home/<account>/public_html/tkt`.
-3. Hosting confirmado: PHP **8.4.x**, MariaDB **11.x**, cPanel
-   `cpsrvd <version_cpanel>`; confirmar `pdo_mysql` y `zip` en Select PHP Version.
-4. Para v2: confirmar que cPanel permite configurar el cron diario de cierre
-   automático; si no, el fallback al login queda como red de seguridad.
-5. v3 y v4 ya están ejecutadas en local. Si querés ajustar la paleta o la
-   tipografía, hacelo y se reejecuta el QA visual afectado.
-6. Para tests integrales: definir una DB de test/snapshot (la suite no debe
-   correr sobre `tkt_mady` vivo).
-7. Para v4: `docs/paletas.md` es la fuente de verdad. La variante clara de
-   Mady es derivada; si querés otro tono, se cambian solo los tokens y se
-   repiten las mediciones de contraste/QA.
-
-8. Para producción: crear el DNS de `tkt.diyorio.com.ar` (A `<server_ip>` o CNAME a `diyorio.com.ar`), confirmar DB y subir el bundle v4. La v3 ya está en `public_html/tkt`; la v4 no se desplegó.
+1. ~~Groq~~ — **hecho**: la key está cargada en producción y la IA de
+   sugerencias/corrección funciona.
+2. **Backups** en cPanel y probar el rollback.
+3. **Claves por defecto:** cambiar `<password-admin>` / `<password-viewer>` y rotar la
+   contraseña de DB y FTP compartidas por chat.
+4. **Tests integrales:** definir una DB de test/snapshot (la suite no debe
+   correr sobre la base viva de producción).
+5. **Cron:** no se usa. El cierre automático corre por el **fallback al login**
+   (`ticket_auto_close_if_needed()`), una vez por día. El cron 00:05 queda
+   opcional en `docs/deploy.md` § 9b.
+6. **Producción:** v4.2 desplegada, **758 tickets**, DNS/AutoSSL OK, feriados
+   de ArgentinaDatos con cache mensual, clientes inactivos corregidos y README
+   público. No queda nada bloqueante de deploy.

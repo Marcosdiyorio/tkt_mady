@@ -60,6 +60,7 @@ $flashTypeMap = [
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <title><?= e($pageTitle) ?> · tkt Mady</title>
 <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
 <script>
@@ -73,9 +74,9 @@ $flashTypeMap = [
   document.documentElement.setAttribute('data-theme', t);
 })();
 </script>
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="<?= e(asset_url('assets/css/style.css')) ?>">
 <?php foreach ($pageCss as $cssPath): ?>
-<link rel="stylesheet" href="<?= e($cssPath) ?>">
+<link rel="stylesheet" href="<?= e(asset_url($cssPath)) ?>">
 <?php endforeach; ?>
 <style>
 /* Estilos de flash aislados a este contenedor: no se toca el design system. */

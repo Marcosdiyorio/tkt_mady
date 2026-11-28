@@ -485,7 +485,7 @@ conflicto, 422 datos, 429 límite, 502/504 Groq.
 - Banner global de pendientes (`es_final=0`), con hasta 3 IDs y link a
   `dashboard.php?tab=pendientes`.
 - KPIs: pendientes (global), total filtrado, resueltos filtrados + %, tiempo
-  medio/mediana (días) de resueltos.
+  medio/mediana (días hábiles, sin sábados/domingos ni feriados) de resueltos.
 - Evolución mensual: barras apiladas por categoría (top 5 + Otros), CSS puro.
 - Histórico por año: últimos 4 años.
 - Por prioridad: donut `conic-gradient` con total y porcentajes.
@@ -527,6 +527,10 @@ conflicto, 422 datos, 429 límite, 502/504 Groq.
 - Catálogos: clientes, categorías + subtipos, proveedores, canales,
   prioridades, estados. CRUD con `activo` (excepto prioridades/estados), colores,
   `es_final`. No borrar físicamente si hay tickets: desactivar. Confirmación.
+  Desactivar un cliente **no modifica sus tickets**: se conservan y siguen
+  visibles. No se ofrece en altas; en edición se incluye el cliente actual
+  marcado “(inactivo)” y se permite conservarlo. Los filtros históricos
+  incluyen clientes inactivos que tengan tickets.
 - Usuarios: listar, crear viewer, reset password, activar/desactivar. No
   desactivar el último admin ni a uno mismo.
 - Sistema: PHP, MariaDB, extensiones, storage escribible, formato de export
@@ -807,6 +811,10 @@ porque no tienen esa columna). El modal no necesita otro endpoint de catálogos.
 - Body: `{"ticket_id":"T0001","comentario":"..."}`
 - Comentario 1–2000; ticket no Cerrado/Cancelado.
 - Admin y viewer. Inserta tipo `comentario`.
+- Antes de insertar, el comentario pasa por una corrección de ortografía y
+  redacción con Groq (máximo 3 intentos). Si la IA no está configurada o falla,
+  se guarda el texto original. Aplica a comentarios, resolución, reapertura y
+  cancelación; no a `cierre_automatico`.
 - Respuesta: `{ok:true, comentario:{...}}`.
 
 **`POST /api/ticket_resolve.php`**
@@ -893,7 +901,8 @@ porque no tienen esa columna). El modal no necesita otro endpoint de catálogos.
 
 - Helper `inc/ticket_workflow.php`:
   - `ticket_business_days_add(DateTimeImmutable $desde, int $dias): string`
-    (salta sábados/domingos; sin feriados en v1).
+    (salta sábados, domingos y feriados nacionales; API ArgentinaDatos con
+    cache mensual en `storage/cache/feriados-{año}.json`).
   - `ticket_close_schedule(string $fechaResolucion): string`.
   - `ticket_auto_close_due(bool $dryRun = false): array`.
   - `ticket_auto_close_if_needed(): int` (lock diario para login).
@@ -997,7 +1006,8 @@ porque no tienen esa columna). El modal no necesita otro endpoint de catálogos.
     estado, link discreto a `tickets.php?tab=abiertos`; no banner.
   - **Creados** en el período + promedio diario.
   - **Cerrados/Resueltos** en el período + porcentaje sobre creados.
-  - **Tiempo medio/mediana** de resolución del período.
+  - **Tiempo medio/mediana** de resolución del período, en días hábiles
+    (sin sábados, domingos ni feriados).
 - **Pulso diario:** gráfico SVG generado por PHP (sin librerías) de creados vs
   cerrados en el período; grid sutil, etiquetas cada 5–7 días.
 - **Ahora:** barra segmentada por estado + donut de prioridad, colores DB.

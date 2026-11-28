@@ -64,6 +64,25 @@ try {
     // Los catálogos activos alimentan los selects; estados no filtra por activo
     // (la tabla no tiene esa columna) y trae también bloquea_edicion.
     $catalogosBase = get_catalogos();
+
+    // Si el ticket conserva un cliente que luego se desactivó, incluirlo en el
+    // select para poder editarlo sin cambiarlo por otro.
+    $clientes = $catalogosBase['clientes'] ?? [];
+    $clienteActualId = (int) ($ticket['cliente_id'] ?? 0);
+    if ($clienteActualId > 0) {
+        $idsActivos = [];
+        foreach ($clientes as $fila) {
+            $idsActivos[] = (int) ($fila['id'] ?? 0);
+        }
+        if (!in_array($clienteActualId, $idsActivos, true)) {
+            $actual = ticket_catalog_row('clientes', $clienteActualId, false);
+            if (is_array($actual)) {
+                $actual['nombre'] = (string) ($actual['nombre'] ?? '') . ' (inactivo)';
+                $clientes[] = $actual;
+            }
+        }
+    }
+
     $simple = static function (array $rows): array {
         $resultado = [];
         foreach ($rows as $row) {
@@ -127,7 +146,7 @@ try {
     };
 
     $catalogos = [
-        'clientes' => $simple($catalogosBase['clientes'] ?? []),
+        'clientes' => $simple($clientes),
         'categorias' => $simple($catalogosBase['categorias'] ?? []),
         'subtipos' => $subtipos($catalogosBase['subtipos'] ?? []),
         'proveedores' => $simple($catalogosBase['proveedores'] ?? []),

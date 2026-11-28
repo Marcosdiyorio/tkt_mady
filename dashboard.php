@@ -216,7 +216,7 @@ $range = dashboard_period_range($filters);
 $defaultRange = dashboard_default_period();
 $periodoCambio = $range['desde'] !== $defaultRange['desde'] || $range['hasta'] !== $defaultRange['hasta'];
 $catalogos = [];
-$catalogos['clientes'] = get_catalogo('clientes', true);
+$catalogos['clientes'] = catalogos_clientes_para_filtros();
 $catalogos['categorias'] = get_catalogo('categorias', true);
 $catalogos['prioridades'] = get_catalogo('prioridades', true);
 $catalogos['estados'] = get_catalogo('estados', true);
@@ -304,7 +304,7 @@ require __DIR__ . '/inc/layout_header.php';
 <?php if ($openNow['oldest_days'] === null): ?>
         Sin tickets abiertos
 <?php else: ?>
-        El más antiguo lleva <?= dashboard_num((int) $openNow['oldest_days']) ?> días
+        El más antiguo lleva <?= dashboard_num((int) $openNow['oldest_days']) ?> días hábiles
 <?php endif; ?>
       </p>
       <a class="quiet-link" href="tickets.php?tab=abiertos">Ver tickets</a>
@@ -313,7 +313,7 @@ require __DIR__ . '/inc/layout_header.php';
     <article class="card kpi kpi-small">
       <div class="label">Creados</div>
       <div class="value"><?= dashboard_num((int) $stats['creados']) ?></div>
-      <div class="sub"><?= e(dashboard_dec($stats['promedio_diario'])) ?>/día</div>
+      <div class="sub"><?= e(dashboard_dec($stats['promedio_diario'])) ?>/día hábil</div>
     </article>
 
     <article class="card kpi kpi-small">

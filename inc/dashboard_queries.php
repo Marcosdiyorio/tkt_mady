@@ -101,13 +101,23 @@ if (!function_exists('dashboard_stats')) {
             'SELECT COUNT(*) FROM tickets t JOIN estados e ON e.id = t.estado_id WHERE e.es_final = 0'
         )->fetchColumn();
 
-        // Tiempos de resolución de los tickets finales con fecha de resolución.
-        $sqlTiempos = 'SELECT DATEDIFF(t.fecha_resolucion, t.fecha) AS dias '
+        // Tiempos de resolución en días hábiles (sin sábados, domingos ni feriados).
+        $sqlTiempos = 'SELECT t.fecha, t.fecha_resolucion '
             . 'FROM tickets t JOIN estados e ON e.id = t.estado_id WHERE ' . $where
-            . ' AND e.es_final = 1 AND t.fecha_resolucion IS NOT NULL ORDER BY dias ASC';
+            . ' AND e.es_final = 1 AND t.fecha_resolucion IS NOT NULL';
         $stmt = db()->prepare($sqlTiempos);
         $stmt->execute($params);
-        $dias = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+        $dias = [];
+        foreach ($stmt->fetchAll() as $fila) {
+            $valor = ticket_business_days_between(
+                (string) ($fila['fecha'] ?? ''),
+                (string) ($fila['fecha_resolucion'] ?? '')
+            );
+            if ($valor !== null) {
+                $dias[] = $valor;
+            }
+        }
+        sort($dias);
         $tiempoN = count($dias);
         $medio = $tiempoN > 0 ? array_sum($dias) / $tiempoN : null;
         $mediana = null;
@@ -547,7 +557,7 @@ if (!function_exists('dashboard_finalized_where')) {
 if (!function_exists('dashboard_open_now')) {
     /**
      * Abiertos ahora: total global de tickets en estados no finales, desglose
-     * por estado (orden de estados.orden) y antigüedad del más viejo.
+     * por estado (orden de estados.orden) y antigüedad del más viejo en días hábiles.
      *
      * Claves: total, by_estado[id,nombre,color_hex,total], oldest_days.
      */
@@ -573,10 +583,14 @@ if (!function_exists('dashboard_open_now')) {
         }
 
         $oldest = db()->query(
-            'SELECT DATEDIFF(CURDATE(), MIN(t.fecha)) FROM tickets t '
+            'SELECT MIN(t.fecha) FROM tickets t '
             . 'JOIN estados e ON e.id = t.estado_id WHERE e.es_final = 0'
         )->fetchColumn();
-        $oldestDays = $oldest === false || $oldest === null ? null : max(0, (int) $oldest);
+        $oldestDays = null;
+        if (is_string($oldest) && $oldest !== '') {
+            $hoy = (new DateTimeImmutable('today'))->format('Y-m-d');
+            $oldestDays = ticket_business_days_between($oldest, $hoy);
+        }
 
         return ['total' => $total, 'by_estado' => $byEstado, 'oldest_days' => $oldestDays];
     }
@@ -587,14 +601,20 @@ if (!function_exists('dashboard_period_stats')) {
      * KPIs del período filtrado.
      *
      * Claves: creados, finalizados, resueltos, cerrados, finalizados_pct,
-     * tiempo_medio, tiempo_mediana, tiempo_n, dias, promedio_diario.
-     * finalizados_pct y promedio_diario son porcentaje/cantidad por día; el
-     * porcentaje se expresa 0–100, igual que dashboard_stats().
+     * tiempo_medio, tiempo_mediana, tiempo_n, dias, dias_habiles, promedio_diario.
+     * dias es el calendario del período; dias_habiles y promedio_diario usan
+     * días hábiles (sin sáb/dom/feriados); el porcentaje se expresa 0–100,
+     * igual que dashboard_stats().
      */
     function dashboard_period_stats(array $filters): array
     {
         $range = dashboard_period_range($filters);
         $dias = (int) $range['days'];
+        // Divisor del promedio: días hábiles del período (sin sáb/dom/feriados).
+        $diasHabiles = max(1, ticket_business_days_inclusive(
+            (string) $range['desde'],
+            (string) $range['hasta']
+        ));
 
         [$where, $params] = ticket_filters_where(dashboard_creation_filters($filters, $range));
         $stmt = db()->prepare(
@@ -617,13 +637,24 @@ if (!function_exists('dashboard_period_stats')) {
         $cerrados = (int) ($fila['cerrados'] ?? 0);
         $finalizados = $resueltos + $cerrados;
 
-        // Días de resolución de los finalizados del período (una sola consulta).
+        // Días hábiles de resolución de los finalizados del período
+        // (una sola consulta; sin sábados, domingos ni feriados).
         $stmt = db()->prepare(
-            'SELECT DATEDIFF(t.fecha_resolucion, t.fecha) AS dias' . $base
-            . ' AND t.fecha_resolucion IS NOT NULL ORDER BY dias ASC'
+            'SELECT t.fecha, t.fecha_resolucion' . $base
+            . ' AND t.fecha_resolucion IS NOT NULL'
         );
         $stmt->execute($finalParams);
-        $diasResolucion = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+        $diasResolucion = [];
+        foreach ($stmt->fetchAll() as $fila) {
+            $valor = ticket_business_days_between(
+                (string) ($fila['fecha'] ?? ''),
+                (string) ($fila['fecha_resolucion'] ?? '')
+            );
+            if ($valor !== null) {
+                $diasResolucion[] = $valor;
+            }
+        }
+        sort($diasResolucion);
         $tiempoN = count($diasResolucion);
         $medio = $tiempoN > 0 ? (float) (array_sum($diasResolucion) / $tiempoN) : null;
         $mediana = null;
@@ -644,7 +675,8 @@ if (!function_exists('dashboard_period_stats')) {
             'tiempo_mediana' => $mediana,
             'tiempo_n' => $tiempoN,
             'dias' => $dias,
-            'promedio_diario' => (float) ($creados / max($dias, 1)),
+            'dias_habiles' => $diasHabiles,
+            'promedio_diario' => (float) ($creados / $diasHabiles),
         ];
     }
 }

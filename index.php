@@ -44,6 +44,7 @@ if ($loggedOut) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
   <title>Ingresar · tkt Mady</title>
   <!-- Tema antes del CSS para evitar flash (sin depender de app.js). -->
   <script>
@@ -56,8 +57,8 @@ if ($loggedOut) {
     document.documentElement.setAttribute('data-theme', t);
   })();
   </script>
-  <link rel="stylesheet" href="assets/css/style.css">
-  <link rel="stylesheet" href="assets/css/pages/login.css">
+  <link rel="stylesheet" href="<?= e(asset_url('assets/css/style.css')) ?>">
+  <link rel="stylesheet" href="<?= e(asset_url('assets/css/pages/login.css')) ?>">
 </head>
 <body class="login-page">
   <div class="login-shell">

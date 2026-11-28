@@ -559,6 +559,155 @@ if (!function_exists('groq_parse_content')) {
     }
 }
 
+if (!function_exists('groq_plain_content')) {
+    /**
+     * Extrae texto plano de una respuesta de chat (sin JSON de contrato).
+     * Limpia fences, comillas y JSON accidental.
+     */
+    function groq_plain_content(string $body): ?string
+    {
+        $decoded = json_decode($body, true);
+        $content = is_array($decoded)
+            ? groq_scalar_string($decoded['choices'][0]['message']['content'] ?? null)
+            : '';
+        if ($content === '') {
+            return null;
+        }
+
+        $text = trim(str_replace(["\r\n", "\r"], "\n", $content));
+        if (str_starts_with($text, '```') && str_ends_with($text, '```')) {
+            $text = preg_replace('/^```[a-zA-Z]*\n?/', '', $text) ?? $text;
+            $text = preg_replace('/\n?```$/', '', $text) ?? $text;
+            $text = trim($text);
+        }
+        if (str_starts_with($text, '{') && str_ends_with($text, '}')) {
+            $json = json_decode($text, true);
+            if (is_array($json)) {
+                foreach (['texto', 'text', 'comentario', 'resultado', 'corregido', 'corrected'] as $key) {
+                    if (isset($json[$key]) && is_scalar($json[$key])) {
+                        $text = trim((string) $json[$key]);
+                        break;
+                    }
+                }
+            }
+        }
+        $length = strlen($text);
+        if ($length >= 2) {
+            $first = $text[0];
+            $last = $text[$length - 1];
+            if (($first === '"' && $last === '"') || ($first === "'" && $last === "'")) {
+                $text = trim(substr($text, 1, -1));
+            }
+        }
+
+        return $text !== '' ? $text : null;
+    }
+}
+
+if (!function_exists('groq_correct_text')) {
+    /**
+     * Corrige ortografía y redacción de un texto corto. Hasta 3 intentos.
+     * Devuelve null si no hay IA configurada o si no se pudo corregir.
+     */
+    function groq_correct_text(string $texto, bool $fake = false): ?string
+    {
+        $original = trim($texto);
+        if ($original === '') {
+            return null;
+        }
+        if ($fake || filter_var(config('groq.fake', false), FILTER_VALIDATE_BOOL)) {
+            return $original;
+        }
+
+        try {
+            $cfg = groq_config();
+        } catch (Throwable) {
+            return null;
+        }
+        if ($cfg['api_key'] === '') {
+            return null;
+        }
+
+        $attempts = max(1, (int) config('groq.correct_attempts', 3));
+        $timeout = max(2, (int) config('groq.correct_timeout', 6));
+        $url = (string) config('groq.chat_url', 'https://api.groq.com/openai/v1/chat/completions');
+        $system = 'Sos un corrector de textos en español rioplatense. '
+            . 'Corregí únicamente ortografía, tildes, puntuación y redacción. '
+            . 'No cambies el significado, no agregues ni quites información, no resumas, '
+            . 'no expliques, no traduzcas. Conservá nombres propios, números, fechas, IDs, '
+            . 'siglas y términos técnicos, y mantené el tono del autor. '
+            . 'Devolvé solo el texto corregido, sin comillas, sin markdown y sin prefacios. '
+            . 'Si no hay nada que corregir, devolvé exactamente el mismo texto.';
+        $originalLen = groq_len($original);
+        $baseMax = min(4096, max(1200, $originalLen * 3 + 400));
+        $payload = [
+            'model' => $cfg['modelo'],
+            'messages' => [
+                ['role' => 'system', 'content' => $system],
+                ['role' => 'user', 'content' => $original],
+            ],
+            'temperature' => 0.0,
+            // El modelo razona antes de responder; con effort low no se come
+            // todo el presupuesto de tokens y evita JSON/validaciones raras.
+            'reasoning_effort' => 'low',
+            'max_tokens' => $baseMax,
+        ];
+
+        for ($attempt = 1; $attempt <= $attempts; $attempt++) {
+            // El modelo razona antes de responder: si se queda sin tokens, sube
+            // el límite en los reintentos para no perder el texto corregido.
+            $payload['max_tokens'] = min(4096, $baseMax + (($attempt - 1) * 600));
+            $started = microtime(true);
+            $response = groq_http($url, 'POST', $payload, $cfg['api_key'], $timeout);
+            $status = (int) $response['status'];
+            $latencia = (int) round((microtime(true) - $started) * 1000);
+            $context = [
+                'modelo' => $cfg['modelo'],
+                'http_status' => $status,
+                'latencia_ms' => $latencia,
+                'intento' => $attempt,
+                'error' => 'correct',
+            ];
+
+            if ($response['errno'] === 28) {
+                groq_log(array_merge($context, ['error' => 'correct_timeout']));
+            } elseif ($response['errno'] !== 0) {
+                groq_log(array_merge($context, ['error' => 'correct_network']));
+            } elseif ($status === 401) {
+                groq_log(array_merge($context, ['error' => 'correct_auth']));
+                return null;
+            } elseif ($status < 200 || $status >= 300) {
+                groq_log(array_merge($context, ['error' => 'correct_http']));
+            } else {
+                $nuevo = groq_plain_content($response['body']);
+                if ($nuevo === null) {
+                    groq_log(array_merge($context, ['error' => 'correct_empty']));
+                } else {
+                    $nuevo = trim($nuevo);
+                    $nuevoLen = groq_len($nuevo);
+                    $ratio = $originalLen > 0 ? ($nuevoLen / $originalLen) : 1.0;
+                    if ($nuevoLen < 1 || $nuevoLen > 2000) {
+                        groq_log(array_merge($context, ['error' => 'correct_length']));
+                    } elseif ($originalLen >= 30 && ($ratio < 0.3 || $ratio > 3.0)) {
+                        // Guarda ancha: acepta correcciones normales y descarta
+                        // resúmenes o respuestas que se van de tema.
+                        groq_log(array_merge($context, ['error' => 'correct_ratio']));
+                    } else {
+                        return $nuevo;
+                    }
+                }
+            }
+
+            if ($attempt < $attempts) {
+                // Backoff suave: Groq puede limitar ráfagas o cortar la conexión.
+                usleep(500000 * $attempt);
+            }
+        }
+
+        return null;
+    }
+}
+
 if (!function_exists('groq_suggest')) {
     /**
      * Sugerencia para carga rápida. $fake=true no llama a la API (tests/UI sin key).

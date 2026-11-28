@@ -14,9 +14,9 @@ $pageJs = (isset($pageJs) && is_array($pageJs)) ? $pageJs : [];
 ?>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="assets/js/app.js"></script>
+<script src="<?= e(asset_url('assets/js/app.js')) ?>"></script>
 <?php foreach ($pageJs as $jsPath): ?>
-<script src="<?= e($jsPath) ?>"></script>
+<script src="<?= e(asset_url($jsPath)) ?>"></script>
 <?php endforeach; ?>
 </body>
 </html>

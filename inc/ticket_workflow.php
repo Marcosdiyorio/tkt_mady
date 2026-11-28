@@ -43,7 +43,7 @@ if (!function_exists('ticket_workflow_today')) {
 
 if (!function_exists('ticket_business_days_add')) {
     /**
-     * Suma días hábiles (lunes a viernes, sin feriados en v1).
+     * Suma días hábiles (lunes a viernes, sin feriados nacionales).
      * El día 1 es el siguiente día hábil después de $desde.
      * Con $dias <= 0 se devuelve la fecha de $desde sin avanzar.
      */
@@ -57,7 +57,7 @@ if (!function_exists('ticket_business_days_add')) {
         $agregados = 0;
         while ($agregados < $dias) {
             $fecha = $fecha->modify('+1 day');
-            if ((int) $fecha->format('N') <= 5) {
+            if (ticket_is_business_day($fecha->format('Y-m-d'))) {
                 $agregados++;
             }
         }
@@ -185,6 +185,47 @@ if (!function_exists('ticket_workflow_validate_comment')) {
         }
 
         return $texto;
+    }
+}
+
+if (!function_exists('ticket_workflow_correct_comment')) {
+    /**
+     * Corrige ortografía y redacción con Groq antes de guardar el comentario.
+     * Si la IA no está configurada o falla, devuelve el texto original.
+     * No toca los comentarios automáticos del sistema.
+     */
+    function ticket_workflow_correct_comment(string $texto, string $tipo = 'comentario', int $min = 1): string
+    {
+        if ($tipo === 'cierre_automatico') {
+            return $texto;
+        }
+        // Los tests y scripts CLI no llaman a la API; la corrección es de la web.
+        if (PHP_SAPI === 'cli') {
+            return $texto;
+        }
+        if (!filter_var(config('groq.correct_comments', true), FILTER_VALIDATE_BOOL)) {
+            return $texto;
+        }
+
+        try {
+            require_once __DIR__ . '/groq.php';
+            $nuevo = groq_correct_text($texto);
+        } catch (Throwable) {
+            return $texto;
+        }
+        if (!is_string($nuevo)) {
+            return $texto;
+        }
+        $nuevo = trim($nuevo);
+        if ($nuevo === '' || $nuevo === $texto) {
+            return $texto;
+        }
+
+        try {
+            return ticket_workflow_validate_comment($nuevo, $min);
+        } catch (Throwable) {
+            return $texto;
+        }
     }
 }
 
@@ -330,6 +371,7 @@ if (!function_exists('ticket_add_comment')) {
             ]);
         }
         $texto = ticket_workflow_validate_comment($comentario, 1);
+        $texto = ticket_workflow_correct_comment($texto, $tipo, 1);
 
         $pdo = db();
         try {
@@ -359,6 +401,7 @@ if (!function_exists('ticket_resolve')) {
         $id = trim($ticketId);
         $userId = ticket_workflow_require_user($user, false);
         $texto = ticket_workflow_validate_comment($comentario, 3);
+        $texto = ticket_workflow_correct_comment($texto, 'resolucion', 3);
         $resuelto = ticket_workflow_estado('Resuelto');
         $hoy = ticket_workflow_today();
         $programado = ticket_close_schedule($hoy);
@@ -456,6 +499,7 @@ if (!function_exists('ticket_reopen')) {
         $id = trim($ticketId);
         $userId = ticket_workflow_require_user($user, true);
         $texto = ticket_workflow_validate_comment($comentario, 3);
+        $texto = ticket_workflow_correct_comment($texto, 'reapertura', 3);
         $enCurso = ticket_workflow_estado('En curso');
 
         $pdo = db();
@@ -502,6 +546,7 @@ if (!function_exists('ticket_cancel')) {
         $texto = null;
         if ($comentario !== null && trim($comentario) !== '') {
             $texto = ticket_workflow_validate_comment($comentario, 1);
+            $texto = ticket_workflow_correct_comment($texto, 'comentario', 1);
         }
 
         $pdo = db();

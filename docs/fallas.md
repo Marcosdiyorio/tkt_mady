@@ -479,3 +479,41 @@ para revisar después.
 - **Archivos:** `tests/ticket_actions_test.php`, `tests/workflow_test.php` (no modificados).
 - **Acción:** se dejaron intactos para no relajar guardas de acciones destructivas sobre datos reales; los tests nuevos y los de filtros/export/dashboard cubren el cambio.
 - **Estado:** ESPERADO / PENDIENTE DE DB DE TEST. Ver F-024.
+
+### F-042 · Producción · Desplegables `<select>` · 2026-11-28 23:10
+
+- **Agente/modelo:** orquestador asistente / DeepSeek V4.1 Flash
+- **Síntoma:** en producción, los desplegables abren pero no dejan elegir: se cierran y seleccionan el ítem que queda bajo el mouse. No ocurría antes.
+- **Causa probable:** regresión de Chromium/Edge 152/153 en Linux con `transition: border-color/box-shadow` en `<select>` (el popup se cierra al primer clic), sumada a la caché de assets de 7 días sin versionado.
+- **Acción:**
+  - Se quitaron las transiciones de todos los `<select>` (`.field select`, `.tm-meta-select`, `.tm-field select`, `.review-field select.rvalue`); inputs y textareas mantienen la transición.
+  - Se agregó `?v=<mtime>` a CSS/JS desde `asset_url()` para invalidar la caché en cada deploy.
+- **Archivos:** `assets/css/style.css`, `assets/css/pages/ticket-modal.css`, `inc/helpers.php`, `inc/layout_header.php`, `inc/layout_footer.php`, `index.php`.
+- **Verificación:** `health` OK, `core` 44/44, `dashboard_queries` 66/66, `layout` 27/27, `dashboard_view` 30/30, `login` 24/24, `carga_rapida_view` 17/17, `navigation` 13/13. Producción sirve assets con `?v=`.
+- **Estado:** CORREGIDO, pendiente de confirmación visual del usuario. Si persiste, revisar el bug de Chromium Linux X11 con popups que abren hacia arriba (Chrome 155).
+
+### F-043 · Producción · Corrección de comentarios con IA · 2026-11-28 20:15
+
+- **Agente/modelo:** orquestador asistente / DeepSeek V4.1 Flash
+- **Síntoma:** el usuario no veía que la IA mejorara sus comentarios.
+- **Causa:** `groq.log` mostraba `correct_empty`, `correct_ratio` y `correct_http` (400). El modelo `openai/gpt-oss-20b` razona antes de responder; con `max_tokens=300` gastaba todo en razonamiento y devolvía `content` vacío. El intento con JSON mode devolvía 400 `Failed to validate JSON` en comentarios con muchos errores (p. ej. "enpausa"). El guard de longitud 0.5–2.0 también descartaba correcciones válidas.
+- **Acción:**
+  - `reasoning_effort: low` para que no consuma todo el presupuesto en razonamiento.
+  - Texto plano (sin JSON mode), `max_tokens` dinámico (1200–4096) y aumento en cada reintento.
+  - Guard de longitud más ancho (0.3–3.0) y backoff de 0.5s/1s.
+  - El modal muestra un toast con el comentario corregido antes de recargar.
+- **Verificación:** en producción `ya esta` → `ya está.`, `se envio la cotizacion de un cliente` → `se envió la cotización de un cliente.` y el comentario de T0000 `texto de ejemplo` → `Texto de ejemplo corregido.` También se corrigió ese comentario ya guardado.
+- **Estado:** CORREGIDO.
+
+### F-044 · Producción · Cliente inactivo en edición · 2026-11-28 20:30
+
+- **Agente/modelo:** orquestador asistente / DeepSeek V4.1 Flash
+- **Síntoma:** al desactivar un cliente, sus tickets se conservan, pero el modal de edición solo carga clientes activos: el select queda vacío y guardar puede fallar con “Seleccioná un cliente válido” o forzar el cambio a otro cliente.
+- **Causa:** `api/ticket_detail.php` y `get_catalogos()` filtran `activo=1`; `ticket_prepare_fields()` validaba el cliente como activo también en update.
+- **Acción:**
+  - El detalle incluye el cliente actual aunque esté inactivo, marcado “(inactivo)”.
+  - En update se permite conservar el cliente actual inactivo; para crear o cambiar de cliente se sigue exigiendo activo.
+  - Los filtros de Tickets y Dashboard incluyen clientes inactivos que tengan tickets, marcados “(inactivo)”.
+  - Las cargas nuevas siguen mostrando solo activos.
+- **Verificación:** prueba local con T0001/cliente Empresa 02 inactivo (update OK, create rechazado, cambio a otro inactivo rechazado, filtros con “(inactivo)”). En producción: dos clientes inactivos (22 y 5 tickets) aparecen en filtros y en el detalle; no se modificó ningún ticket.
+- **Estado:** CORREGIDO.

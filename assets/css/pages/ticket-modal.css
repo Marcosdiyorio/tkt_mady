@@ -111,7 +111,7 @@
   color: var(--ink);
   font-family: var(--font-ui);
   font-size: 13px;
-  transition: border-color .15s, box-shadow .15s;
+  transition: none;
 }
 #ticketModal .tm-meta-select:focus {
   outline: none;
@@ -201,6 +201,10 @@
   color: var(--ink);
   font-family: var(--font-ui);
   font-size: 13px;
+}
+/* Chromium 152/153: sin transition en selects para que no se cierre el popup. */
+#ticketModal .tm-field input,
+#ticketModal .tm-field textarea {
   transition: border-color .15s, box-shadow .15s;
 }
 #ticketModal .tm-field input[type="date"],

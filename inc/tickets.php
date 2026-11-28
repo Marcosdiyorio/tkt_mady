@@ -11,6 +11,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/feriados.php';
 
 if (!class_exists('TicketValidationException')) {
     /** Errores de datos del usuario: $fields[name] = mensaje. */
@@ -181,6 +182,84 @@ if (!function_exists('ticket_valid_date')) {
     }
 }
 
+if (!function_exists('ticket_is_business_day')) {
+    /** Día hábil: lunes a viernes y que no sea feriado nacional. */
+    function ticket_is_business_day(string $date): bool
+    {
+        $valid = ticket_valid_date($date);
+        if ($valid === null) {
+            return false;
+        }
+        $dia = DateTimeImmutable::createFromFormat('!Y-m-d', $valid);
+        if (!$dia instanceof DateTimeImmutable || (int) $dia->format('N') > 5) {
+            return false;
+        }
+
+        return !feriados_is_holiday($valid);
+    }
+}
+
+if (!function_exists('ticket_business_days_between')) {
+    /**
+     * Días hábiles (lunes a viernes, sin feriados nacionales) transcurridos
+     * entre dos fechas Y-m-d. Cuenta los días hábiles posteriores a $desde y
+     * hasta $hasta inclusive. Devuelve null si alguna fecha es inválida o si
+     * $hasta es anterior a $desde.
+     */
+    function ticket_business_days_between(string $desde, string $hasta): ?int
+    {
+        $from = ticket_valid_date($desde);
+        $to = ticket_valid_date($hasta);
+        if ($from === null || $to === null) {
+            return null;
+        }
+        $inicio = DateTimeImmutable::createFromFormat('!Y-m-d', $from);
+        $fin = DateTimeImmutable::createFromFormat('!Y-m-d', $to);
+        if (!$inicio instanceof DateTimeImmutable || !$fin instanceof DateTimeImmutable || $fin < $inicio) {
+            return null;
+        }
+        if ($fin == $inicio) {
+            return 0;
+        }
+
+        // Lunes a viernes por semana completa + resto de la semana.
+        $calendario = (int) $inicio->diff($fin)->days;
+        $semanas = intdiv($calendario, 7);
+        $dias = $semanas * 5;
+        $resto = $calendario % 7;
+        $inicioN = (int) $inicio->format('N');
+        for ($i = 1; $i <= $resto; $i++) {
+            $n = (($inicioN - 1 + $i) % 7) + 1;
+            if ($n <= 5) {
+                $dias++;
+            }
+        }
+
+        // Descontar feriados que caen en día de semana dentro del rango.
+        foreach (feriados_between($from, $to) as $fecha => $nombre) {
+            $dia = DateTimeImmutable::createFromFormat('!Y-m-d', $fecha);
+            if ($dia instanceof DateTimeImmutable && (int) $dia->format('N') <= 5) {
+                $dias--;
+            }
+        }
+
+        return max(0, $dias);
+    }
+}
+
+if (!function_exists('ticket_business_days_inclusive')) {
+    /** Días hábiles entre dos fechas, contando también el día de inicio. */
+    function ticket_business_days_inclusive(string $desde, string $hasta): int
+    {
+        $dias = ticket_business_days_between($desde, $hasta);
+        if ($dias === null) {
+            return 0;
+        }
+
+        return $dias + (ticket_is_business_day($desde) ? 1 : 0);
+    }
+}
+
 if (!function_exists('ticket_valid_time')) {
     /** Acepta H:i o H:i:s y normaliza a H:i:00. */
     function ticket_valid_time(mixed $value): ?string
@@ -281,6 +360,12 @@ if (!function_exists('ticket_prepare_fields')) {
 
         // --- Existencia / activo de catálogos ---
         $cliente = $clienteId !== null ? ticket_catalog_row('clientes', $clienteId, true) : null;
+        if ($cliente === null && $clienteId !== null && is_array($current)
+            && (int) ($current['cliente_id'] ?? 0) === $clienteId) {
+            // Un ticket puede conservar su cliente aunque esté inactivo.
+            // Solo se exige activo al crear o al cambiar de cliente.
+            $cliente = ticket_catalog_row('clientes', $clienteId, false);
+        }
         if ($clienteId !== null && $cliente === null) {
             $errors['cliente_id'] = 'El cliente no existe o está inactivo.';
         }

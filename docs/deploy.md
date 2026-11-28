@@ -18,12 +18,12 @@ Este documento **conserva el procedimiento v2/v3** y agrega las diferencias v4.
 `<ftp_host>:21` usuario `<ftp_user_old>`, repo
 `https://github.com/Marcosdiyorio/tkt_mady`. Detalle sin secretos en
 `docs/produccion.md`. El nombre/contraseña de la base y el docroot del
-subdominio están **pendientes de confirmar**.
+subdominio ya están **confirmados** en ese documento.
 
 **Resultado esperado (producción, instalación fresca):** **752 tickets · 749
 Cerrado · 3 Pendiente · 0 Resuelto**, contador `752` y próximo ID `T0753` · dos
-usuarios (admin/viewer) · Groq configurado desde la propia app · **cron diario de
-cierre automático a las 00:05** más fallback al login · fuentes locales y paleta
+usuarios (admin/viewer) · Groq configurado desde la propia app · **cierre
+automático por fallback al login** (sin cron; cron a las 00:05 opcional) · fuentes locales y paleta
 v3 aplicada · apariencia v4 global en `config_apariencia` (Verde por defecto,
 `data-palette` en login y header) · headers `no-store` y sesión liberada antes
 de Groq/cierre automático · copias de seguridad programadas.
@@ -56,9 +56,9 @@ de Groq/cierre automático · copias de seguridad programadas.
 | 7b | *(Solo bases existentes)* Migrar v1→v2/v3 según corresponda y aplicar la migración de apariencia v4 | phpMyAdmin + CLI local |
 | 8 | Primer acceso, cambiar contraseñas, cargar Groq y elegir apariencia (por engranaje) | navegador |
 | 9 | HTTPS, `.htaccess` (incluye `cron/`), PHP, fuentes locales y `no-store` | cPanel |
-| 9b | Programar el cron de cierre automático (00:05) | cPanel → Cron Jobs |
+| 9b | Cierre automático: no se usa cron; fallback al login (opcional: cron 00:05) | navegador / cPanel |
 | 10 | Programar backups y probar rollback | cPanel |
-| 11 | Smoke productivo v4 (dashboard, carga rápida, apariencia, Tickets, export, cron) | navegador (mobile incluido) |
+| 11 | Smoke productivo v4 (dashboard, carga rápida, apariencia, Tickets, export, cierre por login) | navegador (mobile incluido) |
 | 12 | Seguridad: borrar SQL temporal y revisar qué no se subió | cPanel / FTP |
 | 13 | Checklist final imprimible | § 15 |
 
@@ -75,7 +75,7 @@ Confirmar en cPanel → **Select PHP Version** (o el panel de PHP del proveedor)
 
 | Requisito | Valor / comprobación |
 |---|---|
-| PHP | **8.1 o superior** (desarrollo 8.3.37; producción confirmada **8.4.x**) |
+| PHP | **8.1 o superior** (desarrollo 8.3.37; subdominio **8.2.x**) |
 | Base de datos | MariaDB o MySQL actual, con `utf8mb4` / `utf8mb4_unicode_ci` (producción **MariaDB 11.x**, localhost por socket) |
 | Extensión `pdo_mysql` | obligatoria: conexión a la base (producción muestra `mysqli`; confirmar `pdo_mysql` en Select PHP Version) |
 | Extensión `curl` | obligatoria: consultas a la API de Groq |
@@ -83,8 +83,9 @@ Confirmar en cPanel → **Select PHP Version** (o el panel de PHP del proveedor)
 | Extensión `zip` | necesaria para el export `.xlsx`. **Si falta, cae a CSV UTF-8 con BOM y `;`** (la app lo detecta sola; se ve en Configuración → Sistema) |
 | `session`, `json` | incluidas por defecto en PHP 8.1+; verificar de todas formas |
 | `storage/` | escribible por el usuario con el que corre PHP (en cPanel, el usuario del account): **775** para carpetas, archivos 644 |
+| API de feriados | salida HTTPS a `https://api.argentinadatos.com/v1/feriados/{año}`; cache mensual en `storage/cache/feriados-{año}.json` (si falla, sigue solo con fines de semana) |
 | Zona horaria | `America/Argentina/Buenos_Aires` (la aplica `inc/config.php`; puede fijarse también en el PHP del hosting) |
-| Sin CDN | la app **no descarga** fuentes, CSS, JS ni iconos en runtime: todo va en el bundle (`assets/fonts/`, `assets/css/`, `assets/js/`, `assets/img/mark.svg` y `assets/img/mark-mady.svg`). No hace falta abrir URLs externas para la tipografía v3 ni las cuatro paletas v4 |
+| Sin CDN | salvo las APIs de Groq y feriados, la app **no descarga** fuentes, CSS, JS ni iconos en runtime: todo va en el bundle (`assets/fonts/`, `assets/css/`, `assets/js/`, `assets/img/mark.svg` y `assets/img/mark-mady.svg`). No hace falta abrir URLs externas para la tipografía v3 ni las cuatro paletas v4 |
 
 La pantalla **Configuración → Sistema** (se accede por el **engranaje** del
 header, solo admin) muestra versión de PHP, MariaDB, extensiones, estado de
@@ -550,7 +551,13 @@ con datos previos: corregir antes de seguir.
   contenido. El cron se invoca solo por CLI (el script además responde 404
   propio si se pide por HTTP).
 - El `.htaccess` también envía `X-Content-Type-Options: nosniff`,
-  `X-Frame-Options: DENY`, `Referrer-Policy` y `X-Robots-Tag: noindex, nofollow`.
+  `X-Frame-Options: DENY`, `Referrer-Policy` y
+  `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex`.
+  Además, `robots.txt` bloquea todo (`Disallow: /`) y todas las pantallas
+  incluyen `<meta name="robots">`; la app no debe indexarse.
+- **Assets con versión:** `inc/helpers.php` agrega `?v=<mtime>` a los CSS/JS.
+  El hosting cachea assets 7 días; al cambiar la URL, el navegador baja la
+  versión nueva sin purgar caché ni pedir hard reload.
 - **v4 — caché y sesión:** `dashboard.php`, `tickets.php` y
   `api/get_clients.php` deben responder `Cache-Control: no-store, no-cache,
   must-revalidate, max-age=0` (además de `Pragma: no-cache` y `Expires: 0`).
@@ -582,10 +589,15 @@ con datos previos: corregir antes de seguir.
 ## 9b. Cierre automático: cron 00:05 y fallback al login (v2)
 
 Un ticket **Resuelto** se cierra solo al tercer día hábil posterior a la
-resolución (lunes → jueves, viernes → miércoles; sin feriados en v1). Pasa a
+resolución (lunes → jueves, viernes → miércoles; salta sábados, domingos y
+feriados nacionales). Pasa a
 **Cerrado**, fija `fecha_cierre = fecha_cierre_programado`, limpia
 `fecha_cierre_programado`, agrega un comentario `cierre_automatico` con usuario
 `NULL` (se muestra como *Sistema*) y registra historial. Es **idempotente**.
+
+> **Instalación actual:** no se configura cron. El cierre corre con el
+> **fallback al login** (`ticket_auto_close_if_needed()`), una vez por día,
+> cuando un usuario inicia sesión. El cron de abajo queda como opcional.
 
 ### Cron diario en cPanel
 

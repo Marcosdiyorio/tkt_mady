@@ -78,7 +78,7 @@ $sets = [
 
 $expectedStatsKeys = [
     'creados', 'finalizados', 'resueltos', 'cerrados', 'finalizados_pct',
-    'tiempo_medio', 'tiempo_mediana', 'tiempo_n', 'dias', 'promedio_diario',
+    'tiempo_medio', 'tiempo_mediana', 'tiempo_n', 'dias', 'dias_habiles', 'promedio_diario',
 ];
 $expectedDayKeys = ['key', 'label', 'creados', 'finalizados'];
 $expectedEstadoKeys = ['id', 'nombre', 'color_hex', 'total', 'pct'];
@@ -114,7 +114,7 @@ foreach ($sets as $nombre => $filters) {
     // --- KPIs del período ---
     $stats = dashboard_period_stats($filters);
     dq_check($prefix . 'period_stats: claves', dq_same_keys($stats, $expectedStatsKeys));
-    $enteros = ['creados', 'finalizados', 'resueltos', 'cerrados', 'tiempo_n', 'dias'];
+    $enteros = ['creados', 'finalizados', 'resueltos', 'cerrados', 'tiempo_n', 'dias', 'dias_habiles'];
     $tiposOk = true;
     foreach ($enteros as $clave) {
         $tiposOk = $tiposOk && is_int($stats[$clave] ?? null);
@@ -127,9 +127,10 @@ foreach ($sets as $nombre => $filters) {
     dq_check($prefix . 'period_stats: finalizados = resueltos + cerrados',
         $stats['finalizados'] === $stats['resueltos'] + $stats['cerrados']);
     dq_check($prefix . 'period_stats: dias >= 1', $stats['dias'] >= 1);
+    dq_check($prefix . 'period_stats: dias_habiles >= 1', $stats['dias_habiles'] >= 1);
     dq_check($prefix . 'period_stats: tiempo_n <= finalizados', $stats['tiempo_n'] <= $stats['finalizados']);
-    dq_check($prefix . 'period_stats: promedio_diario = creados / dias',
-        abs($stats['promedio_diario'] - ($stats['creados'] / max($stats['dias'], 1))) < 0.000001);
+    dq_check($prefix . 'period_stats: promedio_diario = creados / dias_habiles',
+        abs($stats['promedio_diario'] - ($stats['creados'] / max($stats['dias_habiles'], 1))) < 0.000001);
     dq_check($prefix . 'period_stats: pct 0–100', $stats['finalizados_pct'] >= 0.0
         && $stats['finalizados_pct'] <= 100.0);
 

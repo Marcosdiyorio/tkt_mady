@@ -850,6 +850,14 @@
         return false;
       }
       if (result.status === 200 && result.data && result.data.ok === true) {
+        var saved = result.data.comentario && typeof result.data.comentario.comentario === 'string'
+          ? result.data.comentario.comentario.trim() : '';
+        var original = body && typeof body.comentario === 'string' ? body.comentario.trim() : '';
+        if (saved !== '' && original !== '' && saved !== original) {
+          notify('Comentario corregido por IA: ' + saved, 'ok');
+          window.setTimeout(function () { window.location.reload(); }, 2000);
+          return true;
+        }
         notify(okMessage, 'ok');
         window.location.reload();
         return true;

@@ -93,7 +93,7 @@ layout_check('meta CSRF', $csrfMeta === 1 && $metaMatch[1] === csrf_token());
 layout_check('tema inline antes del CSS', strpos($adminHtml, '<script>') !== false
     && strpos($adminHtml, 'rel="stylesheet"') !== false
     && strpos($adminHtml, '<script>') < strpos($adminHtml, 'rel="stylesheet"'));
-layout_check('link a style.css', str_contains($adminHtml, 'href="assets/css/style.css"'));
+layout_check('link a style.css', preg_match('/href="assets\/css\/style\.css(?:\?v=[^"]*)?"/', $adminHtml) === 1);
 layout_check('toggle de tema', str_contains($adminHtml, 'id="themeToggle"'));
 
 layout_check('form logout POST', preg_match(
@@ -144,7 +144,7 @@ layout_check('flash consumido', !str_contains(
 
 // --- Footer ------------------------------------------------------------------
 layout_check('toast en footer', str_contains($adminHtml, '<div class="toast" id="toast"'));
-layout_check('app.js en footer', str_contains($adminHtml, '<script src="assets/js/app.js"></script>'));
+layout_check('app.js en footer', preg_match('/<script src="assets\/js\/app\.js(?:\?v=[^"]*)?"><\/script>/', $adminHtml) === 1);
 layout_check('cierre de main y html', str_contains($adminHtml, '</main>')
     && str_contains($adminHtml, '</body>')
     && str_contains($adminHtml, '</html>'));

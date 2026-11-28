@@ -150,7 +150,7 @@ $anios = array_values(array_map(
         . "WHERE e.nombre <> 'Cancelado' ORDER BY anio DESC"
     )->fetchAll(PDO::FETCH_COLUMN)
 ));
-$clientes = get_catalogo('clientes', true);
+$clientes = catalogos_clientes_para_filtros();
 $categorias = get_catalogo('categorias', true);
 $prioridades = get_catalogo('prioridades', true);
 // Cancelado no se ofrece como filtro de Estado (ni admin ni viewer, § 15).

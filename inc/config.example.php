@@ -34,6 +34,14 @@ return [
         'max_text_chars' => 5000,
         'models_cache_ttl' => 86400,
         'fake' => filter_var(getenv('GROQ_FAKE') ?: 'false', FILTER_VALIDATE_BOOL),
+        'correct_comments' => filter_var(getenv('GROQ_CORRECT_COMMENTS') ?: 'true', FILTER_VALIDATE_BOOL),
+        'correct_attempts' => 3,
+        'correct_timeout' => 6,
+    ],
+    'feriados' => [
+        'api_url' => getenv('FERIADOS_API_URL') ?: 'https://api.argentinadatos.com/v1/feriados/%d',
+        'cache_ttl' => 30 * 86400,
+        'timeout' => 6,
     ],
     'export' => [
         'default_format' => 'xlsx',

@@ -30,6 +30,7 @@ if ($isEdit) {
         http_response_code(404);
         echo '<!doctype html><html lang="es"><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'
+            . '<meta name="robots" content="noindex, nofollow, noarchive">'
             . '<title>Ticket no encontrado · tkt Mady</title></head><body>'
             . '<main><h1>Ticket no encontrado</h1>'
             . '<p>No existe el ticket <b>' . e($rawId) . '</b>.</p>'

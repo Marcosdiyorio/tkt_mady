@@ -1028,6 +1028,11 @@ main {
   min-width: 0;
   font-family: inherit;
   min-height: 38px;
+}
+
+/* Chromium 152/153: un transition en <select> puede cerrar el desplegable
+   al primer clic. Los inputs/textarea mantienen la transición. */
+.field input, .field textarea {
   transition: border-color .15s, box-shadow .15s;
 }
 
@@ -1429,6 +1434,8 @@ tbody tr.is-pending:hover { background: var(--pending-tint-hover); }
   transition: border-color .15s, box-shadow .15s;
 }
 .review-field .rvalue:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-ring); }
+/* Mismo workaround que .field select: evitar transition en selects. */
+.review-field select.rvalue { transition: none; }
 .review-field textarea.rvalue {
   resize: vertical;
   min-height: 90px;

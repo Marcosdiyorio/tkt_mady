@@ -9,6 +9,10 @@
 
 declare(strict_types=1);
 
+if (PHP_SAPI !== 'cli' && !headers_sent()) {
+    header('X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex');
+}
+
 if (!function_exists('config')) {
     function config(?string $key = null, mixed $default = null): mixed
     {

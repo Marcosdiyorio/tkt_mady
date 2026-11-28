@@ -79,6 +79,7 @@ if (!function_exists('require_admin')) {
         http_response_code(403);
         echo '<!doctype html><html lang="es"><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'
+            . '<meta name="robots" content="noindex, nofollow, noarchive">'
             . '<title>Acceso denegado — tkt Mady</title></head><body>'
             . '<main><h1>Acceso denegado</h1>'
             . '<p>No tenés permisos para acceder a esta sección.</p>'
