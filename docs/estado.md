@@ -1,8 +1,8 @@
 # Estado de ejecución — tkt Mady
 
-**Última actualización:** 2026-11-28 (v2 planificada)
-**Gate actual:** Gate 5 — **DONE**; Gate 6 documentado; v2 (WP-70..76) **PENDIENTE**
-**Próximo WP:** WP-70 (schema + migración 749)
+**Última actualización:** 2026-11-28 (WP-70 completado)
+**Gate actual:** Gate 7 — **DONE**; Gate 8 en curso
+**Próximo WP:** WP-70b (ABM estados) y WP-71 (workflow)
 **Deploy productivo:** WP-61, pendiente de FTP/acceso del usuario
 
 ## Leyenda
@@ -40,7 +40,7 @@
 | WP-52 | Seguridad | OK | 2 | 0ab2c65 | Sin críticos/altos; F-010/F-012 |
 | WP-53 | QA visual | OK | 2 | db716c6 | 68 mediciones, 0 overflow; F-011/F-013 |
 | WP-60 | Deploy docs | OK | 1 | bcde43e | cPanel/FTP/phpMyAdmin |
-| WP-70 | Schema v2 + migración 749 + importer | PENDIENTE | 0 | — | Backup obligatorio |
+| WP-70 | Schema v2 + migración 749 + importer | OK | 1 | 600825d | 749 Cerrado / 6 Pendiente; F-014 |
 | WP-70b | ABM estados: orden y bloqueo | PENDIENTE | 0 | — | Depende WP-70 |
 | WP-71 | Workflow, comentarios, filtros/orden | PENDIENTE | 0 | — | Depende WP-70 |
 | WP-72 | Tickets + nav + dashboard sin tabla | PENDIENTE | 0 | — | Depende WP-71 |
@@ -98,6 +98,8 @@ Agregar una línea por WP aceptado:
 2026-11-24 · Fix smoke · OK · commit 75f4fb9 · patrón de key real
 2026-11-24 · Suite final · OK · 13 suites, 0 fail
 2026-11-28 · Plan v2 · APROBADO · Tickets/ABM/cierre automático · WP-70..76 PENDIENTE
+2026-11-28 · WP-70 · OK · commit 600825d · 749 Cerrado / 6 Pendiente; F-014
+2026-11-28 · Datos locales · 755 tickets · 6 Pendiente · 0 Resuelto · 749 Cerrado
 ```
 
 ## Pendientes del usuario

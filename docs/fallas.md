@@ -188,3 +188,14 @@ para revisar después.
 - **Acción:** patrón estricto `gsk_[A-Za-z0-9]{20,}` y `grep -E`.
 - **Estado:** CORREGIDO. `run_all.sh`: 13 suites, 0 fail.
 
+### F-014 · WP-70 · Intento 1 · 2026-11-28 11:55
+
+- **Agente/modelo:** implementador / hy4-flash-free#high
+- **Sesión:** ses_ddd5ce118ffeqaDCoDnOuuuTMd
+- **Síntoma:** el harness de una base scratch falló con `ERROR 1054` al intentar actualizar `estados.orden` después de haber dropeado esas columnas en el scratch.
+- **Comando:** prueba manual en DB scratch.
+- **Error:** secuencia del harness de prueba, no del SQL de migración.
+- **Archivos:** ninguno de la app (scratch DB).
+- **Acción:** se rehizo el scratch; `schema.sql` + `seed.sql` + migración aplicaron dos veces sin errores.
+- **Estado:** CORREGIDO. `tests/migration_test.php` 35/35 OK; DB local 749 Cerrado / 6 Pendiente / 0 Resuelto.
+
