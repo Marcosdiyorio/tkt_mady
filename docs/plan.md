@@ -332,7 +332,7 @@ archivos, acción tomada y estado final. No se borran entradas.
 
 ## 6. Criterios de aceptación final
 
-- Login de `admin` (admin) y `viewer` (viewer); rutas admin protegidas.
+- Login de `admin` y `viewer`; rutas admin protegidas.
 - Dashboard con 752 tickets, 3 pendientes primero, filtros, KPIs, gráficos,
   tabs, paginación y export.
 - Export `.xlsx` que abre en Excel sin advertencias; CSV BOM de respaldo.

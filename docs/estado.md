@@ -170,6 +170,7 @@ Agregar una línea por WP aceptado:
 2026-11-28 · Cierre · OK · release v4.2 · commit/push GitHub · dev containers down; producción 758 tickets
 2026-11-29 · Seguridad · OK · docs redactados (infra, credenciales y datos reales) + historia reescrita; rotar claves en producción
 2026-11-29 · Catálogos · OK · clientes/proveedores de ejemplo (`Empresa NN`/`Proveedor NN`); clonar + schema + seed monta la app sin datos de tkt
+2026-11-29 · Usuarios/README · OK · demo `admin`/`viewer` + README de inicialización; repo recreado solo con historia limpia
 ```
 
 ## Pendientes del usuario

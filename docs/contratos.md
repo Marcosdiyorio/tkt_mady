@@ -282,7 +282,7 @@ puede romper el formato.
 - `require_login()`: carga el usuario desde DB por `$_SESSION['user_id']` con
   `activo=1`; si no existe, cierra sesión y redirige/401.
 - `require_admin()`: 403 HTML o JSON según contexto.
-- Roles: `admin` (admin) y `viewer` (viewer).
+- Roles: `admin` (rol admin) y `viewer` (rol viewer).
 - Login throttle: 5 fallos por usuario+IP en 15 min, archivo
   `storage/login_throttle.json` con `flock`. Mensaje genérico.
 - Passwords: `password_hash(..., PASSWORD_BCRYPT, ['cost'=>12])`.
