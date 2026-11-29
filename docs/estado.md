@@ -169,6 +169,7 @@ Agregar una línea por WP aceptado:
 2026-11-28 · Fix clientes inactivos · OK · tickets conservan el cliente, no aparecen en altas, se editan sin cambiarlo y se filtran como "(inactivo)" · F-044
 2026-11-28 · Cierre · OK · release v4.2 · commit/push GitHub · dev containers down; producción 758 tickets
 2026-11-29 · Seguridad · OK · docs redactados (infra, credenciales y datos reales) + historia reescrita; rotar claves en producción
+2026-11-29 · Catálogos · OK · clientes/proveedores de ejemplo (`Empresa NN`/`Proveedor NN`); clonar + schema + seed monta la app sin datos de tkt
 ```
 
 ## Pendientes del usuario
