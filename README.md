@@ -101,7 +101,7 @@ sql/schema.sql
 sql/seed.sql
 ```
 
-El `seed` crea los catálogos y dos usuarios de ejemplo. **Revisá `sql/seed.sql` y cambiá las contraseñas antes de usar la app.**
+El `seed` crea los catálogos con **clientes y proveedores de ejemplo** (`Empresa 01`…`Empresa 27`, `Proveedor 01`…`Proveedor 13`) y dos usuarios de ejemplo. **Revisá `sql/seed.sql` y cambiá las contraseñas antes de usar la app.**
 
 ### Producción
 

@@ -139,7 +139,7 @@ try {
     gt_check('válido: canal WhatsApp (id 3)', $v['canal'] === 'WhatsApp' && $v['canal_id'] === 3);
     gt_check('válido: proveedor Proveedor 02 (id 2)', $v['proveedor'] === 'Proveedor 02' && $v['proveedor_id'] === 2);
     gt_check('válido: confianza Alta', $v['confianza'] === 'Alta');
-    gt_check('válido: título con nombre real', $v['titulo'] === 'Enviar tóner — Empresa 01', (string) $v['titulo']);
+    gt_check('válido: título con nombre de ejemplo', $v['titulo'] === 'Enviar tóner — Empresa 01', (string) $v['titulo']);
     gt_check('válido: detalle original', $v['detalle'] === 'Se coordina el envío del tóner solicitado.');
 
     $otraCategoria = groq_validate_suggestion(

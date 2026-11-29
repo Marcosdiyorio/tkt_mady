@@ -167,11 +167,8 @@ versionan**: se definen en el deploy, se cambian en el primer acceso y se
 guardan solo en el gestor de contraseñas o en `docs/produccion.local.md`
 (ignorado por Git).
 
-**Clientes (27):** Empresa 01, Empresa 02, Empresa 03, Empresa 04, Empresa 05, Empresa 06,
-Empresa 07, Empresa 08, Empresa 09, Empresa 10, Empresa 11, Empresa 12, Empresa 13, Empresa 14,
-Empresa 15, Empresa 16, Empresa 17, Empresa 18, Empresa 19, Empresa 20, Empresa 21,
-Empresa 22, Empresa 23, Empresa 24, Empresa 25, Empresa 26,
-Empresa 27.
+**Clientes (27):** `Empresa 01` … `Empresa 27` (datos de ejemplo; el entorno
+privado carga los nombres reales).
 
 **Categorías (10):** Logística, Reportes, Soporte, Gestión de Terceros, ABM,
 Comercial, Consultoría, Infra, Cotización, Gestión de Documentación.
@@ -191,9 +188,8 @@ Comercial, Consultoría, Infra, Cotización, Gestión de Documentación.
 | Reportes | Coordinación / Seguimiento, Service terceros (proveedor externo), Informes / Reportes, Reportes |
 | Soporte | Incidencias operativas, Service terceros (proveedor externo), Gestión de plataforma, Soporte |
 
-**Proveedores (13):** Proveedor 01, Proveedor 02, Proveedor 03, Proveedor 04, Proveedor 05, Proveedor 06,
-Proveedor 07, Proveedor 08, Proveedor 09, Proveedor 10, Proveedor 11, Proveedor 12,
-Proveedor 13.
+**Proveedores (13):** `Proveedor 01` … `Proveedor 13` (datos de ejemplo; el
+entorno privado carga los nombres reales).
 
 **Canales (5):** Web, Email, WhatsApp, Teléfono, Presencial.
 
@@ -269,8 +265,8 @@ puede romper el formato.
 - `cargado_por_ia` = 0 en import.
 - `creado_por` = id de `admin`.
 - `ultima_vez_usado` del cliente = fecha/hora del ticket más reciente.
-- Alias: `empresa 13→Empresa 13`, `empresa 09→Empresa 09`, `empresa 23→Empresa 23`,
-  `empresa 22→Empresa 22`.
+- Alias: mapa de variantes del CSV a nombres canónicos; se configura en el
+  entorno privado y no se versiona.
 - Confianza: `Alta*` → `Alta`; `Media*` → `Media`; `Baja*` → `Baja`.
 - Insertar con `INSERT IGNORE`/skip por ID; segunda corrida no duplica.
 - Setear `contador_tickets.ultimo = 752`.

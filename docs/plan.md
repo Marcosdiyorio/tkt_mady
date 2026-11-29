@@ -37,14 +37,13 @@ prueba y commitea. **Máximo 3 intentos por WP.** Toda falla se registra en
 
 - `tickets_final.csv`: 752 filas, 14 columnas, fechas `d/m/Y`, 3 pendientes
   (`T0750–T0752`), 749 resueltos.
-- 31 nombres de clientes → **27 canónicos**. Alias:
-  `empresa 13→Empresa 13`, `empresa 09→Empresa 09`, `empresa 23→Empresa 23`,
-  `empresa 22→Empresa 22`.
+- 31 nombres de clientes → **27 canónicos**. El mapa de alias se configura en
+  el entorno privado y no se versiona.
 - 10 categorías, **30 filas de subtipos** (22 nombres únicos, repetidos entre
   categorías), 13 proveedores.
 - La columna `canal` del CSV contiene **proveedores**. Se mapea a
   `proveedores`; el canal real queda `Web`.
-- `fuente` (Viewer/Empresa 04) no se persiste en v1.
+- `fuente` (operador/Empresa 04) no se persiste en v1.
 - `confianza` se normaliza a `Alta/Media/Baja`; el detalle va a `ia_razon`.
 - 570 tickets no tienen proveedor.
 - No hay mockup de Configuración: se diseña con el mismo sistema visual.

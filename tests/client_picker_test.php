@@ -140,29 +140,29 @@ foreach ($recentList as $client) {
 }
 cp_check('recent=1 ordenado por ultima_vez_usado DESC', $ordered);
 
-// --- ?q=Dg ------------------------------------------------------------------
-$searchResponse = cp_request($endpoint . '?q=Dg', $cookie);
+// --- ?q=Empresa 01 ----------------------------------------------------------
+$searchResponse = cp_request($endpoint . '?q=Empresa%2001', $cookie);
 $searchData = cp_json($searchResponse['body']);
 $searchList = isset($searchData['clientes']) && is_array($searchData['clientes'])
     ? $searchData['clientes'] : [];
-cp_check('q=Dg status 200', $searchResponse['status'] === 200, (string) $searchResponse['status']);
-cp_check('q=Dg ok=true', ($searchData['ok'] ?? null) === true);
-cp_check('q=Dg forma de respuesta', cp_valid_shape($searchList));
+cp_check('q=Empresa 01 status 200', $searchResponse['status'] === 200, (string) $searchResponse['status']);
+cp_check('q=Empresa 01 ok=true', ($searchData['ok'] ?? null) === true);
+cp_check('q=Empresa 01 forma de respuesta', cp_valid_shape($searchList));
 
 $foundEmpresa01 = false;
 $allMatch = true;
 foreach ($searchList as $client) {
     $name = (string) ($client['nombre'] ?? '');
-    if (stripos($name, 'Dg') === false) {
+    if (stripos($name, 'Empresa 01') === false) {
         $allMatch = false;
     }
     if ($name === 'Empresa 01') {
         $foundEmpresa01 = true;
     }
 }
-cp_check('q=Dg devuelve Empresa 01', $foundEmpresa01);
-cp_check('q=Dg filtra por nombre', $allMatch);
-cp_check('q=Dg respeta limite 50', count($searchList) <= 50, 'count=' . count($searchList));
+cp_check('q=Empresa 01 devuelve Empresa 01', $foundEmpresa01);
+cp_check('q=Empresa 01 filtra por nombre', $allMatch);
+cp_check('q=Empresa 01 respeta limite 50', count($searchList) <= 50, 'count=' . count($searchList));
 
 // --- sin sesión -------------------------------------------------------------
 $anonymousResponse = cp_request($endpoint . '?recent=1');
