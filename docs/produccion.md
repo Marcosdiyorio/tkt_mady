@@ -133,7 +133,7 @@ El acceso por SSH ya está configurado en la máquina local
   del período: **mediana 2,0 días / media 1,8 días**.
 - **Estadísticas:** el promedio de creados se expresa por **día hábil** y la
   antigüedad del ticket abierto más viejo también usa días hábiles.
-- **Smoke:** login `admin` (admin) y `viewer` (viewer) OK; dashboard 200; viewer
+- **Smoke:** login `admin` y `viewer` OK; dashboard 200; viewer
   403 en Configuración y Carga completa; API de detalle 200 con sesión y 401 sin
   sesión; export XLSX 93 KB; sin errores nuevos en `error_log`.
 - **Seguridad:** `inc/`, `sql/`, `tests/`, `storage/`, `docs/`, `cron/`, `.env`,

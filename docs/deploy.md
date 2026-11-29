@@ -488,9 +488,9 @@ con datos previos: corregir antes de seguir.
    partido, tipografías locales y `<html … data-palette="verde" …>` con la marca
    `assets/img/mark.svg`; si se eligió Mady, `assets/img/mark-mady.svg`), no un
    listado de directorios ni un error de PHP.
-2. Entrar con el usuario admin del seed (`admin`). La contraseña inicial se
-   define en el deploy y **no se versiona**: pedirla por el canal privado
-   acordado y **cambiarla en el primer acceso**.
+2. Entrar con el usuario de demo `admin` / `admin123` (o `viewer` /
+   `viewer123`). Son credenciales públicas del seed: **cambiarlas en el primer
+   acceso**.
 3. En el header, abrir **Configuración** con el **engranaje** (entre *Salir* y
    el toggle de tema; no hay tab de Configuración en la navegación) →
    **Usuarios** → **Cambiar mi contraseña** para `admin`: mínimo 8 caracteres,
@@ -810,7 +810,7 @@ verificado; cualquier ítem en rojo bloquea el alta. Los números clave son
 - **Sin `ZipArchive` en el hosting:** el export XLSX no está disponible; la app
   cae sola a CSV UTF-8 con BOM y `;`. Configuración → Sistema lo informa como
   `CSV (.csv)`. No instalar librerías: el fallback es el comportamiento
-  contratado. Avisar a Viewer que descargará `.csv`.
+  contratado. Avisar al usuario viewer que descargará `.csv`.
 - **Sin SSH (caso previsto):** todo se hace por **File Manager/FTP +
   phpMyAdmin**. El importador (`sql/import_csv.php`) es CLI y **no se ejecuta en
   el hosting**: se corre en Docker local con `--emit-sql` y el SQL resultante

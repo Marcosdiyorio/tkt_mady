@@ -5,7 +5,10 @@
 
 SET NAMES utf8mb4;
 
--- Usuarios (bcrypt cost 12, hashes del contrato)
+-- Usuarios de ejemplo (bcrypt cost 12). Credenciales de demo:
+--   admin  / admin123   (rol admin)
+--   viewer / viewer123  (rol viewer)
+-- Cambiar ambas claves antes de exponer la app.
 INSERT IGNORE INTO usuarios (id, username, password_hash, rol, activo) VALUES
     (1, 'admin', '$2y$12$w08h.Bv5whyx5ZR0Zdnb5.jj65K7J8icRBLvnQzCzZPlveU7FdyFi', 'admin', 1),
     (2, 'viewer',  '$2y$12$q2ppVUSVfarsaaBpZcuZKuW4WRcXSROGbbtLvy78JepLIbLOISKlm', 'viewer', 1);

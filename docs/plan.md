@@ -26,7 +26,7 @@ prueba y commitea. **Máximo 3 intentos por WP.** Toda falla se registra en
 | IA | Groq solo desde Configuración; key/modelo/prompt/temperatura en DB |
 | Modelos Groq | Botón “Actualizar modelos” que consulta la API; opción manual |
 | Carga rápida | Sin selector de modelo, sin key, sin banner de prueba, sin debug |
-| Roles | `admin` admin; `viewer` viewer |
+| Roles | `admin` (rol admin); `viewer` (rol viewer) |
 | Entorno local | Docker aislado (sin PHP/MySQL en el host) |
 | Modelo subagentes | `opencode-go/hy4-flash-free#high`; fallback `beam-free#high` |
 | Deploy | FTP + phpMyAdmin, sin asumir SSH |

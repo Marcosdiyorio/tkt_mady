@@ -2,7 +2,7 @@
 
 **Producto:** tkt Mady, mesa de tickets de soporte para una empresa de servicios de
 impresión y TI.
-**Usuarios:** Admin (admin/operador) y Viewer (viewer/resolución), uso diario en
+**Usuarios:** rol `admin` (operador) y rol `viewer` (resolución), uso diario en
 desktop y celular.
 **Trabajo principal:** ver qué requiere atención ahora, registrar y resolver
 tickets rápido, y conservar un historial confiable.

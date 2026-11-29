@@ -107,7 +107,7 @@ layout_check('logout con CSRF', preg_match(
 layout_check('botón Salir', str_contains($adminHtml, '>Salir</button>'));
 layout_check('usuario y rol en header', str_contains($adminHtml, '<b>admin</b>')
     && str_contains($adminHtml, '>admin</span>'));
-layout_check('avatar con inicial', str_contains($adminHtml, '<div class="avatar" aria-hidden="true">M</div>'));
+layout_check('avatar con inicial', str_contains($adminHtml, '<div class="avatar" aria-hidden="true">A</div>'));
 
 $adminNav = layout_nav_html($adminHtml);
 layout_check('admin: 4 tabs', layout_link_count($adminNav) === 4, 'obtenidos ' . layout_link_count($adminNav));
