@@ -4,6 +4,12 @@
 **Objetivo:** dejar en un solo lugar los datos de hosting, FTP y repositorio que
 entrega el usuario, **sin credenciales ni secretos**.
 
+> **Redacción de seguridad (2026-11-29):** este documento se versiona en un
+> repositorio público. Los identificadores reales del hosting (usuario/base de
+> datos, docroot, host y usuario FTP, IP) se reemplazaron por marcadores
+> `<...>`. Los valores reales se guardan **solo** en un archivo local ignorado
+> por Git (`docs/produccion.local.md`) o en el gestor de contraseñas.
+>
 > La contraseña FTP, la contraseña de la base y la API key de Groq **no se
 > guardan en el repositorio**. La key de Groq vive en la tabla `config_ia` y se
 > carga desde Configuración → IA. La contraseña FTP se usa solo desde la
@@ -18,7 +24,7 @@ entrega el usuario, **sin credenciales ni secretos**.
 | Panel | cPanel / `cpsrvd <version_cpanel>` |
 | PHP | **8.2.x en el subdominio** (cPanel mostraba 8.4.x; es por-directorio) |
 | Extensiones PHP | `pdo_mysql`, `curl`, `mbstring`, `zip`, `json`, `session` verificadas en el subdominio |
-| Base de datos | **MariaDB 11.x-MariaDB** |
+| Base de datos | **MariaDB 11.x** |
 | Protocolo | 10 |
 | Conexión | `localhost` vía **UNIX socket** (no TCP externo) |
 | Charset | `utf8mb4` |
@@ -27,7 +33,7 @@ entrega el usuario, **sin credenciales ni secretos**.
 | Contraseña DB | cargada en `inc/config.local.php`; **no está en el repo** |
 | API de feriados | `https://api.argentinadatos.com/v1/feriados/{año}`; cache mensual en `storage/cache/feriados-{año}.json`; si falla, se sigue solo con fines de semana |
 | URL canónica | **`https://tkt.diyorio.com.ar`** (DNS y AutoSSL activos) |
-| Docroot | **`/home/<account>/public_html/tkt`** (confirmado por el `error_log` del hosting y por la raíz FTP) |
+| Docroot | **`<docroot>`** (confirmado por el `error_log` del hosting y por la raíz FTP) |
 | Acceso alternativo | `https://diyorio.com.ar/tkt/` — misma app, pero los redirects absolutos apuntan al dominio canónico |
 | Estado del código | **v4.1 subida por FTP el 2026-11-28 (94 archivos)**; base importada y smoke OK |
 
@@ -46,7 +52,7 @@ que el motor MySQL está disponible.
 | Modo | FTPS explícito (AUTH TLS) |
 | Usuario | **`<ftp_user>`** (cuenta nueva; la anterior `<ftp_user_old>` fue rechazada con 530) |
 | Contraseña | solo local; **no versionar** |
-| Raíz visible | **`/home/<account>/public_html/tkt`** (docroot de la app) |
+| Raíz visible | **`<docroot>`** (docroot de la app) |
 | Estado | v4.1 subida (94 archivos); raíz con `index.php`, `api/`, `assets/`, `cron/`, `inc/`, `sql/`, `storage/`, `views/` |
 
 Observaciones:
@@ -87,8 +93,8 @@ El acceso por SSH ya está configurado en la máquina local
 
 ### v3 (2026-11-28)
 
-- **Origen:** `/tmp/opencode/tkt-mady-v3-app.zip` (bundle v3 de WP-86).
-- **Destino:** raíz FTP = `/home/<account>/public_html/tkt`.
+- **Origen:** bundle v3 de WP-86.
+- **Destino:** raíz FTP = `<docroot>`.
 - **Archivos:** 90 (incluye `assets/fonts/*.woff2`, `assets/img/mark.svg`,
   `api/`, `cron/`, `inc/`, `sql/`, `storage/`, `views/`, `.htaccess`).
 - **Verificación:** comparación byte a byte de `.htaccess`, `dashboard.php`,
@@ -102,8 +108,8 @@ El acceso por SSH ya está configurado en la máquina local
 
 ### v4.1 (2026-11-28, misma fecha)
 
-- **Origen:** `/tmp/opencode/tkt-mady-v4-app.zip` (bundle WP-95 + WP-96).
-- **Destino:** raíz FTP = `/home/<account>/public_html/tkt`.
+- **Origen:** bundle v4 (WP-95 + WP-96).
+- **Destino:** raíz FTP = `<docroot>`.
 - **Archivos:** **94** subidos con FTPS explícito; incluye `inc/config.local.php`.
 - **Verificación:** MD5 de `dashboard.php`, `tickets.php`,
   `assets/css/style.css` e `inc/config.local.php` contra el bundle local:
@@ -165,8 +171,7 @@ El acceso por SSH ya está configurado en la máquina local
    `<db_name>` / `<db_user>`.
 2. ~~Crear `inc/config.local.php`~~ — **hecho** (`production`, `debug=false`,
    URL canónica).
-3. ~~Confirmar docroot y acceso FTP~~ — **hecho**; cuenta nueva
-   `<ftp_user>`.
+3. ~~Confirmar docroot y acceso FTP~~ — **hecho**; cuenta nueva `<ftp_user>`.
 4. ~~DNS y AutoSSL de `tkt.diyorio.com.ar`~~ — **hecho** (A `<server_ip>`,
    Let's Encrypt válido).
 5. ~~Importar schema + seed + tickets~~ — **hecho** (752 históricos + sync
@@ -179,5 +184,6 @@ El acceso por SSH ya está configurado en la máquina local
    por día.
 8. ~~Smoke productivo~~ — **hecho** (login, roles, dashboard, tickets, API,
    export, seguridad, IA real y feriados).
-9. **Cambiar las claves por defecto** `<password-admin>` / `<password-viewer>` antes de uso real.
-10. **Rotar** la contraseña de DB compartida por chat y la FTP.
+9. **Cambiar las claves de fábrica del seed** antes de uso real (sin publicar
+   los valores en el repo).
+10. **Rotar** la contraseña de la base y la del FTP.

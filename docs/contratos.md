@@ -155,15 +155,17 @@ INSERT INTO contador_tickets (id, ultimo) VALUES (1, 0);
 
 ### 2.3 Seeds
 
-**Usuarios** (bcrypt cost 12, hashes ya generados):
+**Usuarios** (bcrypt cost 12):
 
 ```text
-admin / <password-admin>
-$2y$12$w08h.Bv5whyx5ZR0Zdnb5.jj65K7J8icRBLvnQzCzZPlveU7FdyFi
-
-viewer / <password-viewer>
-$2y$12$q2ppVUSVfarsaaBpZcuZKuW4WRcXSROGbbtLvy78JepLIbLOISKlm
+admin  (admin)
+viewer   (viewer)
 ```
+
+Los hashes viven en `sql/seed.sql`. **Las contraseñas iniciales no se
+versionan**: se definen en el deploy, se cambian en el primer acceso y se
+guardan solo en el gestor de contraseñas o en `docs/produccion.local.md`
+(ignorado por Git).
 
 **Clientes (27):** Empresa 01, Empresa 02, Empresa 03, Empresa 04, Empresa 05, Empresa 06,
 Empresa 07, Empresa 08, Empresa 09, Empresa 10, Empresa 11, Empresa 12, Empresa 13, Empresa 14,

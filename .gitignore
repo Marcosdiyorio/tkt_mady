@@ -1,6 +1,7 @@
 # Secretos y configuración local
 .env
 inc/config.local.php
+docs/*.local.md
 
 # Datos locales / trabajo de inferencia (no se versiona ni se despliega)
 inferencia de datos/

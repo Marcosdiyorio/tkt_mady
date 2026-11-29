@@ -502,7 +502,7 @@ para revisar después.
   - Texto plano (sin JSON mode), `max_tokens` dinámico (1200–4096) y aumento en cada reintento.
   - Guard de longitud más ancho (0.3–3.0) y backoff de 0.5s/1s.
   - El modal muestra un toast con el comentario corregido antes de recargar.
-- **Verificación:** en producción `ya esta` → `ya está.`, `se envio la cotizacion de un cliente` → `se envió la cotización de un cliente.` y el comentario de T0000 `texto de ejemplo` → `Texto de ejemplo corregido.` También se corrigió ese comentario ya guardado.
+- **Verificación:** en producción `ya esta` → `ya está.`, `se envio la cotizacion de un cliente` → `se envió la cotización de un cliente.` y un comentario de ejemplo `texto con errores...` → `Texto de ejemplo corregido.` También se corrigió ese comentario ya guardado.
 - **Estado:** CORREGIDO.
 
 ### F-044 · Producción · Cliente inactivo en edición · 2026-11-28 20:30
@@ -515,5 +515,5 @@ para revisar después.
   - En update se permite conservar el cliente actual inactivo; para crear o cambiar de cliente se sigue exigiendo activo.
   - Los filtros de Tickets y Dashboard incluyen clientes inactivos que tengan tickets, marcados “(inactivo)”.
   - Las cargas nuevas siguen mostrando solo activos.
-- **Verificación:** prueba local con T0001/cliente Empresa 02 inactivo (update OK, create rechazado, cambio a otro inactivo rechazado, filtros con “(inactivo)”). En producción: dos clientes inactivos (22 y 5 tickets) aparecen en filtros y en el detalle; no se modificó ningún ticket.
+- **Verificación:** prueba local con T0001/cliente inactivo (update OK, create rechazado, cambio a otro inactivo rechazado, filtros con “(inactivo)”). En producción: dos clientes inactivos (22 y 5 tickets) aparecen en filtros y en el detalle; no se modificó ningún ticket.
 - **Estado:** CORREGIDO.

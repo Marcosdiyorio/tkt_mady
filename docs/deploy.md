@@ -1,6 +1,6 @@
 # Deploy — tkt Mady v4 en cPanel / FTP (sin SSH)
 
-**Destino:** `https://tkt.diyorio.com.ar` (docroot `/home/<account>/public_html/tkt`). Mientras el DNS del subdominio no resuelva, la misma app responde en `https://diyorio.com.ar/tkt/`.
+**Destino:** `https://tkt.diyorio.com.ar` (docroot `<docroot>`, se confirma en cPanel → Subdomains). Mientras el DNS del subdominio no resuelva, la misma app responde en `https://diyorio.com.ar/tkt/`.
 **Método:** cPanel estándar + File Manager o FTP + phpMyAdmin. **No se asume SSH.**
 **Versión:** v4 + v4.1 — Dashboard y Carga rápida afinados, apariencia global con
 cuatro paletas, corrección del lock de sesión / primer clic de IA y **Cancelado
@@ -12,13 +12,14 @@ Incluye además el rediseño v3 (`docs/contratos.md` § 13, `docs/design-brief.m
 y el workflow v2 (Tickets/ABM y cierre automático, `docs/contratos.md` § 12).
 Este documento **conserva el procedimiento v2/v3** y agrega las diferencias v4.
 
-**Datos confirmados del hosting:** PHP **8.4.x**, MariaDB **11.x**,
+**Datos confirmados del hosting:** PHP **8.2.x**, MariaDB **11.x**,
 `utf8mb4`, conexión `localhost` por UNIX socket, usuario DB
-`<account>@localhost`, cPanel `cpsrvd <version_cpanel>`, FTP/FTPS
-`<ftp_host>:21` usuario `<ftp_user_old>`, repo
-`https://github.com/Marcosdiyorio/tkt_mady`. Detalle sin secretos en
-`docs/produccion.md`. El nombre/contraseña de la base y el docroot del
-subdominio ya están **confirmados** en ese documento.
+`<db_user>@localhost`, cPanel `cpsrvd <version_cpanel>`, FTP/FTPS
+`<ftp_host>:21` usuario `<ftp_user>`, repo
+`https://github.com/Marcosdiyorio/tkt_mady`. Los identificadores reales del
+hosting viven **solo** en un archivo local ignorado por Git
+(`docs/produccion.local.md`). El nombre/contraseña de la base y el docroot del
+subdominio ya están **confirmados** en ese documento local.
 
 **Resultado esperado (producción, instalación fresca):** **752 tickets · 749
 Cerrado · 3 Pendiente · 0 Resuelto**, contador `752` y próximo ID `T0753` · dos
@@ -75,7 +76,7 @@ Confirmar en cPanel → **Select PHP Version** (o el panel de PHP del proveedor)
 
 | Requisito | Valor / comprobación |
 |---|---|
-| PHP | **8.1 o superior** (desarrollo 8.3.37; subdominio **8.2.x**) |
+| PHP | **8.1 o superior** (desarrollo 8.3.x; subdominio **8.2.x**) |
 | Base de datos | MariaDB o MySQL actual, con `utf8mb4` / `utf8mb4_unicode_ci` (producción **MariaDB 11.x**, localhost por socket) |
 | Extensión `pdo_mysql` | obligatoria: conexión a la base (producción muestra `mysqli`; confirmar `pdo_mysql` en Select PHP Version) |
 | Extensión `curl` | obligatoria: consultas a la API de Groq |
@@ -487,8 +488,9 @@ con datos previos: corregir antes de seguir.
    partido, tipografías locales y `<html … data-palette="verde" …>` con la marca
    `assets/img/mark.svg`; si se eligió Mady, `assets/img/mark-mady.svg`), no un
    listado de directorios ni un error de PHP.
-2. Entrar con `admin` / `<password-admin>` (rol admin). Estas son las contraseñas
-   **de fábrica del seed**, públicas: **cambiarlas ya**.
+2. Entrar con el usuario admin del seed (`admin`). La contraseña inicial se
+   define en el deploy y **no se versiona**: pedirla por el canal privado
+   acordado y **cambiarla en el primer acceso**.
 3. En el header, abrir **Configuración** con el **engranaje** (entre *Salir* y
    el toggle de tema; no hay tab de Configuración en la navegación) →
    **Usuarios** → **Cambiar mi contraseña** para `admin`: mínimo 8 caracteres,
@@ -782,9 +784,10 @@ verificado; cualquier ítem en rojo bloquea el alta. Los números clave son
 - Si se importó `sql/schema.sql` / `sql/seed.sql` y se quiere el docroot mínimo,
   borrar `sql/` (y `sql/migrations/`) del servidor después de verificar.
 - **No compartir la API key de Groq** por chat, correo ni tickets; solo se pega
-  en Configuración → IA. La anterior está revocada.
-- **Cambiar los defaults** `<password-admin>` y `<password-viewer>` antes de permitir el uso.
-  Contraseña mínima de 8 caracteres; usar contraseñas largas y únicas.
+  en Configuración → IA. La key anterior debe revocarse y reemplazarse.
+- **Cambiar las contraseñas de fábrica** del seed antes de permitir el uso. No
+  publicar los valores en el repo ni en la documentación. Contraseña mínima de
+  8 caracteres; usar contraseñas largas y únicas.
 - No crear usuarios admin adicionales sin necesidad; el viewer no debe poder
   acceder a Configuración (engranaje) ni a Carga completa.
 - No exponer phpMyAdmin ni File Manager con sesiones compartidas; cerrar sesión

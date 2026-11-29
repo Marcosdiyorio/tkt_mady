@@ -159,7 +159,7 @@ Agregar una línea por WP aceptado:
 2026-11-28 · v4 local · COMPLETA · dashboard/carga rápida/apariencia/bugs; WP-61 pendiente usuario
 2026-11-28 · WP-96 · OK · commit 0efe774 · Cancelado lógico; admin solo en Todos; F-040/F-041
 2026-11-28 · v4.1 local · COMPLETA · Cancelado fuera de dashboard/export; admin lo ve en Tickets → Todos
-2026-11-28 · Producción v4.1 · PARCIAL · FTP `<ftp_user>` · 94 archivos + `config.local.php` + 752 tickets · DNS/AutoSSL · smoke login/roles/API/export; falta key IA, backups y claves
+2026-11-28 · Producción v4.1 · PARCIAL · FTP · 94 archivos + `config.local.php` + 752 tickets · DNS/AutoSSL · smoke login/roles/API/export; falta key IA, backups y claves
 2026-11-28 · Producción datos · OK · sync T0753–T0755 (+Proveedor 14, 3 comentarios, 17 historial) · T0750–T0752 resueltos, cierre 2026-12-02 · 755 tickets (749 C / 5 R / 1 EC)
 2026-11-28 · Producción KPI · OK · resolución en días hábiles (sin sáb/dom) · T0750–T0752 con fecha = creación + 2 hábiles (18/19/24-11) · KPI 2,0 mediana / 1,8 media
 2026-11-28 · Feriados · OK · API ArgentinaDatos con cache mensual en storage/cache · días hábiles sin sáb/dom/feriados · promedio /día hábil y antigüedad hábil · T0752 corregido a 25-11 (23-11 feriado)
@@ -175,8 +175,9 @@ Agregar una línea por WP aceptado:
 1. ~~Groq~~ — **hecho**: la key está cargada en producción y la IA de
    sugerencias/corrección funciona.
 2. **Backups** en cPanel y probar el rollback.
-3. **Claves por defecto:** cambiar `<password-admin>` / `<password-viewer>` y rotar la
-   contraseña de DB y FTP compartidas por chat.
+3. **Claves por defecto:** cambiar las contraseñas de fábrica del seed (admin y
+   viewer) y rotar la contraseña de DB y FTP compartidas por chat. Los valores
+   no se documentan en el repo.
 4. **Tests integrales:** definir una DB de test/snapshot (la suite no debe
    correr sobre la base viva de producción).
 5. **Cron:** no se usa. El cierre automático corre por el **fallback al login**

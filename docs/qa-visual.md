@@ -12,7 +12,7 @@ capturas. No se rehízo la batería completa de navegador. No se editaron
 - Cada HTML se guardó en `/tmp/opencode/qa/` con
   `<base href="http://127.0.0.1:8090/">` inyectado para que resuelvan CSS/JS.
 - `docs/ui-kit.html` se abrió por `file://` con
-  `<base href="file://<ruta-local>/docs/">` (por HTTP devuelve
+  `<base href="file:///<ruta-local>/docs/">` (por HTTP devuelve
   403 según `.htaccess`).
 - Medición con Chromium headless 153 (`--dump-dom`) de
   `document.documentElement.scrollWidth <= clientWidth`, de los contenedores
