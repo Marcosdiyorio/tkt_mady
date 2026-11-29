@@ -1,8 +1,8 @@
 # Estado de ejecución — tkt Mady
 
-**Última actualización:** 2026-11-28 (cierre de proyecto; producción v4.2)
+**Última actualización:** 2026-11-29 (redacción de seguridad; producción v4.2)
 **Gate actual:** Gates 9–12, 14–20, 21–26 y 27 — **DONE**; producción v4.2 operativa
-**Próximo paso:** sin desarrollo pendiente; quedan backups y cambio/rotación de claves (usuario)
+**Próximo paso:** rotar claves de producción (viewer/admin), FTP, DB y Groq; evaluar repo privado; backups
 **Estado local:** 755 tickets · 750 Cerrado · 0 Pendiente · 1 En curso · 3 Resuelto · 1 Cancelado
 **Estado producción:** 758 tickets · 749 Cerrado · 7 Resuelto · 2 Cancelado · 0 abiertos · último T0758
 **Nota de datos:** la producción es la fuente de verdad. La suite integral sigue pausada por su preflight de datos; correr sobre DB de test/snapshot.
@@ -168,6 +168,7 @@ Agregar una línea por WP aceptado:
 2026-11-28 · Fix IA comentarios · OK · texto plano + reasoning_effort low + max_tokens dinámico + guard 0.3–3.0 + backoff; toast con texto corregido · F-043
 2026-11-28 · Fix clientes inactivos · OK · tickets conservan el cliente, no aparecen en altas, se editan sin cambiarlo y se filtran como "(inactivo)" · F-044
 2026-11-28 · Cierre · OK · release v4.2 · commit/push GitHub · dev containers down; producción 758 tickets
+2026-11-29 · Seguridad · OK · docs redactados (infra, credenciales y datos reales) + historia reescrita; rotar claves en producción
 ```
 
 ## Pendientes del usuario
